@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - BizAnalytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Top Navbar -->
+    <nav class="navbar">
+        <a href="/" class="logo" style="text-decoration: none; color: inherit;">
+            <i class="fa-solid fa-chart-pie" style="color: #2563eb;"></i> BizAnalytics
+        </a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About Us</a>
+            <a href="/services">Services</a>
+            <a href="/contact" class="btn-contact">Contact Us</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="reset-card">
+            <h1>Enter Verification Code</h1>
+            <p class="subtitle">We have sent a 6-digit code to your email. Please enter it below to verify your identity.</p>
+            
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}" style="color: #dc2626; background-color: #fee2e2; padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center; font-size: 0.9rem;">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form action="" method="POST">
+                
+                <!-- OTP Input -->
+                <div class="input-group">
+                    <label for="otp">6-Digit Code</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <input type="text" id="otp" name="otp" placeholder="123456" maxlength="6" pattern="\d{6}" style="letter-spacing: 5px; font-weight: bold; font-size: 1.2rem;" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-primary">Verify Code</button>
+                
+                <a href="{{ url_for('password_bp.forgot_password') }}" class="back-link">Didn't receive a code? Try again</a>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>

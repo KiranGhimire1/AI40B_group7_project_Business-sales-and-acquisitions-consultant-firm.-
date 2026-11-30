@@ -1,0 +1,28 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Reset System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <h1>Create Account</h1>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+            <div class="message {{ category }}">{{ message }}</div>
+        {% endfor %}
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Full name</label>
+            <input type="text" name="name" required>
+            <label>Email address</label>
+            <input type="email" name="email" required>
+            <label>Password (minimum 8 characters)</label>
+            <input type="password" name="password" minlength="8" required>
+            <button type="submit">Create account</button>
+        </form>
+        <p>Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+    </main>
+</body>
+</html>
