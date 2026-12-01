@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+*.db
+.env
+bizz-analytics/static/uploads/avatars/*
+!bizz-analytics/static/uploads/avatars/.gitkeep
