@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="auth-solo">
+  <div class="auth-card">
+    <h2>{{ code }} - {{ title }}</h2>
+    <p class="auth-card__sub">{{ message }}</p>
+    <a class="btn btn--primary btn--block" href="{{ url_for('dashboard.root') }}">Back to start</a>
+  </div>
+</div>
+{% endblock %}

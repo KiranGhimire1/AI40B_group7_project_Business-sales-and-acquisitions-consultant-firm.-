@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Profile</h1>
+  <p>Manage your personal details and password.</p>
+</div>
+
+<section class="grid-2 grid-2--top">
+  <form class="panel" id="profile-form" data-ajax-form action="{{ url_for('profile.update') }}" novalidate>
+    <div class="panel__title">
+      <span class="tile">{{ icon('user') }}</span>
+      <div><h2>Personal details</h2><p>Shown to people you do business with.</p></div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email address</label>
+      <input id="email" type="email" value="{{ current_user.email }}" disabled>
+    </div>
+    <div class="field">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" value="{{ current_user.full_name }}" required>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="tel" value="{{ current_user.phone }}">
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="company">Company</label>
+      <input id="company" name="company" type="text" value="{{ current_user.company }}">
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="job_title">Job title</label>
+      <input id="job_title" name="job_title" type="text" value="{{ current_user.job_title }}">
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="bio">Bio <span class="muted" data-counter-for="bio">0/300</span></label>
+      <textarea id="bio" name="bio" rows="4" maxlength="300">{{ current_user.bio }}</textarea>
+      <small class="field__error"></small>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit" disabled>Save changes</button>
+  </form>
+
+  <form class="panel" id="security" data-ajax-form data-reset-on-success action="{{ url_for('profile.password') }}" novalidate>
+    <div class="panel__title">
+      <span class="tile">{{ icon('shield') }}</span>
+      <div><h2>Password</h2><p>Use 8+ characters with letters and numbers.</p></div>
+    </div>
+
+    <div class="field">
+      <label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="new_password">New password</label>
+      <div class="input-group">
+        <input id="new_password" name="new_password" type="password" autocomplete="new-password" required data-strength="strength">
+        <button type="button" class="input-group__btn" data-toggle-password="new_password">Show</button>
+      </div>
+      <div class="meter meter--strength" id="strength" aria-hidden="true"><i></i></div>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="confirm_password">Confirm new password</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+      <small class="field__error"></small>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Update password</button>
+  </form>
+</section>
+{% endblock %}
