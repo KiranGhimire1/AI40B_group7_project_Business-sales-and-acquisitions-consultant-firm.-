@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Welcome back, {{ current_user.first_name }}</h1>
+  <p>Here is where your account stands today.</p>
+</div>
+
+<section class="grid-3">
+  <div class="stat">
+    <span class="tile">{{ icon('check') }}</span>
+    <div class="stat__value">{{ stats.completeness }}<small>%</small></div>
+    <div class="stat__label">Profile complete</div>
+    <div class="meter" aria-hidden="true"><i style="width: {{ stats.completeness }}%"></i></div>
+  </div>
+  <div class="stat">
+    <span class="tile">{{ icon('key') }}</span>
+    <div class="stat__value">{{ stats.logins }}</div>
+    <div class="stat__label">Sign-in{{ '' if stats.logins == 1 else 's' }} so far</div>
+  </div>
+  <div class="stat">
+    <span class="tile">{{ icon('clock') }}</span>
+    <div class="stat__value">{{ stats.previous_login.strftime('%d %b') if stats.previous_login else 'First visit' }}</div>
+    <div class="stat__label">{{ 'Last visit at ' ~ stats.previous_login.strftime('%H:%M') if stats.previous_login else 'Welcome aboard' }}</div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel__title">
+    <div><h2>Quick actions</h2><p>Jump straight to what you need.</p></div>
+  </div>
+  <div class="actions">
+    <a class="action" href="{{ url_for('profile.view') }}">
+      <span class="tile">{{ icon('user') }}</span>
+      <div><strong>Edit profile</strong><span>Contact and company details</span></div>
+    </a>
+    <a class="action" href="{{ url_for('profile.view') }}#security">
+      <span class="tile">{{ icon('shield') }}</span>
+      <div><strong>Change password</strong><span>Keep your account secure</span></div>
+    </a>
+    <a class="action" href="{{ url_for('profile.activity') }}">
+      <span class="tile">{{ icon('activity') }}</span>
+      <div><strong>View activity</strong><span>Sign-ins and changes</span></div>
+    </a>
+  </div>
+</section>
+{% endblock %}
