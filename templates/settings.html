@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Settings{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/settings.css') }}">{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <header class="panel__head">
+    <h1 class="panel__title">Settings</h1>
+    <p class="panel__sub">Manage your notifications and account security.</p>
+  </header>
+
+  <div class="card">
+    <h2 class="card__title">Notifications</h2>
+    <ul class="prefs">
+      {% set prefs = [
+        ('offers','briefcase','Offers & inquiries','Get an alert when someone sends an inquiry or offer on a listing.', user['notify_offers']),
+        ('deals','bell','Deal updates','Stage changes, document requests and meeting reminders.', user['notify_deals']),
+        ('marketing','mail','Product updates','Occasional news about new Bizzanalytics features.', user['notify_marketing']),
+      ] %}
+      {% for key, ic, title, desc, on in prefs %}
+      <li class="pref">
+        <span class="pref__icon">{{ icon(ic, 18) }}</span>
+        <div class="pref__text">
+          <strong id="lbl-{{ key }}">{{ title }}</strong>
+          <span>{{ desc }}</span>
+        </div>
+        <button type="button" class="switch" role="switch" data-pref="{{ key }}"
+                aria-checked="{{ 'true' if on else 'false' }}" aria-labelledby="lbl-{{ key }}"><span></span></button>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 class="card__title">Session</h2>
+    <p class="card__text">You are signed in as <b data-user-email>{{ user['email'] }}</b>. Log out when you finish, especially on a shared computer.</p>
+    <div class="form-actions">
+      <form method="post" action="{{ url_for('auth.logout') }}" class="js-logout-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn--primary">{{ icon('logout', 16) }} Log out</button>
+      </form>
+      <form method="post" action="{{ url_for('auth.logout_all') }}" class="js-logout-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="btn btn--ghost">Log out of all devices</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/settings.js') }}"></script>{% endblock %}
