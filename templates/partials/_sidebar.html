@@ -1,0 +1,44 @@
+{% from 'partials/_icons.html' import icon %}
+{% from 'partials/_avatar.html' import avatar %}
+{% set items = [
+  ('home','Home', url_for('pages.placeholder', name='home')),
+  ('dashboard','Dashboard', url_for('pages.placeholder', name='dashboard')),
+  ('listings','Listings', url_for('pages.placeholder', name='listings')),
+  ('deals','My Deals', url_for('pages.placeholder', name='deals')),
+  ('messages','Messages', url_for('pages.placeholder', name='messages')),
+  ('reports','Reports', url_for('pages.placeholder', name='reports')),
+  ('profile','Profile', url_for('profile.profile_page')),
+  ('settings','Settings', url_for('settings.settings_page')),
+] %}
+<aside class="sidebar" id="sidebar" aria-label="Account navigation">
+  <div class="sidebar__head">
+    <button class="icon-btn icon-btn--light" type="button" id="sidebar-close" aria-label="Close navigation">{{ icon('close', 20) }}</button>
+  </div>
+
+  <nav class="sidebar__nav">
+    {% for key, label, href in items %}
+      <a href="{{ href }}" class="sidebar__link {% if active == key %}is-active{% endif %}"
+         {% if active == key %}aria-current="page"{% endif %}>
+        {{ icon(key, 18) }}<span>{{ label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% if user %}
+  <div class="sidebar__foot">
+    <div class="sidebar__user">
+      {{ avatar(user, 'sm') }}
+      <div class="sidebar__user-text">
+        <strong data-user-name>{{ user['name'] }}</strong>
+        <small data-user-email>{{ user['email'] }}</small>
+      </div>
+    </div>
+    {# US-30: one click, no confirmation step. Works without JavaScript. #}
+    <form method="post" action="{{ url_for('auth.logout') }}" class="js-logout-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="sidebar__logout">{{ icon('logout', 18) }}<span>Log out</span></button>
+    </form>
+  </div>
+  {% endif %}
+</aside>
+<div class="scrim" id="scrim" hidden></div>
