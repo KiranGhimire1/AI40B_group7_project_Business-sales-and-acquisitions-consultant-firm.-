@@ -1,0 +1,92 @@
+{% extends 'base.html' %}{% block content %}
+<section class="dash-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">BIZZ ANALYTICS · BUSINESS OVERVIEW</p>
+    <h1>Your business dashboard</h1>
+    <p class="hero-sub">A single place to monitor valuation, listings and marketplace activity.</p>
+    <div class="hero-value-label">Indicative portfolio valuation</div>
+    <div class="hero-value">£{{ '{:,.0f}'.format(estimated_value) }}</div>
+    <span class="hero-note">Calculated from your saved listing profit and asset inputs</span>
+  </div>
+  <div class="hero-actions">
+    <div class="health-card">
+      <span class="health-label">Current role</span>
+      <strong>{{ role|title }}</strong>
+      <small>Use the role selector in the navigation to preview another project role.</small>
+    </div>
+    {% if role in ['seller','admin'] %}
+      <a class="hero-button" href="{{ url_for('new_listing') }}">＋ Create business listing</a>
+    {% else %}
+      <a class="hero-button" href="{{ url_for('browse') }}">Explore businesses →</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="metric-grid" aria-label="Business summary">
+  <article class="metric-card"><span>Published businesses</span><strong>{{ total }}</strong><small>Verified marketplace listings</small></article>
+  <article class="metric-card"><span>Your listings</span><strong>{{ own }}</strong><small>{{ pending_count }} awaiting verification</small></article>
+  <article class="metric-card"><span>Annual revenue</span><strong>£{{ '{:,.0f}'.format(revenue) }}</strong><small>Across your listings</small></article>
+  <article class="metric-card"><span>Saved businesses</span><strong>{{ saved }}</strong><small>In your current role watchlist</small></article>
+</section>
+
+<section class="dash-section">
+  <div class="section-heading">
+    <div><h2>Business performance</h2><p>Financial figures are calculated from the data entered in your listings.</p></div>
+    <a class="section-link" href="{{ url_for('valuation') }}">Open valuation tool →</a>
+  </div>
+  <div class="performance-grid">
+    <article class="dash-panel">
+      <div class="panel-heading"><h3>Financial snapshot</h3><span>All your listings</span></div>
+      <div class="financial-rows">
+        <div><span>Annual revenue</span><b>£{{ '{:,.0f}'.format(revenue) }}</b></div>
+        <div><span>Annual profit</span><b>£{{ '{:,.0f}'.format(profit) }}</b></div>
+        <div><span>Business assets</span><b>£{{ '{:,.0f}'.format(assets) }}</b></div>
+        <div><span>Profit margin</span><b>{{ '%.1f'|format(margin) }}%</b></div>
+      </div>
+      <div class="margin-track"><span style="width:{{ [margin,100]|min }}%"></span></div>
+      <small class="panel-foot">Profit margin = annual profit ÷ annual revenue. Values are based on your listing records.</small>
+    </article>
+    <article class="dash-panel">
+      <div class="panel-heading"><h3>Revenue and profit</h3><span>Annual totals · GBP</span></div>
+      <div class="bar-chart" role="img" aria-label="Bar chart comparing annual revenue and annual profit">
+        <div class="bar-column"><div class="bar-value">£{{ '{:,.0f}'.format(revenue) }}</div><div class="bar-track"><span style="height:{{ (revenue / (revenue if revenue>0 else 1) * 100)|round }}%"></span></div><b>Revenue</b></div>
+        <div class="bar-column"><div class="bar-value">£{{ '{:,.0f}'.format(profit) }}</div><div class="bar-track"><span style="height:{{ (profit / (revenue if revenue>0 else 1) * 100)|round }}%"></span></div><b>Profit</b></div>
+        <div class="bar-column"><div class="bar-value">£{{ '{:,.0f}'.format(assets) }}</div><div class="bar-track"><span class="asset-bar" style="height:{{ (assets / (revenue if revenue>assets else (assets if assets>0 else 1)) * 100)|round }}%"></span></div><b>Assets</b></div>
+      </div>
+      <small class="panel-foot">This chart summarizes entered listing figures; it is not a live accounting feed.</small>
+    </article>
+  </div>
+</section>
+
+{% if role in ['seller','admin'] %}
+<section class="dash-section">
+  <div class="section-heading"><div><h2>Your business listings</h2><p>Edit details or publish approved listings.</p></div><a class="section-link" href="{{ url_for('new_listing') }}">＋ Add listing</a></div>
+  <div class="listing-table-wrap"><table><thead><tr><th>Business</th><th>Industry</th><th>Asking price</th><th>Verification</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  {% for item in my_listings %}
+    <tr><td><strong>{{ item.business_name }}</strong><small>{{ item.location }}</small></td><td>{{ item.industry }}</td><td>£{{ '{:,.0f}'.format(item.asking_price) }}</td><td><span class="status {{ item.verification_status }}">{{ item.verification_status }}</span></td><td><span class="status {{ item.status }}">{{ item.status }}</span></td><td class="actions"><a href="{{ url_for('edit_listing', listing_id=item.id) }}">Edit</a><form method="post" action="{{ url_for('change_listing_status', listing_id=item.id) }}"><input type="hidden" name="status" value="{% if item.status=='published' %}draft{% else %}published{% endif %}"><button class="textbtn" type="submit" {% if item.status!='published' and item.verification_status!='approved' %}disabled title="Awaiting admin approval"{% endif %}>{% if item.status=='published' %}Unpublish{% else %}Publish{% endif %}</button></form></td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No listings yet. Create your first business listing.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+
+<section class="dash-section">
+  <div class="section-heading"><div><h2>Recently published businesses</h2><p>Admin-verified opportunities available in the marketplace.</p></div><a class="section-link" href="{{ url_for('browse') }}">Browse marketplace →</a></div>
+  <div class="business-grid">
+  {% for item in recent %}
+    <article class="business-card"><div class="card-top"><span class="tag">{{ item.industry }}</span><span class="verified">● Verified</span></div><h3>{{ item.business_name }}</h3><p class="muted">{{ item.location }}</p><p class="desc">{{ item.description }}</p><div class="card-bottom"><div><small>Asking price</small><strong>£{{ '{:,.0f}'.format(item.asking_price) }}</strong></div><a class="section-link" href="{{ url_for('listing_detail', listing_id=item.id) }}">View details →</a></div></article>
+  {% else %}<div class="empty-card">No verified businesses have been published yet.</div>{% endfor %}
+  </div>
+</section>
+
+<section class="dash-section tips-section">
+  <div class="section-heading"><div><h2>Next steps to strengthen your deal</h2><p>Practical actions aligned with the Bizz Analytics project workflow.</p></div></div>
+  <div class="tips-grid">
+    <a class="tip-card" href="{{ url_for('valuation') }}"><span class="tip-icon">£</span><b>Review your valuation</b><small>Enter revenue, profit and assets to calculate an indicative estimate.</small><em>Open valuation →</em></a>
+    <a class="tip-card" href="{{ url_for('new_listing') }}"><span class="tip-icon">＋</span><b>Complete your listing</b><small>Add accurate business details and financial information for review.</small><em>Create listing →</em></a>
+    <a class="tip-card" href="{{ url_for('browse') }}"><span class="tip-icon">⌕</span><b>Explore the marketplace</b><small>Search verified businesses by keyword, industry and location.</small><em>Browse businesses →</em></a>
+    <a class="tip-card" href="{{ url_for('watchlist') }}"><span class="tip-icon">♡</span><b>Manage your watchlist</b><small>Keep track of business opportunities you want to revisit.</small><em>View watchlist →</em></a>
+    {% if role=='admin' %}<a class="tip-card" href="{{ url_for('admin_dashboard') }}"><span class="tip-icon">✓</span><b>Verify business listings</b><small>Review pending submissions and approve or reject listings.</small><em>Open admin →</em></a>{% endif %}
+    <a class="tip-card" href="{{ url_for('browse') }}"><span class="tip-icon">↗</span><b>Prepare for due diligence</b><small>Keep business information clear and ready for buyer review.</small><em>Explore listings →</em></a>
+  </div>
+</section>
+{% endblock %}
