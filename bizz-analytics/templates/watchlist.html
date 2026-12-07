@@ -1,0 +1,131 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Watchlist{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/watchlist.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="watchlist-page" data-csrf="{{ csrf_token }}">
+
+    <header class="watchlist-header">
+        <div>
+            <p class="watchlist-eyebrow">BUYER WORKSPACE</p>
+            <h1>My Watchlist</h1>
+            <p class="watchlist-subtitle">
+                Track your business acquisition deals and monitor their progress.
+            </p>
+        </div>
+
+        <button type="button" id="showAddDeal">+ Add Deal</button>
+    </header>
+
+    <!-- ADD DEAL FORM -->
+    <section id="addDealSection" class="add-deal-section" hidden>
+        <h2>Add a Business Deal</h2>
+
+        <form id="addDealForm">
+            <label for="businessName">Business name *</label>
+            <input type="text" id="businessName" maxlength="150" required>
+
+            <label for="businessCategory">Category</label>
+            <input type="text" id="businessCategory"
+                   placeholder="e.g. Technology">
+
+            <label for="estimatedValue">Estimated value (Rs.) *</label>
+            <input type="number" id="estimatedValue"
+                   min="0" step="0.01" required>
+
+            <label for="dealStage">Deal stage</label>
+            <select id="dealStage">
+                <option>Interested</option>
+                <option>Negotiation</option>
+                <option>Due Diligence</option>
+                <option>Agreement</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+            </select>
+
+            <label for="dealNotes">Notes</label>
+            <textarea id="dealNotes" rows="3"
+                      placeholder="Additional information..."></textarea>
+
+            <p id="addDealMessage" role="status"></p>
+
+            <div class="add-deal-actions">
+                <button type="submit" id="saveDealButton">Save Deal</button>
+                <button type="button" id="cancelAddDeal">Cancel</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- STATISTICS -->
+    <div class="watchlist-stats">
+        <article class="watchlist-stat">
+            <p>Total deals</p>
+            <strong id="totalDeals">0</strong>
+        </article>
+
+        <article class="watchlist-stat">
+            <p>Ongoing</p>
+            <strong id="ongoingDeals">0</strong>
+        </article>
+
+        <article class="watchlist-stat">
+            <p>Completed</p>
+            <strong id="completedDeals">0</strong>
+        </article>
+
+        <article class="watchlist-stat">
+            <p>Cancelled</p>
+            <strong id="cancelledDeals">0</strong>
+        </article>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <section class="watchlist-toolbar">
+        <input type="search" id="dealSearch"
+               placeholder="Search businesses..."
+               aria-label="Search businesses">
+
+        <select id="stageFilter">
+            <option value="all">All stages</option>
+            <option value="Interested">Interested</option>
+            <option value="Negotiation">Negotiation</option>
+            <option value="Due Diligence">Due Diligence</option>
+            <option value="Agreement">Agreement</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+        </select>
+    </section>
+
+    <!-- DEAL LIST -->
+    <section class="watchlist-list-section">
+        <h2>Your tracked deals</h2>
+        <p id="resultsCount">Showing 0 deals</p>
+
+        <div id="dealList" class="deal-list"></div>
+
+        <div id="emptyState" hidden>
+            <h3>No deals found</h3>
+            <p>Try changing your search or filter.</p>
+            <button type="button" id="clearFilters">Clear filters</button>
+        </div>
+    </section>
+
+</section>
+
+<!-- DEAL DETAILS -->
+<dialog id="dealDialog" class="deal-dialog">
+    <button type="button" id="closeDialog">Close</button>
+    <h2 id="dialogBusinessName"></h2>
+    <div id="dialogContent"></div>
+</dialog>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/watchlist.js') }}"></script>
+{% endblock %}

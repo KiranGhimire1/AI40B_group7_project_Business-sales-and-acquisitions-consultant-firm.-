@@ -43,3 +43,27 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- US-08: Buyer Watchlist
+CREATE TABLE IF NOT EXISTS watchlist_deals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    business_name TEXT NOT NULL,
+    category TEXT DEFAULT '',
+    estimated_value REAL NOT NULL DEFAULT 0,
+    stage TEXT NOT NULL DEFAULT 'Interested'
+        CHECK (stage IN (
+            'Interested',
+            'Negotiation',
+            'Due Diligence',
+            'Agreement',
+            'Completed',
+            'Cancelled'
+        )),
+    notes TEXT DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_watchlist_user
+ON watchlist_deals(user_id);
