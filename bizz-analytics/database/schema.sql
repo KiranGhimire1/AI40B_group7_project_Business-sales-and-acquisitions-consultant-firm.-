@@ -67,3 +67,51 @@ CREATE TABLE IF NOT EXISTS watchlist_deals (
 
 CREATE INDEX IF NOT EXISTS idx_watchlist_user
 ON watchlist_deals(user_id);
+
+
+-- Sprint 2: Business Valuation
+CREATE TABLE IF NOT EXISTS business_valuations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    business_name TEXT NOT NULL,
+    industry TEXT NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'NPR',
+
+    annual_revenue REAL NOT NULL DEFAULT 0
+        CHECK (annual_revenue >= 0),
+
+    annual_profit REAL NOT NULL DEFAULT 0,
+
+    total_assets REAL NOT NULL DEFAULT 0
+        CHECK (total_assets >= 0),
+
+    total_liabilities REAL NOT NULL DEFAULT 0
+        CHECK (total_liabilities >= 0),
+
+    revenue_multiple REAL,
+    revenue_value REAL,
+
+    profit_multiple REAL,
+    profit_value REAL,
+
+    asset_value REAL NOT NULL,
+    estimated_value REAL,
+
+    valuation_method TEXT NOT NULL DEFAULT 'asset_based'
+        CHECK (valuation_method IN (
+            'asset_based',
+            'profit_based',
+            'revenue_based'
+        )),
+
+    assumptions TEXT DEFAULT '',
+
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_valuations_user
+ON business_valuations(user_id);

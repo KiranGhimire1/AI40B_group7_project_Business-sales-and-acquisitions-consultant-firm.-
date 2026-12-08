@@ -33,19 +33,78 @@ def query_one(sql, args=()):
     return get_db().execute(sql, args).fetchone()
 
 
+def query_all(sql, args=()):
+    return get_db().execute(sql, args).fetchall()
+
+
 def execute(sql, args=()):
+    """Run a write statement and commit. Returns the cursor
+    (use cursor.lastrowid for inserts, cursor.rowcount for updates/deletes)."""
     db = get_db()
-    cur = db.execute(sql, args)
+    try:
+        cur = db.execute(sql, args)
+        db.commit()
+        return cur
+    except sqlite3.Error:
+        db.rollback()
+        raise
+
+
+def insert(sql, args=()):
+    """Run an INSERT and return the new row id."""
+    return execute(sql, args).lastrowid
+
+
+def _table_columns(db, table):
+    return {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+
+
+def _prepare_valuations_migration(db):
+    """If an old business_valuations table exists (before currency/revenue
+    columns were added), move it aside so schema.sql can create the new one."""
+    cols = _table_columns(db, "business_valuations")
+    if cols and "currency" not in cols:
+        db.execute("DROP TABLE IF EXISTS business_valuations_old")
+        db.execute("DROP INDEX IF EXISTS idx_valuations_user")
+        db.execute("ALTER TABLE business_valuations RENAME TO business_valuations_old")
+        db.commit()
+        return True
+    return False
+
+
+def _finish_valuations_migration(db):
+    """Copy rows from the old table into the new one, then drop the old table."""
+    db.execute(
+        """INSERT INTO business_valuations
+               (id, user_id, business_name, industry, currency,
+                annual_revenue, annual_profit, total_assets, total_liabilities,
+                profit_multiple, profit_value, asset_value, estimated_value,
+                valuation_method, assumptions, created_at, updated_at)
+           SELECT id, user_id, business_name, industry, 'NPR',
+                  annual_revenue, annual_profit, total_assets, total_liabilities,
+                  profit_multiple, profit_value, asset_value,
+                  COALESCE(estimated_value, asset_value),
+                  CASE WHEN valuation_method IN ('profit_based', 'asset_based')
+                       THEN valuation_method ELSE 'asset_based' END,
+                  assumptions, created_at, updated_at
+           FROM business_valuations_old"""
+    )
+    db.execute("DROP TABLE business_valuations_old")
     db.commit()
-    return cur
 
 
 def init_db():
     schema = os.path.join(os.path.dirname(__file__), "schema.sql")
     db = get_db()
+
+    migrating = _prepare_valuations_migration(db)
+
     with open(schema, encoding="utf-8") as f:
         db.executescript(f.read())
     db.commit()
+
+    if migrating:
+        _finish_valuations_migration(db)
 
     if current_app.config.get("SEED_DEMO_USER") and not query_one("SELECT id FROM users LIMIT 1"):
         ts = now_iso()
@@ -62,5 +121,7 @@ def init_db():
 def init_app(app):
     app.teardown_appcontext(close_db)
     with app.app_context():
-        os.makedirs(os.path.dirname(app.config["DATABASE"]), exist_ok=True)
+        db_dir = os.path.dirname(app.config["DATABASE"])
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
         init_db()
