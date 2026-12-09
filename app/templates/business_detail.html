@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name if item else 'Business' }}{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('browse.browse') }}">&larr; Back to listings</a>
+
+{% if db_error %}
+<div class="state state--error" role="alert"><strong>This business could not be loaded.</strong>
+    <p>Check that MySQL is running, then reload the page.</p></div>
+{% elif not item %}
+<div class="state"><strong>Business not found.</strong>
+    <p>This listing does not exist or is not open for browsing.</p>
+    <a class="btn" href="{{ url_for('browse.browse') }}">Browse businesses</a></div>
+{% else %}
+<article class="detail">
+    <div class="detail__head">
+        <div>
+            <span class="tag">{{ item.industry }}</span>
+            <h1>{{ item.name }}</h1>
+            <p class="loc">{{ item.location }} <span class="verified">Verified listing</span></p>
+        </div>
+        <div class="ask"><small>Asking price</small><strong>{{ item.ask_full }}</strong></div>
+    </div>
+
+    {% if item.description %}<p class="desc">{{ item.description }}</p>{% endif %}
+
+    <dl class="metrics">
+        <div><dt>Annual revenue</dt><dd>{{ item.revenue_full }}</dd></div>
+        <div><dt>Annual profit</dt><dd class="profit">{{ item.profit_full }}</dd></div>
+        <div><dt>Estimated value</dt><dd>{{ item.estimated_full }}</dd></div>
+        <div><dt>Profit margin</dt><dd>{{ item.margin or 'N/A' }}</dd></div>
+        <div><dt>Price / profit</dt><dd>{{ item.multiple or 'N/A' }}</dd></div>
+    </dl>
+
+    {% if item.gauge %}
+    <section class="gauge is-{{ item.gauge.state }}" aria-label="Asking price compared with estimated value">
+        <div class="gauge__track" aria-hidden="true"><span style="width: {{ item.gauge.width }}%"></span><i></i></div>
+        <p>Asking {{ item.ask_full }} &middot; estimated {{ item.estimated_full }}: {{ item.gauge.text }}</p>
+    </section>
+    {% endif %}
+</article>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from 'macros.html' import stat_card %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Dashboard</h1>
+    <p>Welcome back, {{ current_user['name'] }}. Here is the marketplace at a glance.</p>
+</header>
+
+{% if db_error %}
+<div class="state state--error" role="alert"><strong>The dashboard is unavailable right now.</strong>
+    <p>Check that MySQL is running, then reload the page.</p></div>
+{% else %}
+<div class="stats">
+    {{ stat_card('Verified businesses', summary.total, 'open for browsing') }}
+    {{ stat_card('Combined asking value', summary.total_ask, 'across all listings') }}
+    {{ stat_card('Average asking price', summary.average_ask, 'per business') }}
+</div>
+
+<section class="card">
+    <div class="card__row"><h2 class="card__title">Latest listings</h2>
+        <a class="link" href="{{ url_for('browse.browse') }}">View all &rarr;</a></div>
+    {% if latest %}
+    <ul class="latest">
+        {% for row in latest %}
+        <li><a href="{{ url_for('browse.detail', listing_id=row.id) }}">
+            <span class="latest__name">{{ row.name }}</span>
+            <span class="latest__meta">{{ row.industry }} &middot; {{ row.location }}</span>
+            <strong>{{ row.ask }}</strong></a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No verified businesses yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

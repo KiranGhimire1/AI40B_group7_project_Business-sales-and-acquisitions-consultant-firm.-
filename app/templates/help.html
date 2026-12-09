@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Help{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Help</h1>
+    <p>Quick answers about browsing businesses and your account.</p>
+</header>
+<section class="card faq">
+    <details open><summary>How do I find a business?</summary>
+        <p>Open <b>Listings</b>, type a name, industry or location in the search box, and pick an industry. Open <b>More filters</b> to narrow by price, revenue or location, and to sort the results.</p></details>
+    <details><summary>What does the bar on a business page mean?</summary>
+        <p>The coloured bar is the asking price and the dark marker is the estimated value. Green means the price is at or below the estimate; amber means it is above.</p></details>
+    <details><summary>Why do some numbers show N/A?</summary>
+        <p>A valuation has not been added for that business yet.</p></details>
+    <details><summary>How do I log out?</summary>
+        <p>Press the logout icon next to your name in the sidebar, or use the buttons on your <b>Profile</b> page. Logging out ends your session on our server, so the Back button cannot bring you back in.</p></details>
+    <details><summary>What is "Log out of all devices"?</summary>
+        <p>It ends every login of your account, for example a phone you left signed in.</p></details>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% from 'macros.html' import icon %}
+{% if db_error %}
+<div class="state state--error" role="alert"><strong>Listings are unavailable right now.</strong>
+    <p>Check that MySQL is running, then reload the page.</p></div>
+{% else %}
+<p class="count" aria-live="polite">{{ total }} business{{ '' if total == 1 else 'es' }} found
+    {% if has_filters %}<a class="clear" href="{{ url_for('browse.browse') }}" data-clear>Clear filters</a>{% endif %}</p>
+
+{% if items %}
+<div class="grid">
+    {% for item in items %}
+    <article class="biz">
+        <div class="biz__top"><span class="tag">{{ item.industry }}</span>
+            <svg class="biz__mark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+        <h2><a class="biz__link" href="{{ url_for('browse.detail', listing_id=item.id) }}">{{ item.name }}</a></h2>
+        <p class="loc">{{ icon('pin', 11) }} {{ item.location }}</p>
+        <dl class="stats3">
+            <div><dt>Ask</dt><dd>{{ item.ask }}</dd></div>
+            <div><dt>Revenue</dt><dd>{{ item.revenue }}</dd></div>
+            <div><dt>Profit</dt><dd class="profit">{{ item.profit }}</dd></div>
+        </dl>
+    </article>
+    {% endfor %}
+</div>
+
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+    {% if page > 1 %}<a href="{{ url_for('browse.browse') }}?{{ prev_query }}" data-page="{{ page - 1 }}">&larr; Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('browse.browse') }}?{{ next_query }}" data-page="{{ page + 1 }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+
+{% else %}
+<div class="state">
+    {% if has_filters %}
+    <strong>No businesses match these filters.</strong>
+    <p>Widen the price range or remove a filter.</p>
+    <a class="btn" href="{{ url_for('browse.browse') }}" data-clear>Clear filters</a>
+    {% else %}
+    <strong>No verified businesses yet.</strong>
+    <p>Listings appear here once they are verified.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}

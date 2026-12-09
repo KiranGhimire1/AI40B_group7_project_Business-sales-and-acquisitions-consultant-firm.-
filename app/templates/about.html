@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}About Us{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>About Us</h1>
+    <p>Bizzanalytics is a business sales and acquisitions consultancy platform.</p>
+</header>
+<section class="card prose">
+    <h2>What we do</h2>
+    <p>We connect business owners, buyers, investors and consultants, and make every deal more structured,
+        transparent and efficient. Every business on the platform is listed with its asking price, revenue,
+        profit and an estimated value, so buyers can compare deals with real numbers.</p>
+    <h2>How it works</h2>
+    <p>Create an account, browse verified businesses, filter by industry, location, price or revenue, and open
+        any business to see the full picture. Your session is kept safe on our server, and logging out ends it everywhere you choose.</p>
+    <a class="btn" href="{{ url_for('browse.browse') }}">Browse businesses</a>
+</section>
+{% endblock %}

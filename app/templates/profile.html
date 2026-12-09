@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from 'macros.html' import avatar %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Profile</h1>
+    <p>Your account details and session.</p>
+</header>
+
+<section class="card">
+    <h2 class="card__title">Account</h2>
+    <div class="account">
+        {{ avatar(user['name'], 'lg') }}
+        <div class="account__text">
+            <strong>{{ user['name'] }}</strong>
+            <span>{{ user['email'] }}</span>
+            <span class="badge">{{ user['role'] | capitalize }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="card__title">Session</h2>
+    <p class="muted">Log out when you finish, especially on a shared computer. "Log out of all devices" ends every login of this account.</p>
+    <div class="actions">
+        <form method="post" action="{{ url_for('auth.logout') }}" class="js-logout-form" data-login-url="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button type="submit" class="btn"><span>Log out</span></button>
+        </form>
+        <form method="post" action="{{ url_for('auth.logout_all') }}" class="js-logout-form" data-login-url="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button type="submit" class="btn btn--ghost"><span>Log out of all devices</span></button>
+        </form>
+    </div>
+</section>
+{% endblock %}
