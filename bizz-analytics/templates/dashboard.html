@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="dash">
+
+  <header class="dash__head">
+    <div>
+      <h1 class="dash__title">Dashboard</h1>
+      <p class="dash__sub">Welcome back, {{ user['name'] }}. Here is your business overview.</p>
+      <p class="dash__sub dash-updated" id="dash-updated">Updates automatically every 30 seconds.</p>
+    </div>
+    <a class="btn btn--primary" href="{{ valuation_url }}">Value a business</a>
+  </header>
+
+  <div id="dash-live" data-live-url="{{ live_url }}">
+    {% include 'dashboard_live.html' %}
+  </div>
+
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

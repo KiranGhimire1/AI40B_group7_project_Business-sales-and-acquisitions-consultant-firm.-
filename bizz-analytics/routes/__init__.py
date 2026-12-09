@@ -1,5 +1,5 @@
 
-from . import auth, pages, profile, settings, watchlist, valuation
+from . import auth, pages, profile, settings, watchlist, valuation, dashboard
 
 
 def register_blueprints(app):
@@ -10,5 +10,6 @@ def register_blueprints(app):
         pages,
         watchlist,
         valuation,
+        dashboard,
     ):
         app.register_blueprint(module.bp)

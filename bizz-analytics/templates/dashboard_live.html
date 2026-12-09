@@ -1,0 +1,196 @@
+{# Everything on the dashboard that changes. Included by dashboard.html and refreshed by dashboard.js. #}
+{% set stage_class = {'Interested': 'neutral', 'Negotiation': 'blue', 'Due Diligence': 'amber',
+                      'Agreement': 'green', 'Completed': 'green', 'Cancelled': 'red'} %}
+
+  <!-- Portfolio valuation -->
+  <div class="dash-card dash-hero">
+    <p class="dash-eyebrow">Portfolio valuation</p>
+    <div class="dash-hero__row">
+      <div class="dash-hero__value">{{ money(portfolio.estimated_value) }}</div>
+      <span class="dash-chip">{{ portfolio.count }} saved valuation{{ '' if portfolio.count == 1 else 's' }}</span>
+    </div>
+    <p class="dash-muted">Latest estimated value of each business you saved in Business Valuation.</p>
+    <p class="dash-hero__foot">Profit margin: <b class="dash-blue">{{ '%.1f'|format(portfolio.margin) }}%</b></p>
+  </div>
+
+  <!-- Summary numbers -->
+  <div class="dash-grid dash-grid--4">
+    <div class="dash-card dash-metric"><span>Saved valuations</span><strong>{{ portfolio.count }}</strong><small>Businesses you valued</small></div>
+    <div class="dash-card dash-metric"><span>Annual revenue</span><strong>{{ money(portfolio.revenue) }}</strong><small>Across saved valuations</small></div>
+    <div class="dash-card dash-metric"><span>Annual profit</span><strong>{{ money(portfolio.profit) }}</strong><small>Across saved valuations</small></div>
+    {% if view == 'buyer' %}
+    <div class="dash-card dash-metric"><span>Watchlist deals</span><strong>{{ watch_total }}</strong><small><a href="{{ watchlist_url }}">Open watchlist</a></small></div>
+    {% else %}
+    <div class="dash-card dash-metric"><span>Total assets</span><strong>{{ money(portfolio.assets) }}</strong><small>Across saved valuations</small></div>
+    {% endif %}
+  </div>
+
+  <!-- Activity at a glance -->
+  <h2 class="dash-section">Activity at a glance</h2>
+  <div class="dash-grid dash-grid--4">
+    {% if view != 'buyer' %}
+    <div class="dash-card dash-metric"><span>{{ 'Client listings' if view == 'consultant' else 'Active listings' }}</span><strong>{{ listing_count }}</strong><small>Currently live</small></div>
+    {% endif %}
+    <div class="dash-card dash-metric"><span>Open deals</span><strong>{{ open_deals }}</strong><small>Not completed or cancelled</small></div>
+    <div class="dash-card dash-metric"><span>Upcoming meetings</span><strong>{{ meeting_count }}</strong><small>Scheduled from now</small></div>
+    <div class="dash-card dash-metric"><span>Unread notifications</span><strong>{{ unread_count }}</strong><small>Since you last checked</small></div>
+  </div>
+
+  <!-- Meetings + notifications -->
+  <div class="dash-grid dash-grid--2 dash-gap-top">
+
+    <div class="dash-card">
+      <div class="dash-card__head"><h3 class="dash-card__title">Upcoming meetings</h3></div>
+      {% if meetings %}
+      <ul class="dash-list">
+        {% for m in meetings %}
+        <li class="dash-item">
+          <div class="dash-date"><b>{{ m.day }}</b><span>{{ m.mon }}</span></div>
+          <div class="dash-item__body">
+            <strong>{{ m.title }}</strong>
+            <small>{{ m.with_name }}{% if m.location %} &middot; {{ m.location }}{% endif %}</small>
+            <small class="dash-blue"><b>{{ m.date_label }}</b> at <b>{{ m.time_label }}</b></small>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="dash-muted dash-pad">No upcoming meetings.</p>
+      {% endif %}
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card__head">
+        <h3 class="dash-card__title">Notifications</h3>
+        {% if unread_count %}<button type="button" class="btn btn--ghost btn--sm" data-mark-read>Mark all as read</button>{% endif %}
+      </div>
+      {% if notifications %}
+      <ul class="dash-list">
+        {% for n in notifications %}
+        <li class="dash-item {{ '' if n.is_read else 'is-unread' }}">
+          <span class="dash-dot" aria-hidden="true"></span>
+          <div class="dash-item__body">
+            <strong>{{ n.message }}</strong>
+            <small>{{ n.kind|capitalize }} &middot; {{ n.ago }}{% if not n.is_read %} &middot; <b class="dash-blue">New</b>{% endif %}</small>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="dash-muted dash-pad">No notifications yet.</p>
+      {% endif %}
+    </div>
+
+  </div>
+
+  <!-- Active listings (seller, consultant) -->
+  {% if view != 'buyer' %}
+  <h2 class="dash-section">{{ 'Client listings' if view == 'consultant' else 'Your active listings' }}</h2>
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Business</th><th>Industry</th><th>Location</th><th>Asking price</th><th>Listed</th></tr></thead>
+      <tbody>
+        {% for item in listings %}
+        <tr>
+          <td><strong>{{ item.business_name }}</strong></td>
+          <td>{{ item.industry }}</td>
+          <td>{{ item.location }}</td>
+          <td><b>{{ money_default(item.asking_price) }}</b></td>
+          <td>{{ item.created_at[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="dash-empty">No active listings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <!-- Deals and their status -->
+  <h2 class="dash-section">Deals and status</h2>
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Business</th><th>{{ with_label }}</th><th>Stage</th><th>Value</th><th>Updated</th></tr></thead>
+      <tbody>
+        {% for d in deals %}
+        <tr>
+          <td><strong>{{ d.business_name }}</strong></td>
+          <td>{{ d.who or '-' }}</td>
+          <td><span class="dash-badge dash-badge--{{ stage_class.get(d.stage, 'neutral') }}">{{ d.stage }}</span></td>
+          <td><b>{{ money_default(d.value) }}</b></td>
+          <td>{{ d.updated_at[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="dash-empty">No deals yet.{% if view == 'buyer' %} Add businesses to your <a href="{{ watchlist_url }}">watchlist</a>.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Performance -->
+  <h2 class="dash-section">Business performance</h2>
+  <div class="dash-grid dash-grid--3">
+
+    <div class="dash-card">
+      <h3 class="dash-card__title">Profit margin</h3>
+      <p class="dash-muted">Annual profit &divide; annual revenue</p>
+      <div class="dash-donut" style="background: conic-gradient(var(--accent) {{ '%.0f'|format(portfolio.margin_capped) }}%, #dbe7ff 0);">
+        <div class="dash-donut__in"><b>{{ '%.0f'|format(portfolio.margin) }}%</b><small>margin</small></div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3 class="dash-card__title">Revenue, profit &amp; assets</h3>
+      <p class="dash-muted">Annual totals</p>
+      <div class="dash-bars" role="img" aria-label="Bar chart of revenue, profit and assets">
+        <div class="dash-bar"><em>{{ money(portfolio.revenue) }}</em><div class="dash-bar__track"><span style="height: {{ portfolio.bar_percent(portfolio.revenue) }}%"></span></div><b>Revenue</b></div>
+        <div class="dash-bar"><em>{{ money(portfolio.profit) }}</em><div class="dash-bar__track"><span style="height: {{ portfolio.bar_percent(portfolio.profit) }}%"></span></div><b>Profit</b></div>
+        <div class="dash-bar"><em>{{ money(portfolio.assets) }}</em><div class="dash-bar__track"><span class="alt" style="height: {{ portfolio.bar_percent(portfolio.assets) }}%"></span></div><b>Assets</b></div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3 class="dash-card__title">Financial snapshot</h3>
+      <p class="dash-muted">Totals across saved valuations</p>
+      <div class="dash-rows">
+        <div><span>Annual revenue</span><b>{{ money(portfolio.revenue) }}</b></div>
+        <div><span>Annual profit</span><b>{{ money(portfolio.profit) }}</b></div>
+        <div><span>Total assets</span><b>{{ money(portfolio.assets) }}</b></div>
+        <div><span>Profit margin</span><b class="dash-blue">{{ '%.1f'|format(portfolio.margin) }}%</b></div>
+      </div>
+      <div class="dash-track"><span style="width: {{ '%.0f'|format(portfolio.margin_capped) }}%"></span></div>
+    </div>
+
+  </div>
+
+  <!-- Buyer watchlist pipeline -->
+  {% if view == 'buyer' %}
+  <h2 class="dash-section">Watchlist pipeline</h2>
+  <div class="dash-card dash-pipeline">
+    {% for p in pipeline %}
+    <div class="dash-stage"><span>{{ p.stage }}</span><strong>{{ p.n }}</strong><small>{{ money(p.value) }}</small></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Saved valuations -->
+  <h2 class="dash-section">Your saved valuations</h2>
+  <div class="dash-table-wrap">
+    <table class="dash-table">
+      <thead><tr><th>Business</th><th>Industry</th><th>Revenue</th><th>Profit</th><th>Estimated value</th><th>Saved</th></tr></thead>
+      <tbody>
+        {% for item in portfolio.items %}
+        <tr>
+          <td><strong>{{ item.business_name }}</strong></td>
+          <td>{{ item.industry }}</td>
+          <td>{{ money(item.annual_revenue) }}</td>
+          <td>{{ money(item.annual_profit) }}</td>
+          <td><b>{{ money(item.estimated_value) }}</b></td>
+          <td>{{ item.created_at[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="dash-empty">No valuations saved yet. <a href="{{ valuation_url }}">Value your first business</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
