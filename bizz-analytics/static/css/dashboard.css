@@ -1,0 +1,93 @@
+/* dashboard.css - only used by templates/dashboard.html. All classes start with "dash" so nothing else is affected. */
+.dash { max-width: 1080px; margin: 0 auto; }
+.dash__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.dash__title { font-size: 1.6rem; font-weight: 700; }
+.dash__sub { color: var(--tan-500); font-size: .92rem; margin-top: 2px; }
+
+.dash-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+.dash-card__title { font-size: .98rem; font-weight: 700; margin: 0; }
+.dash-muted { color: var(--tan-500); font-size: .85rem; margin-top: 4px; }
+.dash-blue { color: var(--accent); }
+.dash-section { font-size: 1.15rem; font-weight: 700; margin: 28px 0 14px; }
+
+.dash-hero { margin-bottom: 16px; }
+.dash-eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.dash-hero__row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.dash-hero__value { font-size: 2.6rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.dash-hero__foot { margin-top: 12px; font-size: .92rem; }
+.dash-chip { background: var(--soft); color: var(--brand-dark); border-radius: 999px; padding: 4px 12px; font-size: .78rem; font-weight: 700; }
+
+.dash-grid { display: grid; gap: 16px; }
+.dash-grid--4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.dash-grid--3 { grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+
+.dash-metric span { font-size: .82rem; color: var(--tan-500); }
+.dash-metric strong { display: block; font-size: 1.6rem; font-weight: 800; color: var(--tan-900); margin: 6px 0 2px; }
+.dash-metric small { color: var(--tan-500); font-size: .8rem; }
+
+.dash-donut { width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center; margin: 18px auto 0; }
+.dash-donut__in { width: 106px; height: 106px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dash-donut__in b { font-size: 1.6rem; line-height: 1; }
+.dash-donut__in small { color: var(--tan-500); }
+
+.dash-bars { display: flex; gap: 14px; height: 190px; margin-top: 16px; }
+.dash-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.dash-bar em { font-style: normal; font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.dash-bar b { font-size: .78rem; }
+.dash-bar__track { flex: 1; width: 100%; max-width: 56px; background: #eaf1ff; border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; }
+.dash-bar__track span { display: block; width: 100%; background: var(--accent); }
+.dash-bar__track span.alt { background: var(--navy); }
+
+.dash-rows { margin-top: 10px; }
+.dash-rows div { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.dash-rows div:last-child { border-bottom: 0; }
+.dash-rows span { color: var(--tan-500); }
+.dash-track { height: 8px; background: #dbe7ff; border-radius: 4px; margin-top: 14px; overflow: hidden; }
+.dash-track span { display: block; height: 100%; background: var(--accent); }
+
+.dash-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.dash-stage span { font-size: .78rem; color: var(--tan-500); }
+.dash-stage strong { display: block; font-size: 1.5rem; }
+.dash-stage small { color: var(--tan-500); }
+
+.dash-table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.dash-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dash-table th, .dash-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.dash-table th { background: var(--navy); color: #fff; font-size: .82rem; font-weight: 600; }
+.dash-table tbody tr:last-child td { border-bottom: 0; }
+.dash-table tbody tr:hover { background: var(--panel); }
+.dash-empty { text-align: center; color: var(--tan-500); padding: 24px; white-space: normal; }
+
+@media (max-width: 640px) {
+  .dash-hero__value { font-size: 2rem; }
+}
+
+/* ---- US-04 additions (same look as the cards above) ---- */
+.dash-updated { font-size: .78rem; }
+.dash-grid--2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.dash-gap-top { margin-top: 16px; }
+.dash-card__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.dash-pad { padding: 8px 0; }
+
+.dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-item { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.dash-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.dash-item__body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dash-item__body strong { font-size: .92rem; }
+.dash-item__body small { color: var(--tan-500); font-size: .8rem; }
+
+.dash-date { flex: none; width: 48px; text-align: center; background: var(--soft); color: var(--brand-dark); border-radius: 10px; padding: 6px 0; line-height: 1.1; }
+.dash-date b { display: block; font-size: 1.15rem; }
+.dash-date span { font-size: .66rem; font-weight: 700; letter-spacing: .06em; }
+
+.dash-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--line); margin-top: 6px; }
+.is-unread .dash-dot { background: var(--accent); }
+.is-unread .dash-item__body strong { color: var(--tan-900); }
+.dash-item:not(.is-unread) .dash-item__body strong { font-weight: 500; color: var(--tan-700); }
+
+.dash-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.dash-badge--neutral { background: var(--field); color: var(--tan-700); }
+.dash-badge--blue { background: var(--soft); color: var(--brand-dark); }
+.dash-badge--amber { background: var(--info-bg); color: var(--info); }
+.dash-badge--green { background: var(--ok-bg); color: var(--ok); }
+.dash-badge--red { background: var(--err-bg); color: var(--err); }
