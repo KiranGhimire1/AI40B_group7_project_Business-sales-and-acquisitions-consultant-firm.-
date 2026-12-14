@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon %}
+{% block title %}Smarter Business Sales{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero__text">
+        <h1>Smarter Business Sales.<br>Better Acquisitions.</h1>
+        <p>A trusted digital platform connecting business owners, buyers, investors, and consultants making
+            business transactions more structured, transparent, and efficient.</p>
+        <div class="hero__actions">
+            <a class="btn btn--dark" href="{{ url_for('browse.browse') }}">Explore Business</a>
+            <a class="btn btn--dark" href="{{ url_for('user.contact') }}">Sell Your Business</a>
+        </div>
+    </div>
+    <div class="hero__visual" aria-label="Live marketplace numbers">
+        {% if summary and summary.total %}
+        <div class="snapshot">
+            <span class="snapshot__label">Verified businesses for sale</span>
+            <strong>{{ summary.total }}</strong>
+            <span class="snapshot__label">Combined asking value</span>
+            <strong>{{ summary.total_ask }}</strong>
+            <a class="snapshot__link" href="{{ url_for('browse.browse') }}">Browse them now &rarr;</a>
+        </div>
+        {% else %}
+        <div class="snapshot"><span class="snapshot__label">Verified listings and vetted valuations, in one place.</span></div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="steps">
+    <h2>Find. <span>Evaluate.</span> Connect. <span>Close.</span></h2>
+    <p>Buy or sell businesses with tools for business valuation, buyer matching, secure documents, and deal tracking.</p>
+    <div class="steps__grid">
+        <article class="step"><span class="step__art step__art--a">{{ icon('store', 34) }}</span>
+            <h3>For Sellers</h3><p>List your business and connect with potential buyers.</p></article>
+        <article class="step"><span class="step__art step__art--b">{{ icon('listings', 34) }}</span>
+            <h3>For Buyers</h3><p>Discover businesses that match your goals and budget.</p></article>
+        <article class="step"><span class="step__art step__art--c">{{ icon('users', 34) }}</span>
+            <h3>For Consultants</h3><p>Manage clients, deals, and transactions efficiently.</p></article>
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Start Your Next <span>Business</span> Deal</h2>
+    <p>EZ WORKFLOW — Connecting businesses with opportunities.</p>
+    <a class="btn btn--dark" href="{{ url_for('browse.browse') if current_user else url_for('auth.register') }}">Get Started &rarr;</a>
+</section>
+{% endblock %}

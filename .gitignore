@@ -1,0 +1,15 @@
+# virtual environments
+venv/
+myenv/
+
+# python
+__pycache__/
+*.pyc
+
+# secrets and editor files
+.env
+.vscode/
+
+# profile photos uploaded while testing (the folder itself is kept)
+app/static/uploads/avatars/*
+!app/static/uploads/avatars/.gitkeep
