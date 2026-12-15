@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<section class="support-panel">
+    <h1>Support Ticket</h1>
+
+    <p><strong>Reference:</strong> {{ ticket.reference }}</p>
+    <p><strong>Subject:</strong> {{ ticket.subject }}</p>
+    <p><strong>Category:</strong> {{ ticket.category }}</p>
+    <p><strong>Status:</strong> {{ ticket.status }}</p>
+    <p><strong>Submitted:</strong> {{ ticket.created_at }}</p>
+
+    <h3>Your message</h3>
+    <p>{{ ticket.message }}</p>
+
+    <a class="btn btn--soft"
+       href="{{ url_for('support.help_center') }}">
+        Back to Help Center
+    </a>
+</section>
+{% endblock %}
