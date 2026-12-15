@@ -1,0 +1,496 @@
+
+/* =========================================
+   BIZZANALYTICS - HELP CENTER
+========================================= */
+
+:root {
+    --primary: #315b4c;
+    --primary-dark: #244638;
+    --background: #f5f7f6;
+    --surface: #ffffff;
+    --text: #202c27;
+    --muted: #718078;
+    --border: #e2e9e5;
+    --soft-green: #eaf2ed;
+    --shadow: 0 8px 30px rgba(30, 55, 43, 0.06);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+/* NAVIGATION */
+
+.help-navbar {
+    min-height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.help-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 21px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--primary);
+    color: white;
+    font-weight: 800;
+}
+
+.help-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.help-nav-links a {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 550;
+    transition: color .2s;
+}
+
+.help-nav-links a:hover,
+.help-nav-links a.active {
+    color: var(--primary);
+}
+
+.help-nav-actions {
+    display: flex;
+    align-items: center;
+}
+
+/* BUTTONS */
+
+.contact-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 9px;
+    background: var(--primary);
+    color: white;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.contact-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+/* MAIN CONTAINER */
+
+.help-container {
+    width: min(1080px, 90%);
+    margin: 0 auto;
+    padding: 65px 0 90px;
+}
+
+/* PAGE HEADING */
+
+.help-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.help-heading h1 {
+    margin-bottom: 12px;
+    font-size: clamp(34px, 5vw, 48px);
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+}
+
+.help-heading p {
+    color: var(--muted);
+    font-size: 16px;
+}
+
+/* SEARCH */
+
+.help-search-section {
+    max-width: 750px;
+    margin: 0 auto 25px;
+}
+
+.help-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 10px 9px 17px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.search-icon {
+    color: var(--muted);
+    font-size: 22px;
+}
+
+.help-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.search-shortcut {
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.help-search button {
+    padding: 10px 19px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* CATEGORY FILTERS */
+
+.help-categories {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0 55px;
+}
+
+.category-chip {
+    padding: 9px 17px;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.category-chip:hover,
+.category-chip.active {
+    background: var(--soft-green);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* FAQ */
+
+.faq-container {
+    margin-bottom: 40px;
+}
+
+.faq-heading {
+    margin-bottom: 22px;
+}
+
+.faq-heading h2,
+.help-contact h2 {
+    margin-bottom: 6px;
+    font-size: 23px;
+    letter-spacing: -.4px;
+}
+
+.faq-heading p,
+.help-contact p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.faq-list {
+    display: grid;
+    gap: 13px;
+}
+
+.faq-item {
+    padding: 0 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    box-shadow: 0 3px 12px rgba(30, 55, 43, .025);
+}
+
+.faq-item summary {
+    min-height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-arrow {
+    color: var(--primary);
+    font-size: 22px;
+    transition: transform .2s;
+}
+
+.faq-item[open] .faq-arrow {
+    transform: rotate(180deg);
+}
+
+.faq-answer {
+    padding: 0 0 20px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.no-results {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* CONTACT SECTION */
+
+.help-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin: 35px 0;
+    padding: 30px;
+    background: var(--soft-green);
+    border: 1px solid #d8e5dc;
+    border-radius: 14px;
+}
+
+/* SUPPORT TICKET FORM */
+
+#submit-ticket {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+#submit-ticket > div {
+    margin-bottom: 24px;
+}
+
+#submit-ticket form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+#submit-ticket label {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#submit-ticket input,
+#submit-ticket select,
+#submit-ticket textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+}
+
+#submit-ticket input:focus,
+#submit-ticket select:focus,
+#submit-ticket textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(49, 91, 76, .1);
+}
+
+#submit-ticket textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+#submit-ticket button {
+    justify-self: start;
+    margin-top: 10px;
+}
+
+/* MY SUPPORT TICKETS */
+
+#submit-ticket + .faq-container {
+    margin-top: 55px;
+}
+
+#submit-ticket + .faq-container .faq-item {
+    padding: 22px;
+}
+
+#submit-ticket + .faq-container .faq-item h3 {
+    margin-bottom: 8px;
+    font-size: 16px;
+}
+
+#submit-ticket + .faq-container .faq-item p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#submit-ticket + .faq-container .faq-item a {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* FLASH MESSAGES */
+
+.flash {
+    margin-bottom: 20px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.flash--success {
+    background: #e7f5eb;
+    color: #24633b;
+}
+
+.flash--error {
+    background: #fff0ef;
+    color: #a33131;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .help-navbar {
+        padding: 15px 5%;
+        flex-wrap: wrap;
+    }
+
+    .help-nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .help-container {
+        padding-top: 45px;
+    }
+}
+
+@media (max-width: 550px) {
+    .help-navbar {
+        gap: 15px;
+    }
+
+    .help-nav-links {
+        justify-content: flex-start;
+        gap: 13px;
+    }
+
+    .help-nav-links a {
+        font-size: 12px;
+    }
+
+    .help-nav-actions .contact-button {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .help-container {
+        width: 92%;
+    }
+
+    .help-heading h1 {
+        font-size: 34px;
+    }
+
+    .search-shortcut {
+        display: none;
+    }
+
+    .help-search {
+        gap: 7px;
+    }
+
+    .help-search button {
+        padding: 9px 12px;
+    }
+
+    .help-contact {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .faq-item {
+        padding: 0 15px;
+    }
+}
