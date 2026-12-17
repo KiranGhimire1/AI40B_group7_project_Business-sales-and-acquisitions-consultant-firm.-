@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Manage users{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% block content %}
+<section class="mk-page">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">ADMIN ONLY</p>
+      <h1>Users</h1>
+      <p class="mk-sub">View accounts, assign roles (including consultants) and deactivate access.</p>
+    </div>
+  </header>
+  {% include 'partials/_admin_tabs.html' %}
+
+  <form class="mk-filters" method="get" action="{{ url_for('admin.users_page') }}">
+    <input name="q" type="search" placeholder="Search name, email or company" value="{{ filters.q }}" aria-label="Search users">
+    <div class="select-wrap">
+      <select name="role" aria-label="Role">
+        <option value="">All roles</option>
+        {% for r in all_roles %}<option value="{{ r }}" {% if filters.role == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="select-wrap">
+      <select name="state" aria-label="Account status">
+        <option value="">Any status</option>
+        <option value="active" {% if filters.state == 'active' %}selected{% endif %}>Active</option>
+        <option value="deactivated" {% if filters.state == 'deactivated' %}selected{% endif %}>Deactivated</option>
+      </select>
+    </div>
+    <button class="btn btn--primary" type="submit">Search</button>
+    <a class="btn btn--ghost" href="{{ url_for('admin.users_page') }}">Reset</a>
+  </form>
+  <p class="mk-count">{{ rows|length }} account{{ '' if rows|length == 1 else 's' }}{% if truncated %} (showing the first 200 - narrow your search){% endif %}</p>
+
+  <div class="mk-table-wrap">
+    <table class="mk-table">
+      <thead><tr><th>Account</th><th>Role</th><th>Company</th><th>Joined</th><th>Listings</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><span class="mk-strong">{{ row['name'] }}</span><small>{{ row['email'] }}</small></td>
+          <td>
+            {% if row['role'] == 'admin' %}
+              <span class="mk-badge mk-badge--published">Admin</span>
+            {% else %}
+              <form class="mk-inline" method="post" action="{{ url_for('admin.user_role', user_id=row['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <select class="mk-select" name="role" aria-label="Role for {{ row['name'] }}">
+                  {% for r in assignable %}<option value="{{ r }}" {% if row['role'] == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+                </select>
+                <button class="btn btn--sm btn--soft" type="submit">Set</button>
+              </form>
+            {% endif %}
+          </td>
+          <td class="mk-wrap">{{ row['company'] or '–' }}</td>
+          <td>{{ row['created_at'][:10] }}</td>
+          <td>{{ row['listing_count'] }}</td>
+          <td><span class="mk-badge mk-badge--{{ 'approved' if row['active'] else 'rejected' }}">{{ 'Active' if row['active'] else 'Deactivated' }}</span></td>
+          <td>
+            {% if row['role'] == 'admin' %}
+              <small>Protected</small>
+            {% else %}
+            <div class="mk-actions">
+              <a class="btn btn--sm btn--ghost" href="{{ url_for('admin.user_edit', user_id=row['id']) }}">Edit</a>
+              <form method="post" action="{{ url_for('admin.user_status', user_id=row['id']) }}"
+                    {% if row['active'] %}onsubmit="return confirm('Deactivate {{ row['name']|replace("'", '')|e }}? They will be signed out and unable to log in.')"{% endif %}>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <input type="hidden" name="active" value="{{ 0 if row['active'] else 1 }}">
+                <button class="btn btn--sm {{ 'btn--ghost' if row['active'] else 'btn--primary' }}" type="submit">{{ 'Deactivate' if row['active'] else 'Reactivate' }}</button>
+              </form>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="mk-empty-cell">No accounts match your search.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -117,6 +117,51 @@ def init_db():
              "Retail", "Family-owned retail business exploring a sale.", ts, ts),
         )
 
+    if current_app.config.get("SEED_DEMO_USER"):
+        _seed_demo_admin()
+        _seed_demo_listings()
+
+
+def _seed_demo_admin():
+    """Demo admin so the verification queue (US-28/29) can be tried. Registration cannot create admins."""
+    if query_one("SELECT id FROM users WHERE role = 'admin' LIMIT 1"):
+        return
+    ts = now_iso()
+    execute(
+        """INSERT INTO users (name, email, password_hash, role, email_verified,
+                              company, location, created_at, updated_at)
+           VALUES (?,?,?,?,?,?,?,?,?)""",
+        ("Bizz Admin", "admin@bizzanalytics.com", generate_password_hash("Admin@1234"),
+         "admin", 1, "Bizzanalytics", "Kathmandu, Nepal", ts, ts),
+    )
+
+
+def _seed_demo_listings():
+    """Three sample listings (owned by the demo seller) so Browse is not empty on first run."""
+    if query_one("SELECT id FROM listings LIMIT 1"):
+        return
+    seller = query_one("SELECT id FROM users WHERE email = ?", ("demo@bizzanalytics.com",))
+    if seller is None:
+        return
+    ts = now_iso()
+    samples = [
+        # name, industry, location, price, revenue, profit, assets, description, status, verification
+        ("Himalayan Coffee House", "Restaurant & Food", "Kathmandu, Nepal", 8500000, 12000000, 2600000, 4000000,
+         "Established neighbourhood cafe with loyal customers and room for expansion.", "published", "approved"),
+        ("Everest Digital Studio", "Technology", "Lalitpur, Nepal", 12500000, 17500000, 4200000, 2500000,
+         "Creative and digital services studio serving small and medium businesses.", "published", "approved"),
+        ("Green Valley Agro", "Other", "Chitwan, Nepal", 6500000, 9000000, 1800000, 3500000,
+         "Small agricultural business with stable local distribution.", "pending", "pending"),
+    ]
+    for name, industry, loc, price, rev, profit, assets, desc, status, ver in samples:
+        execute(
+            """INSERT INTO listings (user_id, business_name, industry, location, asking_price,
+                                     annual_revenue, annual_profit, assets, description,
+                                     status, verification_status, created_at, updated_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (seller["id"], name, industry, loc, price, rev, profit, assets, desc, status, ver, ts, ts),
+        )
+
 
 def init_app(app):
     app.teardown_appcontext(close_db)

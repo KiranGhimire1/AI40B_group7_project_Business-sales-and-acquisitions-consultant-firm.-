@@ -1,12 +1,23 @@
 {% from 'partials/_icons.html' import icon %}
 {% from 'partials/_avatar.html' import avatar %}
+{% set role = user['role'] if user else '' %}
 {% set items = [
   ('home','Home', url_for('pages.placeholder', name='home')),
   ('dashboard','Dashboard', url_for('pages.placeholder', name='dashboard')),
-  ('listings','Listings', url_for('pages.placeholder', name='listings')),
+  ('listings','Listings', url_for('listings.browse')),
+] %}
+{% if role in ('seller', 'consultant', 'admin') %}
+  {% set items = items + [('mylistings','My Listings', url_for('listings.mine'))] %}
+{% endif %}
+{% set items = items + [
   ('watchlist','Watchlist', url_for('pages.placeholder', name='watchlist')),
   ('dealroom','Deal Room', url_for('pages.placeholder', name='dealroom')),
   ('reports','Reports', url_for('pages.placeholder', name='reports')),
+] %}
+{% if role == 'admin' %}
+  {% set items = items + [('admin','Admin', url_for('admin.dashboard'))] %}
+{% endif %}
+{% set items = items + [
   ('profile','Profile', url_for('profile.profile_page')),
   ('settings','Settings', url_for('settings.settings_page')),
 ] %}

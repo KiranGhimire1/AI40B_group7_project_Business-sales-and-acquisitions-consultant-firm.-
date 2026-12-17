@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing['business_name'] }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% block content %}
+<section class="mk-page mk-page--narrow">
+  <a class="mk-back" href="{{ url_for('listings.browse') }}">← Back to businesses</a>
+
+  {% if not is_public %}
+  <div class="banner banner--info">
+    Only you{% if user['role'] == 'admin' %} and other admins{% endif %} can see this listing:
+    verification is <b>{{ listing['verification_status'] }}</b> and status is <b>{{ listing['status'] }}</b>.
+  </div>
+  {% endif %}
+
+  <article class="mk-detail">
+    <div class="mk-card__top">
+      <span class="mk-tag">{{ listing['industry'] }}</span>
+      {% if is_public %}<span class="mk-verified">✓ Verified</span>{% endif %}
+    </div>
+    <h1>{{ listing['business_name'] }}</h1>
+    <p class="mk-muted">{{ listing['location'] }}</p>
+    <p class="mk-detail__desc">{{ listing['description'] }}</p>
+
+    <div class="mk-metrics">
+      <div><small>Asking price</small><strong>{{ listing['asking_price']|money }}</strong></div>
+      <div><small>Annual revenue</small><strong>{{ listing['annual_revenue']|money }}</strong></div>
+      <div><small>Annual profit</small><strong>{{ listing['annual_profit']|money }}</strong></div>
+      <div><small>Business assets</small><strong>{{ listing['assets']|money }}</strong></div>
+      <div><small>Profit margin</small><strong>{% if margin is not none %}{{ '%.1f'|format(margin) }}%{% else %}–{% endif %}</strong></div>
+    </div>
+
+    <div class="mk-actions mk-actions--row">
+      {% if user['role'] == 'buyer' and is_public %}
+        {% if tracked %}
+          <a class="btn btn--soft" href="{{ url_for('pages.placeholder', name='watchlist') }}">On your watchlist ✓</a>
+        {% else %}
+          <form method="post" action="{{ url_for('listings.watch', listing_id=listing['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--primary" type="submit">+ Add to watchlist</button>
+          </form>
+        {% endif %}
+      {% endif %}
+      {% if can_manage %}
+        <a class="btn btn--ghost" href="{{ url_for('listings.edit', listing_id=listing['id']) }}">Edit listing</a>
+      {% endif %}
+      <a class="btn btn--ghost" href="{{ url_for('valuation.valuation_page') }}">Open valuation tool</a>
+    </div>
+    <p class="mk-note">Figures are supplied by the seller. Inquiry and offer workflows are not part of this release.</p>
+  </article>
+</section>
+{% endblock %}

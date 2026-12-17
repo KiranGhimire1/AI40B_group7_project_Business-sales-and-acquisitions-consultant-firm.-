@@ -1,7 +1,7 @@
 
 """Routes for application pages."""
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, redirect, render_template, url_for
 
 from utils.decorators import login_required
 
@@ -22,6 +22,9 @@ PAGES = {
 def placeholder(name):
     if name not in PAGES:
         abort(404)
+
+    if name == "listings":                     # real page now lives in routes/listings.py
+        return redirect(url_for("listings.browse"))
 
     from routes.profile import fresh_user
     user = fresh_user()

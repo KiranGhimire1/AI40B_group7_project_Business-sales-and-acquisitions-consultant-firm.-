@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}My Listings{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% block content %}
+<section class="mk-page">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">SELLER WORKSPACE</p>
+      <h1>My listings</h1>
+      <p class="mk-sub">Submit businesses for sale and track their verification.</p>
+    </div>
+    <a class="btn btn--primary" href="{{ url_for('listings.new') }}">+ Add listing</a>
+  </header>
+
+  <div class="mk-stats">
+    <article><span>Total listings</span><strong>{{ counts.all }}</strong></article>
+    <article><span>Published</span><strong>{{ counts.published }}</strong></article>
+    <article><span>Awaiting review</span><strong>{{ counts.pending }}</strong></article>
+    <article><span>Rejected</span><strong>{{ counts.rejected }}</strong></article>
+  </div>
+
+  <div class="mk-table-wrap">
+    <table class="mk-table">
+      <thead><tr><th>Business</th><th>Industry</th><th>Asking price</th><th>Verification</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for item in listings %}
+        <tr>
+          <td><a class="mk-strong" href="{{ url_for('listings.detail', listing_id=item['id']) }}">{{ item['business_name'] }}</a><small>{{ item['location'] }}</small></td>
+          <td>{{ item['industry'] }}</td>
+          <td>{{ item['asking_price']|money }}</td>
+          <td><span class="mk-badge mk-badge--{{ item['verification_status'] }}">{{ item['verification_status'] }}</span></td>
+          <td><span class="mk-badge mk-badge--{{ item['status'] }}">{{ item['status'] }}</span></td>
+          <td>
+            <div class="mk-actions">
+              <a class="btn btn--sm btn--ghost" href="{{ url_for('listings.edit', listing_id=item['id']) }}">Edit</a>
+              <form method="post" action="{{ url_for('listings.change_status', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="status" value="{{ 'draft' if item['status'] == 'published' else 'published' }}">
+                <button class="btn btn--sm btn--soft" type="submit"
+                  {% if item['status'] != 'published' and item['verification_status'] != 'approved' %}disabled title="Waiting for admin approval"{% endif %}>
+                  {{ 'Unpublish' if item['status'] == 'published' else 'Publish' }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="mk-empty-cell">You have not submitted any listings yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
