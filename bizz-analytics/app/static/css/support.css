@@ -3,99 +3,21 @@
    BIZZANALYTICS - HELP CENTER
 ========================================= */
 
-:root {
-    --primary: #315b4c;
-    --primary-dark: #244638;
-    --background: #f5f7f6;
-    --surface: #ffffff;
-    --text: #202c27;
-    --muted: #718078;
-    --border: #e2e9e5;
-    --soft-green: #eaf2ed;
-    --shadow: 0 8px 30px rgba(30, 55, 43, 0.06);
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-    background: var(--background);
+.help-center {
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --background: #F8FAFC;
+    --surface: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --soft-green: #EFF6FF;
+    --shadow: 0 8px 30px rgba(37, 99, 235, 0.06);
     color: var(--text);
     line-height: 1.6;
 }
 
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-button,
-input,
-select,
-textarea {
-    font: inherit;
-}
-
-/* NAVIGATION */
-
-.help-navbar {
-    min-height: 76px;
-    padding: 0 7%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-}
-
-.help-brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    font-size: 21px;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
-.brand-icon {
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: var(--primary);
-    color: white;
-    font-weight: 800;
-}
-
-.help-nav-links {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-}
-
-.help-nav-links a {
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 550;
-    transition: color .2s;
-}
-
-.help-nav-links a:hover,
-.help-nav-links a.active {
-    color: var(--primary);
-}
-
-.help-nav-actions {
-    display: flex;
-    align-items: center;
-}
+/* BUTTONS */
 
 /* BUTTONS */
 
@@ -427,43 +349,12 @@ textarea {
 /* RESPONSIVE */
 
 @media (max-width: 800px) {
-    .help-navbar {
-        padding: 15px 5%;
-        flex-wrap: wrap;
-    }
-
-    .help-nav-links {
-        order: 3;
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 16px;
-    }
-
     .help-container {
         padding-top: 45px;
     }
 }
 
 @media (max-width: 550px) {
-    .help-navbar {
-        gap: 15px;
-    }
-
-    .help-nav-links {
-        justify-content: flex-start;
-        gap: 13px;
-    }
-
-    .help-nav-links a {
-        font-size: 12px;
-    }
-
-    .help-nav-actions .contact-button {
-        padding: 9px 12px;
-        font-size: 12px;
-    }
-
     .help-container {
         width: 92%;
     }
@@ -492,5 +383,194 @@ textarea {
 
     .faq-item {
         padding: 0 15px;
+    }
+}
+
+
+
+
+/* CONTACT US AND TICKET DETAILS */
+
+.support-panel {
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --surface: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --shadow: 0 8px 30px rgba(37, 99, 235, 0.06);
+
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 32px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.support-panel h1 {
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.support-panel h3 {
+    margin: 24px 0 10px;
+    font-size: 18px;
+}
+
+.support-panel p {
+    margin: 10px 0;
+    line-height: 1.7;
+}
+
+.support-panel form {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.support-panel label {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.support-panel input,
+.support-panel textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+}
+
+.support-panel input:focus,
+.support-panel textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.support-panel textarea {
+    resize: vertical;
+}
+
+.support-panel .btn {
+    justify-self: start;
+    margin-top: 12px;
+}
+
+@media (max-width: 550px) {
+    .support-panel {
+        margin: 15px auto;
+        padding: 22px;
+    }
+
+    .support-panel h1 {
+        font-size: 24px;
+    }
+}
+
+/* CONTACT OPTIONS */
+.contact-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.contact-option {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.contact-option:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+}
+
+.contact-option--call {
+    background: #EFF6FF;
+}
+
+.contact-option--whatsapp {
+    background: #F0FDF4;
+}
+
+.contact-option__icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 24px;
+}
+
+.contact-option--whatsapp .contact-option__icon {
+    background: #DCFCE7;
+    color: #15803D;
+}
+
+.contact-option__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.contact-option__content strong {
+    font-size: 16px;
+}
+
+.contact-option__content span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.contact-option__content b {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.contact-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.contact-divider::before,
+.contact-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+}
+
+@media (max-width: 550px) {
+    .contact-options {
+        grid-template-columns: 1fr;
+    }
+
+    .contact-option {
+        padding: 16px;
     }
 }

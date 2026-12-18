@@ -1,250 +1,158 @@
+﻿{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Help Center | Bizzanalytics</title>
+{% block title %}Help Center{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/support.css') }}">
-</head>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/support.css') }}">
+{% endblock %}
 
-<body>
+{% block content %}
+<div class="help-center">
+    <main class="help-container">
 
-<header class="help-navbar">
-    <a href="{{ url_for('auth.index') }}" class="help-brand">
-        <span class="brand-icon">B</span>
-        <span>Bizzanalytics</span>
-    </a>
+        <section class="help-heading">
+            <span class="eyebrow">SUPPORT &amp; RESOURCES</span>
+            <h1>Help Center</h1>
+            <p>Find answers, explore guides, and get the most out of Bizzanalytics.</p>
+        </section>
 
-    <nav class="help-nav-links">
-        <a href="#">Features</a>
-        <a href="#">Pricing</a>
-        <a href="#">Resources</a>
-        <a href="{{ url_for('support.help_center') }}" class="active">
-            Help Center
-        </a>
-    </nav>
+        <section class="help-search-section">
+            <form class="help-search" id="helpSearchForm">
+                <span class="search-icon">&#9906;</span>
+                <input
+                    type="search"
+                    id="helpSearchInput"
+                    placeholder="Search topics, questions, or keywords..."
+                    aria-label="Search help articles">
+                <span class="search-shortcut">Ctrl + K</span>
+                <button type="submit">Search</button>
+            </form>
+        </section>
 
-    <div class="help-nav-actions">
-        <a href="mailto:support@bizzanalytics.com"
-           class="contact-button">
-            Contact Support
-        </a>
-    </div>
-</header>
+        <section class="help-categories" aria-label="FAQ categories">
+            <button type="button" class="category-chip active" data-category="all">All</button>
+            <button type="button" class="category-chip" data-category="getting-started">Getting Started</button>
+            <button type="button" class="category-chip" data-category="account">Account &amp; Settings</button>
+            <button type="button" class="category-chip" data-category="valuation">Valuation Calculator</button>
+            <button type="button" class="category-chip" data-category="watchlist">Watchlist</button>
+            <button type="button" class="category-chip" data-category="billing">Billing &amp; Security</button>
+            <button type="button" class="category-chip" data-category="troubleshooting">Troubleshooting</button>
+        </section>
 
-<main class="help-container">
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-        <p class="flash flash--{{ category }}">{{ message }}</p>
-    {% endfor %}
-{% endwith %}
-    <section class="help-heading">
-        <span class="eyebrow">SUPPORT &amp; RESOURCES</span>
+        <section class="faq-container">
+            <div class="faq-heading">
+                <h2>Frequently Asked Questions</h2>
+                <p>Quick answers to common questions</p>
+            </div>
 
-        <h1>Help Center</h1>
+            <div class="faq-list" id="faqList">
+                {% for faq in faqs %}
+                    {% set question = faq.question|lower %}
 
-        <p>
-            Find answers, explore guides, and get the most out of
-            Bizzanalytics.
-        </p>
-    </section>
+                    {% if 'profile' in question or 'account settings' in question %}
+                        {% set category = 'account' %}
+                    {% elif 'valuation' in question %}
+                        {% set category = 'valuation' %}
+                    {% elif 'watchlist' in question %}
+                        {% set category = 'watchlist' %}
+                    {% elif 'help' in question %}
+                        {% set category = 'troubleshooting' %}
+                    {% else %}
+                        {% set category = 'getting-started' %}
+                    {% endif %}
 
-    <!-- Search -->
-    <section class="help-search-section">
-        <form class="help-search" id="helpSearchForm">
-            <span class="search-icon">&#9906;</span>
+                    <details class="faq-item faq-entry" data-category="{{ category }}">
+                        <summary>
+                            <span>{{ faq.question }}</span>
+                            <span class="faq-arrow">&#8964;</span>
+                        </summary>
+                        <div class="faq-answer">{{ faq.answer }}</div>
+                    </details>
+                {% endfor %}
 
-            <input
-                type="search"
-                id="helpSearchInput"
-                placeholder="Search topics, questions, or keywords..."
-                aria-label="Search help articles"
-            >
+                <p class="no-results" id="noResults" hidden>
+                    No matching help articles found. Try another search or category.
+                </p>
+            </div>
+        </section>
 
-            <span class="search-shortcut">Ctrl + K</span>
+        <section class="help-contact" id="contact-support">
+            <div>
+                <h2>Still need help?</h2>
+                <p>Can't find the answer you're looking for? Contact our support team.</p>
+            </div>
+            <a href="{{ url_for('support.contact_us') }}" class="contact-button">
+                Contact Support
+            </a>
+        </section>
 
-            <button type="submit">
-                Search
-            </button>
-        </form>
-    </section>
+        <section class="help-contact" id="submit-ticket">
+            <div>
+                <h2>Submit a Support Ticket</h2>
+                <p>Describe your issue and our support team can review your request.</p>
+            </div>
 
-    <!-- FAQ categories -->
-    <section class="help-categories" aria-label="FAQ categories">
+            <form method="POST" action="{{ url_for('support.submit_ticket') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
-        <button type="button" class="category-chip active"
-                data-category="all">
-            All
-        </button>
+                <label for="ticket-subject">Subject</label>
+                <input id="ticket-subject" name="subject"
+                       minlength="5" maxlength="120" required>
 
-        <button type="button" class="category-chip"
-                data-category="getting-started">
-            Getting Started
-        </button>
+                <label for="ticket-category">Category</label>
+                <select id="ticket-category" name="category" required>
+                    {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                    {% endfor %}
+                </select>
 
-        <button type="button" class="category-chip"
-                data-category="account">
-            Account &amp; Settings
-        </button>
+                <label for="ticket-message">Describe your issue</label>
+                <textarea id="ticket-message" name="message"
+                          minlength="20" maxlength="5000"
+                          rows="5" required></textarea>
 
-        <button type="button" class="category-chip"
-                data-category="valuation">
-            Valuation Calculator
-        </button>
+                <button type="submit" class="contact-button">Submit Ticket</button>
+            </form>
+        </section>
 
-        <button type="button" class="category-chip"
-                data-category="watchlist">
-            Watchlist
-        </button>
+        <section class="faq-container">
+            <div class="faq-heading">
+                <h2>My Support Tickets</h2>
+                <p>Track the progress of your submitted requests.</p>
+            </div>
 
-        <button type="button" class="category-chip"
-                data-category="billing">
-            Billing &amp; Security
-        </button>
-
-        <button type="button" class="category-chip"
-                data-category="troubleshooting">
-            Troubleshooting
-        </button>
-
-    </section>
-
-    <!-- FAQ section -->
-    <section class="faq-container">
-
-        <div class="faq-heading">
-            <h2>Frequently Asked Questions</h2>
-            <p>Quick answers to common questions</p>
-        </div>
-
-        <div class="faq-list" id="faqList">
-
-            {% for faq in faqs %}
-
-            {% set question = faq.question|lower %}
-
-            {% if 'profile' in question or 'account settings' in question %}
-                {% set category = 'account' %}
-            {% elif 'valuation' in question %}
-                {% set category = 'valuation' %}
-            {% elif 'watchlist' in question %}
-                {% set category = 'watchlist' %}
-            {% elif 'help' in question %}
-                {% set category = 'troubleshooting' %}
-            {% else %}
-                {% set category = 'getting-started' %}
-            {% endif %}
-
-            <details class="faq-item"
-                     data-category="{{ category }}">
-
-                <summary>
-                    <span>{{ faq.question }}</span>
-                    <span class="faq-arrow">&#8964;</span>
-                </summary>
-
-                <div class="faq-answer">
-                    {{ faq.answer }}
+            {% if tickets %}
+                <div class="faq-list">
+                    {% for ticket in tickets %}
+                        <article class="faq-item ticket-entry">
+                            <h3>{{ ticket.subject }}</h3>
+                            <p>Reference: {{ ticket.reference }}</p>
+                            <p>Status: <strong>{{ ticket.status }}</strong></p>
+                            <a href="{{ url_for('support.ticket_detail', reference=ticket.reference) }}">
+                                View Ticket
+                            </a>
+                        </article>
+                    {% endfor %}
                 </div>
+            {% else %}
+                <p>You haven't submitted any support tickets yet.</p>
+            {% endif %}
+        </section>
 
-            </details>
+    </main>
+</div>
+{% endblock %}
 
-            {% endfor %}
-
-            <p class="no-results" id="noResults" hidden>
-                No matching help articles found.
-                Try another search or category.
-            </p>
-
-        </div>
-
-    </section>
-
-    <!-- Contact support -->
-    <section class="help-contact" id="contact-support">
-        <div>
-            <h2>Still need help?</h2>
-            <p>
-                Can't find the answer you're looking for?
-                Contact our support team.
-            </p>
-        </div>
-
-        <a href="mailto:support@bizzanalytics.com"
-           class="contact-button">
-            Contact Support
-        </a>
-    </section>
-
-
-<section class="help-contact" id="submit-ticket">
-    <div>
-        <h2>Submit a Support Ticket</h2>
-        <p>Describe your issue and our support team can review your request.</p>
-    </div>
-
-    <form method="POST" action="{{ url_for('support.submit_ticket') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-        <label for="ticket-subject">Subject</label>
-        <input id="ticket-subject" name="subject"
-               minlength="5" maxlength="120" required>
-
-        <label for="ticket-category">Category</label>
-        <select id="ticket-category" name="category" required>
-            {% for category in categories %}
-                <option value="{{ category }}">{{ category }}</option>
-            {% endfor %}
-        </select>
-
-        <label for="ticket-message">Describe your issue</label>
-        <textarea id="ticket-message" name="message"
-                  minlength="20" maxlength="5000"
-                  rows="5" required></textarea>
-
-        <button type="submit" class="contact-button">
-            Submit Ticket
-        </button>
-    </form>
-</section>
-
-<section class="faq-container">
-    <div class="faq-heading">
-        <h2>My Support Tickets</h2>
-        <p>Track the progress of your submitted requests.</p>
-    </div>
-
-    {% if tickets %}
-        {% for ticket in tickets %}
-            <article class="faq-item">
-                <h3>{{ ticket.subject }}</h3>
-                <p>Reference: {{ ticket.reference }}</p>
-                <p>Status: <strong>{{ ticket.status }}</strong></p>
-                <a href="{{ url_for('support.ticket_detail', reference=ticket.reference) }}">
-                    View Ticket
-                </a>
-            </article>
-        {% endfor %}
-    {% else %}
-        <p>You haven't submitted any support tickets yet.</p>
-    {% endif %}
-</section>
-
-
-</main>
-
+{% block page_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const searchForm = document.getElementById("helpSearchForm");
     const searchInput = document.getElementById("helpSearchInput");
-    const faqItems = document.querySelectorAll(".faq-item");
+    const faqItems = document.querySelectorAll(".faq-entry");
     const categoryButtons = document.querySelectorAll(".category-chip");
     const noResults = document.getElementById("noResults");
+
+    if (!searchForm || !searchInput || !noResults) return;
 
     let selectedCategory = "all";
 
@@ -253,23 +161,17 @@ document.addEventListener("DOMContentLoaded", function () {
         let visibleCount = 0;
 
         faqItems.forEach(function (item) {
-
             const text = item.textContent.toLowerCase();
             const category = item.dataset.category;
 
             const matchesSearch = text.includes(searchTerm);
-
             const matchesCategory =
-                selectedCategory === "all" ||
-                category === selectedCategory;
+                selectedCategory === "all" || category === selectedCategory;
 
             const visible = matchesSearch && matchesCategory;
-
             item.hidden = !visible;
 
-            if (visible) {
-                visibleCount++;
-            }
+            if (visible) visibleCount++;
         });
 
         noResults.hidden = visibleCount !== 0;
@@ -283,35 +185,24 @@ document.addEventListener("DOMContentLoaded", function () {
     searchInput.addEventListener("input", filterFAQs);
 
     categoryButtons.forEach(function (button) {
-
         button.addEventListener("click", function () {
-
             categoryButtons.forEach(function (btn) {
                 btn.classList.remove("active");
             });
 
             button.classList.add("active");
-
             selectedCategory = button.dataset.category;
-
             filterFAQs();
         });
-
     });
 
     document.addEventListener("keydown", function (event) {
-
         if ((event.ctrlKey || event.metaKey) &&
             event.key.toLowerCase() === "k") {
-
             event.preventDefault();
             searchInput.focus();
         }
-
     });
-
 });
 </script>
-
-</body>
-</html>
+{% endblock %}
