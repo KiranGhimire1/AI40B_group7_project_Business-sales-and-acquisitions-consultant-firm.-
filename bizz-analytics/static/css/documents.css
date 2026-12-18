@@ -1,0 +1,9 @@
+.doc-page { display: grid; gap: 20px; padding: 24px; }
+.doc-sub { color: var(--tan-500); }
+.doc-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; overflow-x: auto; }
+.doc-upload { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.doc-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.doc-table th, .doc-table td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc-table small { display: block; color: var(--tan-500); }
+.doc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.doc-row input[type="email"] { padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); }

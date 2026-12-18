@@ -12,6 +12,7 @@
 {% set items = items + [
   ('watchlist','Watchlist', url_for('pages.placeholder', name='watchlist')),
   ('dealroom','Deal Room', url_for('pages.placeholder', name='dealroom')),
+  ('documents','Documents', url_for('documents.index')),
   ('reports','Reports', url_for('pages.placeholder', name='reports')),
 ] %}
 {% if role == 'admin' %}
