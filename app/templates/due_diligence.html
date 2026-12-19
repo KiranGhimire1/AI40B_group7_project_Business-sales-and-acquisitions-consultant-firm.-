@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, progress_bar, stat_card %}
+{% block title %}Due Diligence{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Due Diligence</h1>
+    <p>Verify the financial, legal and operational details of a business before you make an offer.</p>
+</header>
+
+{% if db_error %}
+<div class="state state--error" role="alert"><strong>Your checklists are unavailable right now.</strong>
+    <p>Check that MySQL is running, then reload the page.</p></div>
+{% elif cards %}
+<div class="stats">
+    {{ stat_card('Checklists in progress', stats.active, 'businesses you are verifying') }}
+    {{ stat_card('Checklists completed', stats.completed, 'fully verified') }}
+    {{ stat_card('Tasks verified', stats.tasks_done ~ ' / ' ~ stats.tasks_counted, 'across all checklists') }}
+</div>
+<div class="dd-grid">
+    {% for card in cards %}
+    <article class="dd-card">
+        <div class="dd-card__top"><span class="tag">{{ card.industry }}</span>
+            <span class="status-pill {{ 'status-pill--done' if card.status == 'Completed' else '' }}">{{ card.status }}</span></div>
+        <h2><a class="dd-card__link" href="{{ url_for('diligence.view', checklist_id=card.id) }}">{{ card.business_name }}</a></h2>
+        <p class="loc">{{ icon('pin', 11) }} {{ card.location }}</p>
+        <div class="dd-card__progress">
+            <div class="dd-card__numbers"><strong>{{ card.percent }}%</strong><span>{{ card.done }} of {{ card.counted }} tasks verified</span></div>
+            {{ progress_bar(card.percent, 'Progress of ' ~ card.business_name) }}
+        </div>
+        <p class="muted dd-card__date">Updated {{ card.changed_at.strftime('%b %d, %Y') }}</p>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="state">
+    <strong>You have no due diligence checklists yet.</strong>
+    <p>Open a business you are interested in and press <b>Start due diligence</b>.</p>
+    <a class="btn" href="{{ url_for('browse.browse') }}">Browse businesses</a>
+</div>
+{% endif %}
+{% endblock %}
