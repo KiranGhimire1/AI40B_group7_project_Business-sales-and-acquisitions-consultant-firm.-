@@ -1,0 +1,23 @@
+{# One task of a checklist. Used by the page and by the live "add task" answer. #}
+{% from 'macros.html' import icon %}
+<li class="dd-item" id="item-{{ item.id }}" data-id="{{ item.id }}" data-status="{{ item.status }}" {% if hidden %}hidden{% endif %}>
+    <form class="dd-item__status" method="post" action="{{ url_for('diligence.update_status', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ form_token }}">
+        <label class="sr" for="status-{{ item.id }}">Status of {{ item.title }}</label>
+        <select id="status-{{ item.id }}" name="status" class="dd-select" data-status="{{ item.status }}">
+            {% for value in statuses %}<option value="{{ value }}" {{ 'selected' if value == item.status }}>{{ value }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn--sm" type="submit">Save</button></noscript>
+    </form>
+    <div class="dd-item__text">
+        <strong class="dd-item__title">{{ item.title }}</strong>
+        {% if item.is_custom %}<span class="badge dd-custom">Your task</span>{% endif %}
+        <p class="dd-item__desc">{{ item.description }}</p>
+    </div>
+    {% if item.is_custom %}
+    <div class="dd-item__actions js-only">
+        <button type="button" class="icon-btn" data-edit data-url="{{ url_for('diligence.edit_item', item_id=item.id) }}" aria-label="Edit task">{{ icon('edit', 15) }}</button>
+        <button type="button" class="icon-btn icon-btn--danger" data-delete data-url="{{ url_for('diligence.delete_item', item_id=item.id) }}" aria-label="Delete task">{{ icon('trash', 15) }}</button>
+    </div>
+    {% endif %}
+</li>
