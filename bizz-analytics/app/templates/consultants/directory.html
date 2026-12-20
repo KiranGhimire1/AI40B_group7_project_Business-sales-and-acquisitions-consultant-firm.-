@@ -1,7 +1,7 @@
 
 {% extends "base.html" %}
 
-{% block title %}Consultant Directory | Bizz Analytics{% endblock %}
+{% block title %}Find Consultants | Bizz Analytics{% endblock %}
 
 {% block page_css %}
 <link rel="stylesheet"
@@ -9,23 +9,66 @@
 {% endblock %}
 
 {% block content %}
-<section class="consultants-page">
+<section class="consultants-page directory-page">
 
-    <header class="consultants-header">
+    <!-- Hero -->
+    <header class="directory-hero">
+        <div class="directory-hero-content">
+            <span class="directory-eyebrow">BIZZ ANALYTICS • EXPERT NETWORK</span>
+
+            <h1>Find the Right Expert for Your Business</h1>
+
+            <p>
+                Connect with experienced consultants who can help you
+                evaluate opportunities, make informed decisions and grow
+                your business.
+            </p>
+
+            <div class="directory-hero-points">
+                <span>✓ Professional expertise</span>
+                <span>✓ Industry experience</span>
+                <span>✓ Direct profile access</span>
+            </div>
+        </div>
+
+        <div class="directory-hero-decoration" aria-hidden="true">
+            <div class="directory-decoration-card">
+                <span class="decoration-icon">✦</span>
+                <strong>Find your expertise</strong>
+                <small>Discover professionals for your next business move.</small>
+            </div>
+        </div>
+    </header>
+
+    <!-- Directory heading -->
+    <div class="directory-section-heading">
         <div>
-            <span class="eyebrow">EXPERT NETWORK</span>
-            <h1>Find a Consultant</h1>
-            <p>Connect with experienced professionals who understand your business needs.</p>
+            <span class="profile-eyebrow">OUR PROFESSIONAL NETWORK</span>
+            <h2>Explore Consultants</h2>
+            <p>Search and compare professionals to find the right match.</p>
         </div>
 
         <span class="consultant-count">
-            {{ consultants|length }} consultant{% if consultants|length != 1 %}s{% endif %}
+            {{ consultants|length }}
+            consultant{% if consultants|length != 1 %}s{% endif %} found
         </span>
-    </header>
+    </div>
 
+    <!-- Search and filters -->
     <form method="GET"
           action="{{ url_for('consultants.directory') }}"
-          class="consultant-filters">
+          class="consultant-filters directory-filter-panel">
+
+        <div class="filter-field directory-search-field">
+            <label for="q">Search consultants</label>
+            <input
+                type="search"
+                name="q"
+                id="q"
+                placeholder="Name, expertise or industry..."
+                value="{{ search_query }}"
+            >
+        </div>
 
         <div class="filter-field">
             <label for="specialization">Specialization</label>
@@ -55,7 +98,7 @@
 
         <div class="filter-actions">
             <button type="submit" class="filter-button">
-                Apply Filters
+                <span>⌕</span> Find Experts
             </button>
 
             <a href="{{ url_for('consultants.directory') }}"
@@ -65,82 +108,127 @@
         </div>
     </form>
 
+    <!-- Consultant results -->
     {% if consultants %}
-        <div class="consultant-grid">
-            {% for consultant in consultants %}
-                <article class="consultant-card">
 
-                    <div class="consultant-card__top">
-                        {% if consultant.avatar %}
-                            <img
-                                src="{{ url_for('static', filename=consultant.avatar) }}"
-                                alt="{{ consultant.name }}"
-                                class="consultant-avatar">
-                        {% else %}
-                            <div class="consultant-avatar consultant-avatar--placeholder">
-                                {{ consultant.name[:1]|upper }}
-                            </div>
-                        {% endif %}
+        <div class="directory-results-label">
+            <span>Available professionals</span>
+            <span>Showing {{ consultants|length }} result{% if consultants|length != 1 %}s{% endif %}</span>
+        </div>
+
+        <div class="consultant-grid directory-consultant-grid">
+
+            {% for consultant in consultants %}
+                <article class="consultant-card directory-consultant-card">
+
+                    <div class="directory-card-top">
+                        <div class="directory-avatar-wrap">
+                            {% if consultant.avatar %}
+                                <img
+                                    src="{{ url_for('static', filename=consultant.avatar) }}"
+                                    alt="{{ consultant.name }}"
+                                    class="consultant-avatar directory-avatar">
+                            {% else %}
+                                <div class="consultant-avatar consultant-avatar--placeholder directory-avatar">
+                                    {{ consultant.name[:1]|upper }}
+                                </div>
+                            {% endif %}
+                        </div>
 
                         <span class="availability availability--{{ consultant.availability|lower }}">
                             {{ consultant.availability }}
                         </span>
                     </div>
 
-                    <div class="consultant-card__body">
+                    <div class="consultant-card__body directory-card-body">
+
                         <h2>{{ consultant.name }}</h2>
 
                         {% if consultant.company %}
-                            <p class="consultant-company">{{ consultant.company }}</p>
+                            <p class="consultant-company">
+                                {{ consultant.company }}
+                            </p>
+                        {% else %}
+                            <p class="consultant-company directory-no-company">
+                                Independent Consultant
+                            </p>
                         {% endif %}
 
-                        <p class="consultant-specialization">
-                            {{ consultant.specialization or 'Specialization not provided' }}
-                        </p>
-
-                        <div class="consultant-details">
-                            {% if consultant.industry %}
-                                <span>{{ consultant.industry }}</span>
-                            {% endif %}
-
-                            <span>
-                                {{ consultant.experience_years }}
-                                year{% if consultant.experience_years != 1 %}s{% endif %}
-                                experience
-                            </span>
+                        <div class="directory-specialization">
+                            {{ consultant.specialization or 'General Consultant' }}
                         </div>
 
-                        {% if consultant.location %}
-                            <p class="consultant-location">
-                                {{ consultant.location }}
-                            </p>
-                        {% endif %}
+                        <div class="directory-card-divider"></div>
 
-                        {% if consultant.bio %}
-                            <p class="consultant-bio">
-                                {{ consultant.bio|truncate(130) }}
-                            </p>
-                        {% endif %}
+                        <div class="directory-card-facts">
+
+                            {% if consultant.industry %}
+                                <div class="directory-fact">
+                                    <span class="directory-fact-icon">▦</span>
+                                    <span>{{ consultant.industry }}</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="directory-fact">
+                                <span class="directory-fact-icon">◷</span>
+                                <span>
+                                    {{ consultant.experience_years }}
+                                    year{% if consultant.experience_years != 1 %}s{% endif %}
+                                    experience
+                                </span>
+                            </div>
+
+                            {% if consultant.location %}
+                                <div class="directory-fact">
+                                    <span class="directory-fact-icon">⌖</span>
+                                    <span>{{ consultant.location }}</span>
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="directory-bio">
+                            {% if consultant.bio %}
+                                {{ consultant.bio|truncate(125) }}
+                            {% else %}
+                                <span class="directory-bio-empty">
+                                    No biography provided yet.
+                                </span>
+                            {% endif %}
+                        </div>
+
                     </div>
 
                     <a href="{{ url_for('consultants.profile', consultant_id=consultant.id) }}"
-                       class="view-profile-button">
-                        View Profile
+                       class="view-profile-button directory-profile-button">
+                        View Consultant Profile
+                        <span aria-hidden="true">→</span>
                     </a>
 
                 </article>
             {% endfor %}
+
         </div>
 
     {% else %}
-        <div class="consultants-empty">
+
+        <div class="consultants-empty directory-empty">
+            <div class="directory-empty-icon">⌕</div>
             <h2>No consultants found</h2>
-            <p>Try changing your filters or check back later.</p>
-            <a href="{{ url_for('consultants.directory') }}">
-                View all consultants
+            <p>
+                We couldn't find a match for your search.
+                Try changing your keyword or filters.
+            </p>
+
+            <a href="{{ url_for('consultants.directory') }}"
+               class="filter-button">
+                View All Consultants
             </a>
         </div>
+
     {% endif %}
 
 </section>
 {% endblock %}
+
+
