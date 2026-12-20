@@ -14,6 +14,11 @@ CREATE TABLE IF NOT EXISTS users (
     phone                 TEXT    DEFAULT '',
     location              TEXT    DEFAULT '',
     industry              TEXT    DEFAULT '',
+    specialization        TEXT    NOT NULL DEFAULT '',
+    experience_years      INTEGER NOT NULL DEFAULT 0 CHECK (experience_years >= 0),
+    availability          TEXT    NOT NULL DEFAULT 'Available'
+    CHECK (availability IN ('Available', 'Busy',
+    'Unavailable')),
     bio                   TEXT    DEFAULT '',
     avatar                TEXT    DEFAULT '',
 
@@ -77,7 +82,7 @@ CREATE TABLE IF NOT EXISTS business_valuations (
         REFERENCES users(id) ON DELETE CASCADE,
 
     business_name TEXT NOT NULL,
-    industry TEXT NOT NULL,
+     industry TEXT NOT NULL,
     currency TEXT NOT NULL DEFAULT 'NPR',
 
     annual_revenue REAL NOT NULL DEFAULT 0
@@ -132,3 +137,103 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 
 CREATE INDEX IF NOT EXISTS idx_support_tickets_user
 ON support_tickets(user_id);
+
+
+-- Sprint 4: Consultant Reviews
+CREATE TABLE IF NOT EXISTS consultant_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    consultant_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    buyer_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    rating INTEGER NOT NULL
+        CHECK (rating BETWEEN 1 AND 5),
+
+    comment TEXT NOT NULL
+        CHECK (LENGTH(TRIM(comment)) > 0),
+
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+
+    UNIQUE (consultant_id, buyer_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_consultant_reviews_consultant
+ON consultant_reviews(consultant_id);
+
+CREATE INDEX IF NOT EXISTS idx_consultant_reviews_buyer
+ON consultant_reviews(buyer_id);
+
+
+-- Sprint 4: Review Reporting and Moderation
+CREATE TABLE IF NOT EXISTS review_reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id INTEGER NOT NULL
+        REFERENCES consultant_reviews(id) ON DELETE CASCADE,
+    reporter_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL
+        CHECK (reason IN (
+            'Inappropriate content',
+            'Fake or misleading review',
+            'Harassment or abusive language',
+            'Spam',
+            'Other'
+        )),
+    description TEXT DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'Pending'
+        CHECK (status IN ('Pending', 'Dismissed', 'Action Taken')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE (review_id, reporter_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_review_reports_status
+ON review_reports(status);
+
+CREATE INDEX IF NOT EXISTS idx_review_reports_review
+ON review_reports(review_id);
+
+-- Sprint 4: US-11 My Deals
+-- Genuine buyer-seller transaction records.
+
+CREATE TABLE IF NOT EXISTS deals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    buyer_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE RESTRICT,
+    seller_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE RESTRICT,
+    consultant_id INTEGER
+        REFERENCES users(id) ON DELETE SET NULL,
+    business_name TEXT NOT NULL
+        CHECK (LENGTH(TRIM(business_name)) > 0),
+    proposed_value REAL NOT NULL
+        CHECK (proposed_value >= 0),
+    currency TEXT NOT NULL DEFAULT 'NPR',
+    status TEXT NOT NULL DEFAULT 'Proposed'
+        CHECK (status IN (
+            'Proposed',
+            'Negotiation',
+            'Due Diligence',
+            'Agreement',
+            'Completed',
+            'Declined',
+            'Cancelled'
+        )),
+    buyer_confirmed INTEGER NOT NULL DEFAULT 0
+        CHECK (buyer_confirmed IN (0, 1)),
+    seller_confirmed INTEGER NOT NULL DEFAULT 0
+        CHECK (seller_confirmed IN (0, 1)),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    completed_at TEXT,
+    CHECK (buyer_id != seller_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_deals_buyer ON deals(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_deals_seller ON deals(seller_id);
+CREATE INDEX IF NOT EXISTS idx_deals_consultant ON deals(consultant_id);
+CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
