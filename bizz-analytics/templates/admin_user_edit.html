@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Edit account{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% macro err(name) %}{% if errors.get(name) %}<span class="field__error is-visible">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<section class="mk-page mk-page--narrow">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">ADMIN ONLY</p>
+      <h1>Edit account</h1>
+      <p class="mk-sub">{{ target['email'] }} · joined {{ target['created_at'][:10] }}</p>
+    </div>
+  </header>
+  {% include 'partials/_admin_tabs.html' %}
+
+  <form class="mk-form" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mk-form__grid">
+      <div class="field {{ 'has-error' if errors.get('name') }}">
+        <label for="name">Full name *</label>
+        <input id="name" name="name" maxlength="80" required value="{{ v.get('name', '') }}">{{ err('name') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('email') }}">
+        <label for="email">Email *</label>
+        <input id="email" name="email" type="email" required value="{{ v.get('email', '') }}">{{ err('email') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('role') }}">
+        <label for="role">Role *</label>
+        <div class="select-wrap">
+          <select id="role" name="role">
+            {% for r in assignable %}<option value="{{ r }}" {% if v.get('role') == r %}selected{% endif %}>{{ r|title }}</option>{% endfor %}
+          </select>
+        </div>
+        <span class="field__hint">Assign "Consultant" here to give someone consultant access.</span>{{ err('role') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('phone') }}">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" value="{{ v.get('phone', '') or '' }}">{{ err('phone') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('company') }}">
+        <label for="company">Company</label>
+        <input id="company" name="company" maxlength="100" value="{{ v.get('company', '') or '' }}">{{ err('company') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('location') }}">
+        <label for="location">Location</label>
+        <input id="location" name="location" maxlength="100" value="{{ v.get('location', '') or '' }}">{{ err('location') }}
+      </div>
+    </div>
+    <div class="mk-form__actions">
+      <a class="btn btn--ghost" href="{{ url_for('admin.users_page') }}">Cancel</a>
+      <button class="btn btn--primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

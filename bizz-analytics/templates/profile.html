@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% from 'partials/_avatar.html' import avatar %}
+{% block title %}Profile{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">{% endblock %}
+
+{% block content %}
+<section class="panel">
+  <header class="panel__head">
+    <h1 class="panel__title">Profile</h1>
+    <p class="panel__sub">Keep your personal and company details up to date.</p>
+  </header>
+
+  {# ---------- Account card ---------- #}
+  <div class="card card--account">
+    <h2 class="card__title">Account</h2>
+    <div class="account">
+      <div data-avatar-slot>{{ avatar(user, 'lg') }}</div>
+      <div class="account__text">
+        <strong data-user-name>{{ user['name'] }}</strong>
+        <span data-user-email>{{ user['email'] }}</span>
+        <span class="badge badge--{{ user['role'] }}">{{ 'Buyer / Investor' if user['role']=='buyer' else user['role']|capitalize }}</span>
+      </div>
+      <div class="account__actions">
+        <input type="file" id="photo-input" accept="image/png,image/jpeg,image/webp" hidden>
+        <button type="button" class="btn btn--primary btn--sm" id="photo-change">{{ icon('camera', 16) }} Change photo</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="photo-remove" {% if not user['avatar'] %}hidden{% endif %}>Remove</button>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Pending email notice ---------- #}
+  <div class="notice" id="pending-email" {% if not user['pending_email'] %}hidden{% endif %}>
+    {{ icon('mail', 18) }}
+    <div class="notice__text">
+      <strong>Verify your new email</strong>
+      <span>We sent a link to <b id="pending-email-value">{{ user['pending_email'] }}</b>. Until you verify it, you still log in with <b data-user-email>{{ user['email'] }}</b>.</span>
+      <a id="dev-link" class="notice__dev" href="#" hidden></a>
+    </div>
+    <div class="notice__actions">
+      <button type="button" class="btn btn--ghost btn--sm" id="email-resend">Resend link</button>
+      <button type="button" class="btn btn--ghost btn--sm" id="email-cancel">Cancel change</button>
+    </div>
+  </div>
+
+  {# ---------- Details form ---------- #}
+  <form class="card" id="profile-form" novalidate>
+    <h2 class="card__title">Personal &amp; company details</h2>
+
+    <div class="grid">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" value="{{ user['name'] }}" maxlength="80" autocomplete="name" required>
+        <p class="field__error" data-error-for="name"></p>
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" value="{{ user['email'] }}" autocomplete="email" required aria-describedby="email-hint">
+        <p class="field__hint" id="email-hint">Changing your email requires verification.</p>
+        <p class="field__error" data-error-for="email"></p>
+      </div>
+
+      <div class="field">
+        <label for="company">Company name</label>
+        <input id="company" name="company" type="text" value="{{ user['company'] or '' }}" maxlength="100" autocomplete="organization">
+        <p class="field__error" data-error-for="company"></p>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" value="{{ user['phone'] or '' }}" autocomplete="tel">
+        <p class="field__error" data-error-for="phone"></p>
+      </div>
+
+      <div class="field">
+        <label for="industry">Industry</label>
+        <div class="select-wrap">
+          <select id="industry" name="industry">
+            <option value="">Select an industry</option>
+            {% for i in industries %}<option value="{{ i }}" {% if user['industry']==i %}selected{% endif %}>{{ i }}</option>{% endfor %}
+          </select>
+        </div>
+        <p class="field__error" data-error-for="industry"></p>
+      </div>
+
+      <div class="field">
+        <label for="location">Location</label>
+        <input id="location" name="location" type="text" value="{{ user['location'] or '' }}" maxlength="100" autocomplete="address-level2">
+        <p class="field__error" data-error-for="location"></p>
+      </div>
+
+      <div class="field field--full">
+        <label for="bio">About</label>
+        <textarea id="bio" name="bio" rows="3" maxlength="300">{{ user['bio'] or '' }}</textarea>
+        <p class="field__hint"><span id="bio-count">{{ (user['bio'] or '')|length }}</span>/300</p>
+        <p class="field__error" data-error-for="bio"></p>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn--primary" id="save-btn">Save changes</button>
+      <button type="button" class="btn btn--ghost" id="reset-btn">Discard changes</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+
+{% block page_js %}<script src="{{ url_for('static', filename='js/profile.js') }}"></script>{% endblock %}

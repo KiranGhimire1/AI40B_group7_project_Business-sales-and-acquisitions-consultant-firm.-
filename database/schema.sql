@@ -43,3 +43,36 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- Sprint 2: Business listings, marketplace + admin verification (US-28 / US-29)
+-- status:              pending (new/edited, not live) | draft (unpublished) | published (live)
+-- verification_status: pending -> approved | rejected   (set by an admin)
+-- A listing is visible to buyers only when status='published' AND verification_status='approved'.
+CREATE TABLE IF NOT EXISTS listings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    user_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    business_name TEXT NOT NULL,
+    industry TEXT NOT NULL,
+    location TEXT NOT NULL,
+
+    asking_price REAL NOT NULL CHECK (asking_price > 0),
+    annual_revenue REAL NOT NULL DEFAULT 0 CHECK (annual_revenue >= 0),
+    annual_profit REAL NOT NULL DEFAULT 0,          -- may be negative (loss-making business)
+    assets REAL NOT NULL DEFAULT 0 CHECK (assets >= 0),
+
+    description TEXT NOT NULL,
+
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'draft', 'published')),
+    verification_status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (verification_status IN ('pending', 'approved', 'rejected')),
+
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_listings_user ON listings(user_id);
+CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status, verification_status);

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Listings{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% block content %}
+<section class="mk-page">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">MARKETPLACE</p>
+      <h1>Browse businesses</h1>
+      <p class="mk-sub">Only admin-verified businesses are shown here.</p>
+    </div>
+    {% if user['role'] in ('seller', 'consultant', 'admin') %}
+      <a class="btn btn--primary" href="{{ url_for('listings.new') }}">+ Add listing</a>
+    {% endif %}
+  </header>
+
+  <form class="mk-filters" method="get" action="{{ url_for('listings.browse') }}">
+    <input name="q" type="search" placeholder="Search name, industry or keyword" value="{{ filters.q }}" aria-label="Search">
+    <div class="select-wrap">
+      <select name="industry" aria-label="Industry">
+        <option value="">All industries</option>
+        {% for name in industries %}<option value="{{ name }}" {% if filters.industry == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <input name="location" placeholder="Location" value="{{ filters.location }}" aria-label="Location">
+    <button class="btn btn--primary" type="submit">Search</button>
+    <a class="btn btn--ghost" href="{{ url_for('listings.browse') }}">Reset</a>
+  </form>
+
+  <p class="mk-count">{{ listings|length }} verified business{{ '' if listings|length == 1 else 'es' }} found</p>
+
+  <div class="mk-grid">
+    {% for item in listings %}
+    <article class="mk-card">
+      <div class="mk-card__top">
+        <span class="mk-tag">{{ item['industry'] }}</span>
+        <span class="mk-verified">✓ Verified</span>
+      </div>
+      <h2 class="mk-card__title">{{ item['business_name'] }}</h2>
+      <p class="mk-muted">{{ item['location'] }}</p>
+      <p class="mk-card__desc">{{ item['description'] }}</p>
+      <div class="mk-card__bottom">
+        <div><small>Asking price</small><strong>{{ item['asking_price']|money }}</strong></div>
+        <div class="mk-actions">
+          <a class="btn btn--sm btn--ghost" href="{{ url_for('listings.detail', listing_id=item['id']) }}">Details</a>
+          {% if user['role'] == 'buyer' %}
+            {% if item['business_name']|lower in tracked %}
+              <a class="btn btn--sm btn--soft" href="{{ url_for('pages.placeholder', name='watchlist') }}">On watchlist ✓</a>
+            {% else %}
+              <form method="post" action="{{ url_for('listings.watch', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <button class="btn btn--sm btn--soft" type="submit">+ Watchlist</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="mk-empty">No matching verified businesses found. Try adjusting your filters.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,5 @@
+<nav class="mk-tabs" aria-label="Admin sections">
+  <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-active' if tab == 'overview' }}">Overview</a>
+  <a href="{{ url_for('admin.users_page') }}" class="{{ 'is-active' if tab == 'users' }}">Users</a>
+  <a href="{{ url_for('admin.listings_page') }}" class="{{ 'is-active' if tab == 'listings' }}">Listings</a>
+</nav>

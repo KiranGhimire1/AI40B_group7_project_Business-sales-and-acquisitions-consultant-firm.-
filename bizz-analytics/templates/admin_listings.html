@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Manage listings{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% block content %}
+<section class="mk-page">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">ADMIN ONLY</p>
+      <h1>Listings</h1>
+      <p class="mk-sub">Approve, reject, edit or deactivate any business listing.</p>
+    </div>
+  </header>
+  {% include 'partials/_admin_tabs.html' %}
+
+  <form class="mk-filters mk-filters--4" method="get" action="{{ url_for('admin.listings_page') }}">
+    <input name="q" type="search" placeholder="Search business, industry, location or owner" value="{{ filters.q }}" aria-label="Search listings">
+    <div class="select-wrap">
+      <select name="state" aria-label="Listing status">
+        <option value="">Any status</option>
+        {% for key, label in filter_options %}<option value="{{ key }}" {% if filters.state == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn--primary" type="submit">Search</button>
+    <a class="btn btn--ghost" href="{{ url_for('admin.listings_page') }}">Reset</a>
+  </form>
+  <p class="mk-count">{{ rows|length }} listing{{ '' if rows|length == 1 else 's' }}{% if truncated %} (showing the first 200 - narrow your search){% endif %}</p>
+
+  <div class="mk-table-wrap">
+    <table class="mk-table">
+      <thead><tr><th>Business</th><th>Owner</th><th>Asking price</th><th>Verification</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for item in rows %}
+        <tr>
+          <td><a class="mk-strong" href="{{ url_for('listings.detail', listing_id=item['id']) }}">{{ item['business_name'] }}</a>
+              <small>{{ item['industry'] }} · {{ item['location'] }}</small></td>
+          <td>{{ item['owner_name'] }}{% if not item['owner_active'] %}<small>Account deactivated</small>{% endif %}</td>
+          <td>{{ item['asking_price']|money }}</td>
+          <td><span class="mk-badge mk-badge--{{ item['verification_status'] }}">{{ item['verification_status'] }}</span></td>
+          <td><span class="mk-badge mk-badge--{{ item['status'] }}">{{ item['status'] }}</span></td>
+          <td>
+            <div class="mk-actions">
+              <a class="btn btn--sm btn--ghost" href="{{ url_for('listings.edit', listing_id=item['id']) }}">Edit</a>
+              {% if item['verification_status'] != 'approved' %}
+              <form method="post" action="{{ url_for('admin.verify', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <input type="hidden" name="decision" value="approved">
+                <button class="btn btn--sm btn--primary" type="submit">Approve</button>
+              </form>
+              {% endif %}
+              {% if item['verification_status'] != 'rejected' %}
+              <form method="post" action="{{ url_for('admin.verify', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <input type="hidden" name="decision" value="rejected">
+                <button class="btn btn--sm btn--ghost" type="submit">Reject</button>
+              </form>
+              {% endif %}
+              {% if item['status'] == 'published' %}
+              <form method="post" action="{{ url_for('admin.listing_status', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <input type="hidden" name="status" value="draft">
+                <button class="btn btn--sm btn--soft" type="submit">Deactivate</button>
+              </form>
+              {% elif item['verification_status'] == 'approved' %}
+              <form method="post" action="{{ url_for('admin.listing_status', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+                <input type="hidden" name="status" value="published">
+                <button class="btn btn--sm btn--soft" type="submit">Reactivate</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="mk-empty-cell">No listings match your search.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
