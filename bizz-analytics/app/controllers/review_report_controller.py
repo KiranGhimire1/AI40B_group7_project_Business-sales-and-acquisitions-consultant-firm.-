@@ -11,13 +11,16 @@ from app.models.review_report import ReviewReport
 def submit_review_report(review_id, reporter_id, reason, description=""):
     """Validate and submit a report against a review."""
 
-    if not isinstance(reason, str) or reason not in ReviewReport.REASONS:
+    if not isinstance(reason, str) or not isinstance(description, str):
+        return False, "Invalid report input."
+
+    reason = reason.strip()
+    description = description.strip()
+
+    if reason not in ReviewReport.REASONS:
         return False, "Please select a valid report reason."
 
-    if not isinstance(description, str):
-        return False, "Invalid report description."
-
-    if len(description.strip()) > 500:
+    if len(description) > 500:
         return False, "Description must be 500 characters or fewer."
 
     review = query_one(
