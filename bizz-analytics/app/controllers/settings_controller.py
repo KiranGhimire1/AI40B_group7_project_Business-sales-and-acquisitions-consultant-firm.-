@@ -16,7 +16,8 @@ class SettingsController:
     @staticmethod
     def update_preference(user_id, key, value):
         if (
-            key not in SettingsController.PREF_COLUMNS
+            not isinstance(key, str)
+            or key not in SettingsController.PREF_COLUMNS
             or not isinstance(value, bool)
         ):
             return {
