@@ -14,6 +14,13 @@ def create_app(config_overrides=None):
     if config_overrides:
         app.config.update(config_overrides)
 
+        # Tests using a temporary DATABASE file must use SQLite.
+        if (
+            "DATABASE" in config_overrides
+            and "DATABASE_DRIVER" not in config_overrides
+        ):
+            app.config["DATABASE_DRIVER"] = "sqlite"
+
     db.init_app(app)
     register_blueprints(app)
 
