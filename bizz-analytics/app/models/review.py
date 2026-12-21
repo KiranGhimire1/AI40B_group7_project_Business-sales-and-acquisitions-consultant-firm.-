@@ -32,7 +32,7 @@ class Review:
             FROM consultant_reviews r
             JOIN users u ON u.id = r.buyer_id
             WHERE r.consultant_id = ?
-            ORDER BY r.created_at DESC
+            ORDER BY r.created_at DESC, r.id DESC
             """,
             (consultant_id,),
         )
