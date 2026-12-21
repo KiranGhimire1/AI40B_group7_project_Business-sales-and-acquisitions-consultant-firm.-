@@ -24,7 +24,9 @@ def clean_email(v):
     v = (v or "").strip().lower()
     if not v:
         return v, "Email is required."
-    if not EMAIL_RE.match(v):
+    if len(v) > 254 or not EMAIL_RE.fullmatch(v):
+        return v, "Enter a valid email address."
+    if ".." in v or v.startswith(".") or v.endswith("."):
         return v, "Enter a valid email address."
     return v, None
 
