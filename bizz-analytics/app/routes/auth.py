@@ -27,7 +27,12 @@ MESSAGES = {
 
 def _safe_next(target):
     """Only allow same-site relative redirects."""
-    if target and target.startswith("/") and not target.startswith("//"):
+    if (
+        isinstance(target, str)
+        and target.startswith("/")
+        and not target.startswith("//")
+        and "\\" not in target
+    ):
         return target
     return url_for("profile.profile_page")
 
