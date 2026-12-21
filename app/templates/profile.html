@@ -99,7 +99,7 @@
         {% for key, title, text, on in [
             ('notify_offers', 'Offers & inquiries', 'Get an alert when someone sends an inquiry or offer.', user.notify_offers),
             ('notify_deals', 'Deal updates', 'Stage changes, document requests and meeting reminders.', user.notify_deals),
-            ('notify_marketing', 'Product updates', 'Occasional news about new Bizzanalytics features.', user.notify_marketing)] %}
+            ('notify_marketing', 'Product updates', 'Occasional news about new Bizznalatics features.', user.notify_marketing)] %}
         <li class="pref"><div class="pref__text"><strong id="lbl-{{ key }}">{{ title }}</strong><span>{{ text }}</span></div>
             <label class="switch"><input type="checkbox" name="{{ key }}" {{ 'checked' if on }} aria-labelledby="lbl-{{ key }}"><span class="switch__track"></span></label></li>
         {% endfor %}
