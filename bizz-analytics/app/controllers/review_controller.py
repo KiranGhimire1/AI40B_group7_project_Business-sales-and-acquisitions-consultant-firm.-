@@ -45,7 +45,9 @@ def submit_consultant_review(
     if not isinstance(comment, str) or not comment.strip():
         return False, "Please enter a review."
 
-    if len(comment.strip()) > 1000:
+    comment = comment.strip()
+
+    if len(comment) > 1000:
         return False, "Review must be 1000 characters or fewer."
 
     # Only buyers who completed a deal with this consultant can review.
