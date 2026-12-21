@@ -1,11 +1,20 @@
-
-"""SQLite helpers (one connection per request)."""
+"""Database helpers supporting SQLite and MySQL."""
 import os
 import sqlite3
 from datetime import datetime, timezone
 
+import pymysql
+from pymysql.cursors import DictCursor
+
 from flask import current_app, g
 from werkzeug.security import generate_password_hash
+
+
+# Handle integrity errors from either supported database.
+DB_INTEGRITY_ERRORS = (
+    sqlite3.IntegrityError,
+    pymysql.err.IntegrityError,
+)
 
 
 def utcnow() -> datetime:
@@ -16,47 +25,102 @@ def now_iso() -> str:
     return utcnow().isoformat()
 
 
-def get_db() -> sqlite3.Connection:
+def _is_mysql():
+    return current_app.config.get("DATABASE_DRIVER", "sqlite").lower() == "mysql"
+
+
+def get_db():
+    """Return one database connection per application request."""
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        if _is_mysql():
+            g.db = pymysql.connect(
+                host=current_app.config["MYSQL_HOST"],
+                port=current_app.config["MYSQL_PORT"],
+                user=current_app.config["MYSQL_USER"],
+                password=current_app.config["MYSQL_PASSWORD"],
+                database=current_app.config["MYSQL_DATABASE"],
+                charset="utf8mb4",
+                cursorclass=DictCursor,
+                autocommit=False,
+            )
+        else:
+            g.db = sqlite3.connect(current_app.config["DATABASE"])
+            g.db.row_factory = sqlite3.Row
+            g.db.execute("PRAGMA foreign_keys = ON")
+
     return g.db
 
 
 def close_db(_exc=None):
+    """Close the request's database connection."""
     db = g.pop("db", None)
     if db is not None:
         db.close()
 
 
+def _mysql_sql(sql):
+    """Convert the application's SQLite-style placeholders for MySQL."""
+    return sql.replace("?", "%s")
+
+
 def query_one(sql, args=()):
-    return get_db().execute(sql, args).fetchone()
+    """Return one database row."""
+    db = get_db()
+
+    if _is_mysql():
+        cursor = db.cursor()
+        try:
+            cursor.execute(_mysql_sql(sql), args)
+            return cursor.fetchone()
+        finally:
+            cursor.close()
+
+    return db.execute(sql, args).fetchone()
 
 
 def query_all(sql, args=()):
-    return get_db().execute(sql, args).fetchall()
+    """Return all matching database rows."""
+    db = get_db()
+
+    if _is_mysql():
+        cursor = db.cursor()
+        try:
+            cursor.execute(_mysql_sql(sql), args)
+            return cursor.fetchall()
+        finally:
+            cursor.close()
+
+    return db.execute(sql, args).fetchall()
 
 
 def execute(sql, args=()):
     """Run a write statement and commit. Returns the cursor."""
     db = get_db()
+
     try:
-        cur = db.execute(sql, args)
+        if _is_mysql():
+            cursor = db.cursor()
+            cursor.execute(_mysql_sql(sql), args)
+        else:
+            cursor = db.execute(sql, args)
+
         db.commit()
-        return cur
-    except sqlite3.Error:
+        return cursor
+
+    except (sqlite3.Error, pymysql.MySQLError):
         db.rollback()
         raise
 
 
 def insert(sql, args=()):
-    """Run an INSERT and return the new row id."""
+    """Run an INSERT and return the new row ID."""
     return execute(sql, args).lastrowid
 
 
+# The following migration helpers are SQLite-specific.
+
 def _table_columns(db, table):
-    """Return the column names of an existing table."""
+    """Return the column names of an existing SQLite table."""
     return {
         row["name"]
         for row in db.execute(f"PRAGMA table_info({table})")
@@ -64,7 +128,7 @@ def _table_columns(db, table):
 
 
 def _migrate_consultant_profile_columns(db):
-    """Safely add fields required for US-17 to existing users tables."""
+    """Safely add consultant fields to an existing SQLite database."""
     columns = _table_columns(db, "users")
 
     migrations = {
@@ -96,7 +160,7 @@ def _migrate_consultant_profile_columns(db):
 
 
 def _prepare_valuations_migration(db):
-    """Move an old business_valuations table aside if it lacks currency."""
+    """Move an old SQLite valuations table aside if it lacks currency."""
     cols = _table_columns(db, "business_valuations")
 
     if cols and "currency" not in cols:
@@ -113,7 +177,7 @@ def _prepare_valuations_migration(db):
 
 
 def _finish_valuations_migration(db):
-    """Copy old valuation rows into the new table, then drop the old table."""
+    """Copy old valuation rows into the new SQLite table."""
     db.execute(
         """INSERT INTO business_valuations
                (id, user_id, business_name, industry, currency,
@@ -135,6 +199,7 @@ def _finish_valuations_migration(db):
 
 
 def init_db():
+    """Initialize and migrate the SQLite database."""
     schema = os.path.join(os.path.dirname(__file__), "schema.sql")
     db = get_db()
 
@@ -148,7 +213,6 @@ def init_db():
     if migrating:
         _finish_valuations_migration(db)
 
-    # Add consultant profile fields to existing databases.
     _migrate_consultant_profile_columns(db)
 
     if (
@@ -181,12 +245,19 @@ def init_db():
 
 
 def init_app(app):
+    """Register connection cleanup and initialize the selected database."""
     app.teardown_appcontext(close_db)
 
     with app.app_context():
-        db_dir = os.path.dirname(app.config["DATABASE"])
+        if _is_mysql():
+            # MySQL schema and records are managed separately in Workbench.
+            # Verify connectivity without modifying existing data.
+            db = get_db()
+            db.ping(reconnect=True)
+        else:
+            db_dir = os.path.dirname(app.config["DATABASE"])
 
-        if db_dir:
-            os.makedirs(db_dir, exist_ok=True)
+            if db_dir:
+                os.makedirs(db_dir, exist_ok=True)
 
-        init_db()
+            init_db()
