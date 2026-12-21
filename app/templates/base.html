@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Bizzanalytics{% endblock %} | Bizzanalytics</title>
+    <title>{% block title %}Bizznalatics{% endblock %} | Bizznalatics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
@@ -14,7 +14,7 @@
 
 <body class="{{ 'has-sidebar' if current_user else '' }}">
     <header class="topbar">
-        <a class="logo" href="{{ url_for('user.home') }}">{{ icon('chart', 15) }} Bizzanalytics</a>
+        <a class="logo" href="{{ url_for('user.home') }}">{{ icon('chart', 15) }} Bizznalatics</a>
         <nav class="toplinks" aria-label="Site">
             <a href="{{ url_for('user.home') }}">Home</a>
             <a href="{{ url_for('user.about') }}">About Us</a>
@@ -58,7 +58,7 @@
         {% block content %}
 
         {% endblock %}
-        <footer class="footer"><p>© 2026 Bizzanalytics</p></footer>
+        <footer class="footer"><p>© 2026 Bizznalatics</p></footer>
     </main>
 
     <script src="{{ url_for('static', filename='JS/main.js') }}"></script>

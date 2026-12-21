@@ -22,9 +22,9 @@ sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 
 TEST_DB = "flask_crud_test"
-DEMO = ("demo@bizzanalytics.com", "Demo@1234")          # buyer
-SELLER = ("seller@bizzanalytics.com", "Demo@1234")
-INVESTOR = ("investor@bizzanalytics.com", "Demo@1234")  # buyer
+DEMO = ("demo@bizznalatics.com", "Demo@1234")          # buyer
+SELLER = ("seller@bizznalatics.com", "Demo@1234")
+INVESTOR = ("investor@bizznalatics.com", "Demo@1234")  # buyer
 SEED_EMAILS = (DEMO[0], SELLER[0], INVESTOR[0])
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 
@@ -267,7 +267,8 @@ def test_logout_all_needs_login_and_csrf(client, me):
 
 
 def test_expired_session_is_rejected_and_cleaned_up(me, db):
-    db.cursor().execute("UPDATE user_sessions SET expires_at = NOW() - INTERVAL 1 MINUTE")
+    db.cursor().execute("UPDATE user_sessions SET expires_at = UTC_TIMESTAMP() - INTERVAL 1 MINUTE")
+    db.commit()
     assert me.get("/dashboard").status_code == 302
     assert session_rows(db) == 0
 
@@ -382,28 +383,28 @@ def test_profile_validation_errors_keep_what_was_typed(me, db, field, value, mes
 
 
 def test_changing_the_email_needs_verification(me, db):
-    post(me, "/profile/update", name="Demo User", email="renamed@bizzanalytics.com", company="", phone="", industry="", location="", bio="")
+    post(me, "/profile/update", name="Demo User", email="renamed@bizznalatics.com", company="", phone="", industry="", location="", bio="")
     row = user_row(db)
-    assert row["email"] == DEMO[0] and row["pending_email"] == "renamed@bizzanalytics.com"
+    assert row["email"] == DEMO[0] and row["pending_email"] == "renamed@bizznalatics.com"
     html = me.get("/profile").get_data(as_text=True)
     assert "Verify your new email" in html
     link = re.search(r'href="[^"]*(/profile/verify-email/[^"]+)"', html).group(1)
     assert me.get(link).status_code == 302
-    row = user_row(db, "renamed@bizzanalytics.com")
+    row = user_row(db, "renamed@bizznalatics.com")
     assert row is not None and row["pending_email"] is None
     assert "Email verified" in me.get("/profile?notice=email_verified").get_data(as_text=True)
-    assert log_in(me.application.test_client(), ("renamed@bizzanalytics.com", DEMO[1])).status_code == 302
+    assert log_in(me.application.test_client(), ("renamed@bizznalatics.com", DEMO[1])).status_code == 302
 
 
 def test_typing_the_current_email_back_cancels_the_change(me, db):
-    post(me, "/profile/update", name="Demo User", email="renamed@bizzanalytics.com", company="", phone="", industry="", location="", bio="")
+    post(me, "/profile/update", name="Demo User", email="renamed@bizznalatics.com", company="", phone="", industry="", location="", bio="")
     post(me, "/profile/update", name="Demo User", email=DEMO[0], company="", phone="", industry="", location="", bio="")
     assert user_row(db)["pending_email"] is None
 
 
 def test_resend_and_cancel_the_pending_email(me, db):
     assert "no email change" in me.get(post(me, "/profile/email/resend").headers["Location"]).get_data(as_text=True)
-    post(me, "/profile/update", name="Demo User", email="renamed@bizzanalytics.com", company="", phone="", industry="", location="", bio="")
+    post(me, "/profile/update", name="Demo User", email="renamed@bizznalatics.com", company="", phone="", industry="", location="", bio="")
     first = user_row(db)["pending_email_token"]
     post(me, "/profile/email/resend")
     assert user_row(db)["pending_email_token"] != first
@@ -412,11 +413,12 @@ def test_resend_and_cancel_the_pending_email(me, db):
 
 
 def test_a_wrong_or_expired_verification_link_is_refused(me, db):
-    post(me, "/profile/update", name="Demo User", email="renamed@bizzanalytics.com", company="", phone="", industry="", location="", bio="")
+    post(me, "/profile/update", name="Demo User", email="renamed@bizznalatics.com", company="", phone="", industry="", location="", bio="")
     me.get("/profile/verify-email/wrong-token")
     assert user_row(db)["email"] == DEMO[0]
     token = user_row(db)["pending_email_token"]
-    db.cursor().execute("UPDATE users SET pending_email_expires = NOW() - INTERVAL 1 HOUR WHERE id = 1")
+    db.cursor().execute("UPDATE users SET pending_email_expires = UTC_TIMESTAMP() - INTERVAL 1 HOUR WHERE id = 1")
+    db.commit()
     me.get(f"/profile/verify-email/{token}")
     assert user_row(db)["email"] == DEMO[0]
 

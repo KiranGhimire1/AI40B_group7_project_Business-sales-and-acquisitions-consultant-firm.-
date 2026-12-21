@@ -112,7 +112,7 @@ def init_db():
             """INSERT INTO users (name, email, password_hash, role, email_verified,
                                   company, phone, location, industry, bio, created_at, updated_at)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-            ("Sanjay Sharma", "demo@bizzanalytics.com", generate_password_hash("Demo@1234"),
+            ("Sanjay Sharma", "demo@bizznalatics.com", generate_password_hash("Demo@1234"),
              "seller", 1, "Himalayan Trading Pvt. Ltd.", "+977 9800000000", "Kathmandu, Nepal",
              "Retail", "Family-owned retail business exploring a sale.", ts, ts),
         )
@@ -131,8 +131,8 @@ def _seed_demo_admin():
         """INSERT INTO users (name, email, password_hash, role, email_verified,
                               company, location, created_at, updated_at)
            VALUES (?,?,?,?,?,?,?,?,?)""",
-        ("Bizz Admin", "admin@bizzanalytics.com", generate_password_hash("Admin@1234"),
-         "admin", 1, "Bizzanalytics", "Kathmandu, Nepal", ts, ts),
+        ("Bizz Admin", "admin@bizznalatics.com", generate_password_hash("Admin@1234"),
+         "admin", 1, "Bizznalatics", "Kathmandu, Nepal", ts, ts),
     )
 
 
@@ -140,7 +140,7 @@ def _seed_demo_listings():
     """Three sample listings (owned by the demo seller) so Browse is not empty on first run."""
     if query_one("SELECT id FROM listings LIMIT 1"):
         return
-    seller = query_one("SELECT id FROM users WHERE email = ?", ("demo@bizzanalytics.com",))
+    seller = query_one("SELECT id FROM users WHERE email = ?", ("demo@bizznalatics.com",))
     if seller is None:
         return
     ts = now_iso()
