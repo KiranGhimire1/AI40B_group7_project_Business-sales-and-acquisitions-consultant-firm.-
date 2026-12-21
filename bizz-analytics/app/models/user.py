@@ -18,6 +18,11 @@ class User:
     @staticmethod
     def email_in_use(email, exclude_user_id=None):
         """Check whether another account already uses an email."""
+        email = (email or "").strip().lower()
+
+        if not email:
+            return None
+
         if exclude_user_id is None:
             return query_one(
                 "SELECT id FROM users WHERE email = ?",
