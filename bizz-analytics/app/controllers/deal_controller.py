@@ -32,7 +32,10 @@ class DealController:
             data = {}
 
         try:
-            value = float(data.get("proposed_value"))
+            raw_value = data.get("proposed_value")
+            if isinstance(raw_value, bool):
+                raise ValueError
+            value = float(raw_value)
             if not math.isfinite(value) or value < 0:
                 raise ValueError
         except (TypeError, ValueError):
