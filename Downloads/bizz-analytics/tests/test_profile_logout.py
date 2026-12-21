@@ -8,7 +8,7 @@ import pytest
 from app import create_app
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
-DEMO = {"email": "demo@bizzanalytics.com", "password": "Demo@1234"}
+DEMO = {"email": "demo@bizznalatics.com", "password": "Demo@1234"}
 
 
 @pytest.fixture()
@@ -52,7 +52,7 @@ def test_profile_requires_login(client):
 def test_fields_are_prefilled(client):
     login(client)
     html = client.get("/profile").get_data(as_text=True)
-    assert 'value="Sanjay Sharma"' in html and 'value="demo@bizzanalytics.com"' in html
+    assert 'value="Sanjay Sharma"' in html and 'value="demo@bizznalatics.com"' in html
     assert "Himalayan Trading Pvt. Ltd." in html
 
 

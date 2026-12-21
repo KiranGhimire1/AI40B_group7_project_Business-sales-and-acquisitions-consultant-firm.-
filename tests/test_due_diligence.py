@@ -20,9 +20,9 @@ sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 
 TEST_DB = "flask_crud_test_dd"
-BUYER = ("demo@bizzanalytics.com", "Demo@1234")           # id 1, buyer
-INVESTOR = ("investor@bizzanalytics.com", "Demo@1234")    # id 2, another buyer
-SELLER = ("seller@bizzanalytics.com", "Demo@1234")        # id 3, seller
+BUYER = ("demo@bizznalatics.com", "Demo@1234")           # id 1, buyer
+INVESTOR = ("investor@bizznalatics.com", "Demo@1234")    # id 2, another buyer
+SELLER = ("seller@bizznalatics.com", "Demo@1234")        # id 3, seller
 RESTAURANT, SAAS, RETAIL, PENDING = 1, 2, 3, 10           # ids of the sample businesses
 STANDARD_TASKS = 32
 

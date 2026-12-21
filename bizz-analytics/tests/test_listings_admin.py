@@ -7,8 +7,8 @@ import pytest
 
 from app import create_app
 
-SELLER = {"email": "demo@bizzanalytics.com", "password": "Demo@1234"}
-ADMIN = {"email": "admin@bizzanalytics.com", "password": "Admin@1234"}
+SELLER = {"email": "demo@bizznalatics.com", "password": "Demo@1234"}
+ADMIN = {"email": "admin@bizznalatics.com", "password": "Admin@1234"}
 GOOD = {"business_name": "Pokhara Lakeside Gear", "industry": "Retail", "location": "Pokhara, Nepal",
         "asking_price": "5000000", "annual_revenue": "8000000", "annual_profit": "900000",
         "assets": "1200000", "description": "Trekking gear shop with a loyal customer base."}
