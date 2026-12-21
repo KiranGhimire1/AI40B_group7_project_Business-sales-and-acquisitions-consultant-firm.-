@@ -12,6 +12,12 @@ def get_consultant_directory(
 ):
     """Prepare consultant directory data and filter options."""
 
+    specialization = (
+        specialization.strip() if isinstance(specialization, str) else None
+    )
+    industry = industry.strip() if isinstance(industry, str) else None
+    search = search.strip() if isinstance(search, str) else None
+
     consultants = Consultant.get_all(
         specialization=specialization,
         industry=industry,
