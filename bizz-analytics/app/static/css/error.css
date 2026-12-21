@@ -1,0 +1,30 @@
+.error-page {
+    max-width: 650px;
+    margin: 80px auto;
+    padding: 40px 24px;
+    text-align: center;
+}
+
+.error-page h1 {
+    font-size: 5rem;
+    margin: 0;
+    color: var(--primary-dark, #84977B);
+}
+
+.error-page h2 {
+    margin: 12px 0;
+}
+
+.error-page p {
+    margin: 16px 0 24px;
+    color: var(--muted, #737D70);
+}
+
+.error-page a {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 8px;
+    background: var(--primary-dark, #84977B);
+    color: white;
+    text-decoration: none;
+}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}403 - Forbidden{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/errors.css') }}">
+{% endblock %}
+{% block content %}
+<section class="error-page">
+    <h1>403</h1>
+    <h2>Access Forbidden</h2>
+    <p>You don't have permission to access this resource.</p>
+    <a href="{{ url_for('auth.index') }}">Go to Home</a>
+</section>
+{% endblock %}
