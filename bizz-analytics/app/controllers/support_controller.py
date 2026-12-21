@@ -9,6 +9,9 @@ class SupportController:
 
     @staticmethod
     def create_ticket(user_id, data):
+        if not isinstance(data, dict):
+            return False, {"form": "Invalid support request."}
+
         subject = str(data.get("subject", "")).strip()
         category = str(data.get("category", "General")).strip()
         message = str(data.get("message", "")).strip()
