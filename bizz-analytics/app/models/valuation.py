@@ -155,7 +155,7 @@ class Valuation:
         return query_all(
             "SELECT id, business_name, industry, estimated_value, currency, created_at "
             "FROM business_valuations WHERE user_id = ? "
-            "ORDER BY created_at DESC LIMIT 50",
+            "ORDER BY created_at DESC, id DESC LIMIT 50",
             (user_id,),
         )
 
