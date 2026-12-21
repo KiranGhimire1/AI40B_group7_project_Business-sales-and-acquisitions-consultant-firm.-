@@ -47,7 +47,7 @@ class Consultant:
             """
             params.extend([keyword, keyword, keyword])
 
-        sql += " ORDER BY name COLLATE NOCASE"
+        sql += " ORDER BY LOWER(name)"
 
         return query_all(sql, tuple(params))
 
@@ -85,7 +85,7 @@ class Consultant:
             WHERE role = 'consultant'
               AND specialization IS NOT NULL
               AND TRIM(specialization) != ''
-            ORDER BY specialization COLLATE NOCASE
+            ORDER BY LOWER(specialization)
             """
         )
 
