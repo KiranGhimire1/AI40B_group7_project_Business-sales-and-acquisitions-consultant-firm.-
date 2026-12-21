@@ -51,6 +51,7 @@ class ReviewReport:
         if reason not in ReviewReport.REASONS:
             raise ValueError("Please select a valid report reason.")
 
+        description = (description or "").strip()
         timestamp = now_iso()
 
         return insert(
@@ -70,7 +71,7 @@ class ReviewReport:
                 review_id,
                 reporter_id,
                 reason,
-                description.strip(),
+                description,
                 timestamp,
                 timestamp,
             ),
