@@ -377,6 +377,6 @@ class Deal:
             SELECT id, name, company, location, industry
             FROM users
             WHERE role = 'seller'
-            ORDER BY name COLLATE NOCASE
+            ORDER BY LOWER(name)
             """
         )
