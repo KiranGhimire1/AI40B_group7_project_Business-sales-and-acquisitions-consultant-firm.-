@@ -33,8 +33,11 @@ def clean_email(v):
 
 def clean_phone(v):
     v = (v or "").strip()
-    if v and not PHONE_RE.match(v):
-        return v, "Enter a valid phone number (digits, spaces, +, - or brackets)."
+    if v and (
+        not PHONE_RE.fullmatch(v)
+        or sum(char.isdigit() for char in v) < 7
+    ):
+        return v, "Enter a valid phone number (at least 7 digits)."
     return v, None
 
 
