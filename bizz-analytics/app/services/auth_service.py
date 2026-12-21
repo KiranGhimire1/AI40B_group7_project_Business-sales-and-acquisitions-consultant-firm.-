@@ -40,7 +40,7 @@ def get_session(token: str | None):
     )
     if row is None:
         return None
-    if datetime.fromisoformat(row["expires_at"]) < utcnow():
+    if datetime.fromisoformat(row["expires_at"]) <= utcnow():
         execute("DELETE FROM sessions WHERE id = ?", (row["sid"],))
         return None
     return row, row["csrf_token"]
