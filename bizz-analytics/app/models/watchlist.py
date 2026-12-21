@@ -28,7 +28,7 @@ class Watchlist:
     def get_all(user_id):
         return query_all(
             """SELECT * FROM watchlist_deals
-               WHERE user_id = ? ORDER BY updated_at DESC""",
+               WHERE user_id = ? ORDER BY updated_at DESC, id DESC""",
             (user_id,),
         )
 
