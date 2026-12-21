@@ -10,7 +10,7 @@ from app.services.auth_service import get_session
 def load_user():
     """Populate g.user / g.csrf from the session cookie (or None)."""
     token = request.cookies.get(current_app.config["AUTH_COOKIE_NAME"])
-    found = get_session(token)
+    found = get_session(token) if token else None
     g.session_token = token
     if found:
         g.user, g.csrf = found
