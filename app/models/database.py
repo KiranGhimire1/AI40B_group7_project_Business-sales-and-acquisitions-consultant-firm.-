@@ -185,9 +185,9 @@ class Database:
 
         demo_password = generate_password_hash("Demo@1234")
         for name, email, role, company in (
-            ("Demo User", "demo@bizzanalytics.com", "buyer", "Demo Holdings"),
-            ("Ivy Investor", "investor@bizzanalytics.com", "buyer", "Ivy Capital"),
-            ("Sam Seller", "seller@bizzanalytics.com", "seller", "Sam Group"),
+            ("Demo User", "demo@bizznalatics.com", "buyer", "Demo Holdings"),
+            ("Ivy Investor", "investor@bizznalatics.com", "buyer", "Ivy Capital"),
+            ("Sam Seller", "seller@bizznalatics.com", "seller", "Sam Group"),
         ):
             if not db.fetch_one("SELECT id FROM users WHERE email = %s", (email,)):
                 db.execute(
@@ -241,15 +241,15 @@ class Database:
                     )
 
         # The demo seller owns four of the sample businesses (so the seller view of Buyer Matching has data)
-        seller = db.fetch_one("SELECT id FROM users WHERE email = %s", ("seller@bizzanalytics.com",))
+        seller = db.fetch_one("SELECT id FROM users WHERE email = %s", ("seller@bizznalatics.com",))
         for name in ("Riverside Bistro", "PeakGear Outfitters", "Summit Roofing Co", "CloudLedger"):
             db.execute("UPDATE business_listing SET seller_id = %s WHERE business_name = %s AND seller_id IS NULL",
                        (seller["id"], name))
 
         # Two demo buyers already know what they are looking for
         for email, industries, locations, min_price, max_price, min_revenue in (
-            ("demo@bizzanalytics.com", "Restaurant,Retail,Construction", "TX,CO,AZ", 300000, 1000000, None),
-            ("investor@bizzanalytics.com", "SaaS,Technology,Professional Services", "Remote,IL", 1000000, 3500000, 500000),
+            ("demo@bizznalatics.com", "Restaurant,Retail,Construction", "TX,CO,AZ", 300000, 1000000, None),
+            ("investor@bizznalatics.com", "SaaS,Technology,Professional Services", "Remote,IL", 1000000, 3500000, 500000),
         ):
             buyer = db.fetch_one("SELECT id FROM users WHERE email = %s", (email,))
             if not db.fetch_one("SELECT id FROM buyer_preferences WHERE user_id = %s", (buyer["id"],)):

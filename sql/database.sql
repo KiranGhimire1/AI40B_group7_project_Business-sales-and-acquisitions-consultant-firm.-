@@ -1,6 +1,6 @@
 
 -- =====================================================================================
---  Bizzanalytics | Browse Business + Logout + Profile Management + Buyer Matching
+--  Bizznalatics | Browse Business + Logout + Profile Management + Buyer Matching
 --  MySQL Server 8.0 | MySQL WORKBENCH 8.0 CE
 --
 --  How to run: Workbench > connect to your server > File > Open SQL Script... > this file
@@ -159,9 +159,9 @@ CREATE TABLE IF NOT EXISTS due_diligence_items (
 -- ------------------------------------------------------------------ sample data
 -- Demo logins (password for all of them: Demo@1234)
 INSERT IGNORE INTO users (name, email, password, role, company) VALUES
-('Demo User', 'demo@bizzanalytics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'buyer', 'Demo Holdings'),
-('Ivy Investor', 'investor@bizzanalytics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'buyer', 'Ivy Capital'),
-('Sam Seller', 'seller@bizzanalytics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'seller', 'Sam Group');
+('Demo User', 'demo@bizznalatics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'buyer', 'Demo Holdings'),
+('Ivy Investor', 'investor@bizznalatics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'buyer', 'Ivy Capital'),
+('Sam Seller', 'seller@bizznalatics.com', 'scrypt:32768:8:1$J1SJGiGBLzMMR1qd$071baa1a39c0dc63f6f552ee0d3ec5d345088b953a00ac251908f687f81c313b85e2ce7860e28d6bb3e4a0753d905a9e7d966df8c820b26254c107874356bc1f', 'seller', 'Sam Group');
 
 -- 9 'Verified' businesses are shown to buyers. 'Pending' stays hidden on purpose.
 INSERT IGNORE INTO business_listing (business_name, industry, location, asking_price, status, description) VALUES
@@ -196,7 +196,7 @@ WHERE NOT EXISTS (
 
 -- The demo seller owns four of the businesses
 UPDATE business_listing
-SET seller_id = (SELECT id FROM users WHERE email = 'seller@bizzanalytics.com')
+SET seller_id = (SELECT id FROM users WHERE email = 'seller@bizznalatics.com')
 WHERE seller_id IS NULL
 AND business_name IN ('Riverside Bistro', 'PeakGear Outfitters', 'Summit Roofing Co', 'CloudLedger');
 
@@ -204,9 +204,9 @@ AND business_name IN ('Riverside Bistro', 'PeakGear Outfitters', 'Summit Roofing
 INSERT INTO buyer_preferences (user_id, industries, locations, min_price, max_price, min_revenue, updated_at)
 SELECT u.id, p.industries, p.locations, p.min_price, p.max_price, p.min_revenue, NOW()
 FROM (
-    SELECT 'demo@bizzanalytics.com' AS email, 'Restaurant,Retail,Construction' AS industries, 'TX,CO,AZ' AS locations,
+    SELECT 'demo@bizznalatics.com' AS email, 'Restaurant,Retail,Construction' AS industries, 'TX,CO,AZ' AS locations,
            300000 AS min_price, 1000000 AS max_price, NULL AS min_revenue UNION ALL
-    SELECT 'investor@bizzanalytics.com', 'SaaS,Technology,Professional Services', 'Remote,IL', 1000000, 3500000, 500000
+    SELECT 'investor@bizznalatics.com', 'SaaS,Technology,Professional Services', 'Remote,IL', 1000000, 3500000, 500000
 ) AS p
 JOIN users u ON u.email = p.email
 WHERE NOT EXISTS (
