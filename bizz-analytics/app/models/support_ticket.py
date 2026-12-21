@@ -54,7 +54,7 @@ class SupportTicket:
             """
             SELECT * FROM support_tickets
             WHERE user_id = ?
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, id DESC
             """,
             (user_id,),
         )
