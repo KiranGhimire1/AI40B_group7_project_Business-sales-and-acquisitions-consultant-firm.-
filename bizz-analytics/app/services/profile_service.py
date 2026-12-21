@@ -31,12 +31,24 @@ class ProfileService:
         """Remove an existing avatar file."""
         if filename:
             try:
-                path = os.path.join(
-                    current_app.config["UPLOAD_FOLDER"],
-                    filename,
+                upload_folder = os.path.realpath(
+                    current_app.config["UPLOAD_FOLDER"]
                 )
-                os.remove(path)
-            except OSError:
+                safe_name = os.path.basename(filename)
+
+                if safe_name != filename:
+                    return
+
+                path = os.path.realpath(
+                    os.path.join(upload_folder, safe_name)
+                )
+
+                if os.path.commonpath([upload_folder, path]) != upload_folder:
+                    return
+
+                if os.path.isfile(path):
+                    os.remove(path)
+            except (OSError, ValueError):
                 pass
 
     @staticmethod
