@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Watchlist{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Watchlist</h1><p>Businesses you have saved to follow.</p></div>
+{% if listings %}
+  {% include 'partials/_listing_grid.html' %}
+{% else %}
+  <div class="panel empty">{{ icon('heart') }}<p>Nothing saved yet. Tap the heart on any listing to keep track of it.</p>
+    <a class="btn btn--primary btn--small" href="{{ url_for('listing.index') }}">Browse listings</a></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/listings.js') }}"></script>{% endblock %}

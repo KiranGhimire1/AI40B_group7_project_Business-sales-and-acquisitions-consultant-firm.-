@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Inquiries{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Inquiries</h1><p>Messages from buyers and the ones you have sent.</p></div>
+<section class="panel">
+  <div class="panel__title"><span class="tile">{{ icon('mail') }}</span><div><h2>Received</h2><p>Buyers asking about your listings.</p></div></div>
+  {% for i in received %}
+  <article class="inquiry">
+    <div class="inquiry__head">
+      <strong>{{ i.sender_name }}</strong> <span class="muted">about</span> <a href="{{ url_for('listing.show', listing_id=i.listing_id) }}">{{ i.listing_title }}</a>
+      {% if i.status == 'new' %}<span class="pill pill--blue">NEW</span>{% endif %}
+      <span class="inquiry__date">{{ i.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+    </div>
+    <p>{{ i.message }}</p>
+    <a class="btn btn--ghost btn--small" href="mailto:{{ i.sender_email }}?subject=Re: {{ i.listing_title|urlencode }}">{{ icon('mail') }} Reply by email</a>
+  </article>
+  {% else %}<p class="muted">No inquiries yet.</p>{% endfor %}
+</section>
+<section class="panel">
+  <div class="panel__title"><span class="tile">{{ icon('arrow-right') }}</span><div><h2>Sent</h2><p>Your messages to sellers.</p></div></div>
+  {% for i in sent %}
+  <article class="inquiry">
+    <div class="inquiry__head">
+      <a href="{{ url_for('listing.show', listing_id=i.listing_id) }}"><strong>{{ i.listing_title }}</strong></a>
+      <span class="muted">to {{ i.seller_name }}</span>
+      <span class="inquiry__date">{{ i.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+    </div>
+    <p>{{ i.message }}</p>
+  </article>
+  {% else %}<p class="muted">You have not sent any inquiries.</p>{% endfor %}
+</section>
+{% endblock %}
