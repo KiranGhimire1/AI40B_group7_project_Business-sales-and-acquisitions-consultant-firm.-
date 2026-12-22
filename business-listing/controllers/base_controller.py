@@ -48,7 +48,10 @@ class BaseController(ABC):
     @staticmethod
     def _input():
         """Form data from either a JSON body (fetch) or a normal HTML form."""
-        return request.get_json(silent=True) or request.form.to_dict()
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return request.form.to_dict()
+        return {key: "" if value is None else str(value) for key, value in data.items()}
 
     @staticmethod
     def _int_arg(name, default=None):
