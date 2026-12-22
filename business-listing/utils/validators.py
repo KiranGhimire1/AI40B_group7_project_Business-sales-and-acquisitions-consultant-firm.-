@@ -49,6 +49,8 @@ class Validator:
         errors = {}
         if len(password) < 8:
             errors[field] = "Use at least 8 characters."
+        elif len(password) > 128:
+            errors[field] = "Use 128 characters or fewer."
         elif not (re.search(r"[A-Za-z]", password) and re.search(r"\d", password)):
             errors[field] = "Include at least one letter and one number."
         return errors
