@@ -23,3 +23,19 @@ class Money:
         if value is None:
             return "-"
         return f"${float(value):,.0f}"
+
+
+class Rupees:
+    """Formats Nepali rupees with lakh and crore commas: Rs 42,60,000."""
+
+    @staticmethod
+    def full(value):
+        if value is None:
+            return "-"
+        amount = round(float(value))
+        digits = str(abs(amount))
+        head, groups = digits[:-3], [digits[-3:]]
+        while head:  # after the first three digits, commas come every two
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        return f"{'-' if amount < 0 else ''}Rs {','.join(groups)}"
