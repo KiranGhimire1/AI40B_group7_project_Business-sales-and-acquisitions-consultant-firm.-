@@ -3,9 +3,12 @@
 Run from the business-listing folder:  python -m unittest
 """
 import unittest
+from pathlib import Path
 
 from app import create_app
 from services.landing_content import LandingContent, PaymentMethod, Plan
+
+STATIC = Path(__file__).resolve().parent.parent / "static"
 
 
 class LandingContentTest(unittest.TestCase):
@@ -29,6 +32,17 @@ class LandingContentTest(unittest.TestCase):
         for method in self.content.payment_methods:
             self.assertTrue(method.instructions())
 
+    def test_payment_logos_exist(self):
+        logos = [method.logo for method in self.content.payment_methods if method.logo]
+        self.assertEqual(len(logos), 3)
+        for logo in logos:
+            self.assertTrue((STATIC / logo).is_file(), logo)
+
+    def test_bank_transfer_uses_an_icon(self):
+        bank = [m for m in self.content.payment_methods if m.key == "bank"][0]
+        self.assertIsNone(bank.logo)
+        self.assertEqual(bank.icon, "bank")
+
     def test_missing_photos_are_left_out(self):
         self.assertEqual(self.content.photos, {})
 
@@ -41,6 +55,13 @@ class LandingPageTest(unittest.TestCase):
     def test_shows_plans_payments_and_listings(self):
         for text in ("Growth", "Fonepay QR", "Rs 1,85,00,000", "Price at launch"):
             self.assertIn(text, self.html)
+
+    def test_sample_dashboard_has_every_measure(self):
+        for measure in ("sales", "profit", "ads", "emails"):
+            self.assertIn(f'data-m="{measure}"', self.html)
+
+    def test_background_photo_is_on_the_page(self):
+        self.assertIn("img/scene/himalaya-valley.jpg", self.html)
 
     def test_english_page_has_no_nepali_letters(self):
         self.assertFalse([c for c in self.html if "\u0900" <= c <= "\u097f"])
