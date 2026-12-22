@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}My Listings{% endblock %}
+{% block content %}
+<div class="page-head page-head--row">
+  <div><h1>My Listings</h1><p>Businesses you have listed for sale.</p></div>
+  <a class="btn btn--primary btn--small" href="{{ url_for('listing.create') }}">{{ icon('plus') }} List a business</a>
+</div>
+<section class="panel">
+{% if listings %}
+  <table class="table">
+    <thead><tr><th>Business</th><th>Industry</th><th>Status</th><th>Price</th><th>Views</th><th>Watchers</th><th></th></tr></thead>
+    <tbody>
+    {% for l in listings %}
+      <tr>
+        <td><a href="{{ url_for('listing.show', listing_id=l.id) }}"><strong>{{ l.title }}</strong></a></td>
+        <td class="muted">{{ l.category_name }}</td>
+        <td><span class="pill pill--{{ {'active':'green','under_offer':'amber','sold':'blue'}.get(l.status, 'gray') }}">{{ l.status_label }}</span></td>
+        <td>{{ l.asking_price|money }}</td>
+        <td>{{ l.views }}</td>
+        <td>{{ l.watchers }}</td>
+        <td class="table__actions">
+          <a class="btn btn--ghost btn--small" href="{{ url_for('listing.edit', listing_id=l.id) }}">{{ icon('edit') }} Edit</a>
+          <form method="post" action="{{ url_for('listing.delete', listing_id=l.id) }}" data-confirm="Delete {{ l.title }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn--danger btn--small" type="submit">{{ icon('trash') }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <div class="empty">{{ icon('list') }}<p>You have not listed a business yet.</p>
+    <a class="btn btn--primary btn--small" href="{{ url_for('listing.create') }}">{{ icon('plus') }} List a business</a></div>
+{% endif %}
+</section>
+{% endblock %}

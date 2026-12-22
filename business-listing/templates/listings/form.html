@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit listing' if listing else 'List a business' }}{% endblock %}
+{% macro field(name, label, type='text', full=false, extra='') -%}
+<div class="field {{ 'field--full' if full }} {{ 'has-error' if errors.get(name) }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') if form.get(name) is not none }}" {{ extra|safe }}>
+  <small class="field__error">{{ errors.get(name, '') }}</small>
+</div>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ 'Edit listing' if listing else 'List a business' }}</h1>
+  <p>{{ 'Update the details buyers see.' if listing else 'Put your business in front of qualified buyers.' }}</p>
+</div>
+<form class="panel" method="post" novalidate
+      action="{{ url_for('listing.edit', listing_id=listing.id) if listing else url_for('listing.create') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="form-grid">
+    {{ field('title', 'Business name', full=true, extra='required maxlength=120') }}
+    <div class="field {{ 'has-error' if errors.get('category_id') }}">
+      <label for="category_id">Industry</label>
+      <select id="category_id" name="category_id">
+        <option value="">Choose an industry</option>
+        {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if form.get('category_id')|string == c.id|string }}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <small class="field__error">{{ errors.get('category_id', '') }}</small>
+    </div>
+    {{ field('location', 'Location', extra='placeholder="City, State"') }}
+    <div class="field field--full {{ 'has-error' if errors.get('summary') }}">
+      <label for="summary">Short summary</label>
+      <textarea id="summary" name="summary" rows="2" maxlength="300">{{ form.get('summary', '') or '' }}</textarea>
+      <small class="field__error">{{ errors.get('summary', '') }}</small>
+    </div>
+    <div class="field field--full {{ 'has-error' if errors.get('description') }}">
+      <label for="description">Full description</label>
+      <textarea id="description" name="description" rows="6" maxlength="5000">{{ form.get('description', '') or '' }}</textarea>
+      <small class="field__error">{{ errors.get('description', '') }}</small>
+    </div>
+    {{ field('asking_price', 'Asking price ($)', 'number', extra='min=1 step=1000') }}
+    {{ field('annual_revenue', 'Annual revenue ($)', 'number', extra='min=0 step=1000') }}
+    {{ field('ebitda', 'EBITDA ($)', 'number', extra='step=1000') }}
+    {{ field('employees', 'Employees', 'number', extra='min=0') }}
+    {{ field('year_established', 'Year established', 'number', extra='min=1800') }}
+    <div class="field {{ 'has-error' if errors.get('status') }}">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for key, label in statuses.items() %}<option value="{{ key }}" {{ 'selected' if form.get('status') == key }}>{{ label }}</option>{% endfor %}
+      </select>
+      <small class="field__error">{{ errors.get('status', '') }}</small>
+    </div>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn--ghost" href="{{ url_for('listing.show', listing_id=listing.id) if listing else url_for('listing.mine') }}">Cancel</a>
+    <button class="btn btn--primary" type="submit">{{ 'Save changes' if listing else 'Publish listing' }}</button>
+  </div>
+</form>
+{% endblock %}
