@@ -79,6 +79,62 @@ class Hero {
 }
 
 
+/** The bright glass lens behind the chosen measure. It stretches towards the next one, then lets go. */
+class RailLens {
+  static TRAVEL = 620;  // ms
+
+  constructor(rail, tabs) {
+    this.rail = rail;
+    this.lens = Page.find('.lens', rail);
+    this.tabs = tabs;
+    this.chosen = tabs[0];
+    new ResizeObserver(() => this.place(this.edges(this.chosen))).observe(rail);
+    tabs.forEach((tab, i) => {
+      tab.style.setProperty('--i', i);
+      tab.addEventListener('pointerenter', () => this.play(tab));
+    });
+  }
+
+  edges(tab) {
+    return { left: tab.offsetLeft, top: tab.offsetTop, right: tab.offsetLeft + tab.offsetWidth, bottom: tab.offsetTop + tab.offsetHeight };
+  }
+
+  place({ left, top, right, bottom }) {
+    this.now = { left, top, right, bottom };
+    this.lens.style.transform = `translate(${left}px, ${top}px)`;
+    this.lens.style.width = `${right - left}px`;
+    this.lens.style.height = `${bottom - top}px`;
+  }
+
+  moveTo(tab) {
+    if (tab === this.chosen) return;
+    const from = this.now;
+    const to = this.edges(tab);
+    const ahead = to.top > from.top || to.left > from.left;
+    this.chosen = tab;
+    this.play(tab);
+    // The edge in front leaves first and the other one catches up, like a drop of water.
+    Page.animate(RailLens.TRAVEL, (p) => {
+      if (this.chosen !== tab) return;
+      const lead = Page.easeOut(Page.clamp(p * 1.5));
+      const trail = Page.easeInOut(Page.clamp(p * 1.5 - 0.5));
+      const mix = (side, amount) => from[side] + (to[side] - from[side]) * amount;
+      this.place({
+        left: mix('left', ahead ? trail : lead), top: mix('top', ahead ? trail : lead),
+        right: mix('right', ahead ? lead : trail), bottom: mix('bottom', ahead ? lead : trail),
+      });
+    }, (x) => x);
+  }
+
+  /** Each icon has its own small movement (landing.css). */
+  play(tab) {
+    tab.classList.remove('play');
+    void tab.offsetWidth; // restarts the animation
+    tab.classList.add('play');
+  }
+}
+
+
 /** The interactive sample dashboard: pick a measure or a month. */
 class SampleDashboard {
   // November matches the figures used on the rest of the page.
@@ -111,6 +167,7 @@ class SampleDashboard {
     this.wave = Page.find('.wave');
     this.monthBar = Page.find('.months');
     this.tabs = Page.findAll('.rail button');
+    this.lens = new RailLens(Page.find('.rail'), this.tabs);
     this.buildHtml();
     this.heights = this.targetHeights();
     this.listen();
@@ -136,6 +193,7 @@ class SampleDashboard {
   showMeasure(tab) {
     this.measure = tab.dataset.m;
     Page.choose(this.tabs, tab, 'aria-selected');
+    this.lens.moveTo(tab);
     this.writeText();
     const from = this.heights;
     const to = this.targetHeights();
