@@ -110,6 +110,7 @@
   </form>
 
   {% if history %}
+  <div class="table-wrap">
   <table class="data-table">
     <thead>
       <tr><th>Year</th><th>Revenue</th><th>EBITDA</th><th>Margin</th><th>Growth</th><th>Recurring</th><th>Top customer</th><th>Owner hrs</th><th></th></tr>
@@ -134,6 +135,7 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% elif business %}
     <p class="muted" style="margin-top:16px">No years saved yet.</p>
   {% endif %}

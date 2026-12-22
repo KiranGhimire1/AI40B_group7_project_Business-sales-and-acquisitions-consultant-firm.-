@@ -8,6 +8,7 @@
 </div>
 <section class="panel">
 {% if listings %}
+  <div class="table-wrap">
   <table class="table">
     <thead><tr><th>Business</th><th>Industry</th><th>Status</th><th>Price</th><th>Views</th><th>Watchers</th><th></th></tr></thead>
     <tbody>
@@ -30,6 +31,7 @@
     {% endfor %}
     </tbody>
   </table>
+  </div>
 {% else %}
   <div class="empty">{{ icon('list') }}<p>You have not listed a business yet.</p>
     <a class="btn btn--primary btn--small" href="{{ url_for('listing.create') }}">{{ icon('plus') }} List a business</a></div>
