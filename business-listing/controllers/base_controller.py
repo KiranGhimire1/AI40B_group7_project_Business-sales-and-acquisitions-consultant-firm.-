@@ -1,4 +1,5 @@
 import hmac
+import math
 from abc import ABC, abstractmethod
 from functools import wraps
 
@@ -59,9 +60,10 @@ class BaseController(ABC):
     @staticmethod
     def _float_arg(name):
         try:
-            return float(request.args.get(name, "").replace(",", ""))
+            value = float(request.args.get(name, "").replace(",", ""))
         except ValueError:
             return None
+        return value if math.isfinite(value) else None  # "nan" and "inf" are not prices
 
     # ---------- security ----------
     @staticmethod
