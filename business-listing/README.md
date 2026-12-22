@@ -7,7 +7,8 @@ Every query is hand-written SQL through one `Database` class.
 ## Pages
 | Page | URL | What it does |
 |---|---|---|
-| Home (landing) | `/` | Hero, Find/Evaluate/Connect/Close, live marketplace stats, featured listings, contact form |
+| Home (landing) | `/` | Animated landing page, sample dashboard, plans, payment methods, English / Nepali switch |
+| About | `/about` | Find/Evaluate/Connect/Close, live marketplace stats, featured listings, contact form |
 | Dashboard | `/dashboard` | Enterprise valuation, health score, EBITDA margin donut, revenue breakdown, YoY trend, multiple & benchmarks, automated deal fixes |
 | Business Listings | `/listings` | Live search, industry filter, sort, price range, pagination, watchlist hearts |
 | Listing detail | `/listings/<id>` | Metrics, seller card, send inquiry, similar listings |
@@ -27,18 +28,21 @@ database/
 models/       (M)       BaseModel (abstract) -> User, Listing, Category, Business,
                         FinancialRecord, RevenueStream, Benchmark, Inquiry,
                         WatchlistItem, TipAction, ActivityLog, ContactMessage
-services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine
+services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine;
+                        LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
+                        QrPayment, BankTransfer
 controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile
 templates/    (V)       Jinja HTML pages + partials
 static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
-utils/                  Validator, PasswordHasher, Money
+utils/                  Validator, PasswordHasher, Money, Rupees
+tests/                  Landing page tests: python -m unittest
 ```
 
 **Where the OOP is**
-- *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; JS charts extend `Chart`.
-- *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description` are abstract methods.
+- *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
+- *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
 - *Encapsulation*: private attributes such as `User.__password_hash`, `Database.__pool`, `ValuationEngine.__history`; read-only `@property` access.
-- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way.
+- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
 
 ## 1. Create the database in MySQL Workbench 8.0 CE
 1. Open MySQL Workbench and double-click **Local instance MySQL80**. Enter your root password.
@@ -76,8 +80,20 @@ Open http://127.0.0.1:5000
 | michael@bizanalytics.com | Buyer |
 | priya@bizanalytics.com | Consultant |
 
+## Landing page
+How one request to `/` moves through the MVC layers:
+1. `HomeController.index()` (controller) handles the URL.
+2. It creates a `LandingContent` object (service), which builds the `Plan`, `PaymentMethod` and sample `Listing` objects.
+3. `templates/landing.html` (view) loops over those objects to make the page.
+4. `static/js/landing/` adds behaviour: `i18n.js` (languages), `scene.js` (moving scenery), `main.js` (everything else).
+
+- **Prices:** set `PLAN_PRICES` in `config.py`.
+- **Text:** English is in `landing.html` and `landing_content.py`. Nepali is in `i18n.js` under the same key.
+- **Photos:** save them in `static/img/landing/` as `valley-storm.jpg`, `valley-sunrise.jpg`, `terraces.jpg`,
+  `notebook.jpg`, `shop.jpg`, `restaurant.jpg` and `factory.jpg`. Until then the page draws a stand-in.
+
 ## Your own photos
-The home page uses SVG illustrations in `static/img/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
+The About page uses SVG illustrations in `static/img/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
 `buyers.jpg` or `consultants.jpg` (or .png/.webp) to `static/img/`. They are picked up automatically.
 
 ## Troubleshooting
