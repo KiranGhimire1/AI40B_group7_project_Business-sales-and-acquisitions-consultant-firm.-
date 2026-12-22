@@ -1,10 +1,10 @@
 -- =====================================================================
---  Bizanalytics - demo data (run AFTER schema.sql in MySQL Workbench 8.0 CE)
+--  Bizznalatics - demo data (run AFTER schema.sql in MySQL Workbench 8.0 CE)
 --  Every demo account uses the password:  Demo@1234
---    jonathan@bizanalytics.com  (seller, has business data -> full dashboard)
---    sarah@bizanalytics.com     (seller)
---    michael@bizanalytics.com   (buyer)
---    priya@bizanalytics.com     (consultant)
+--    jonathan@bizznalatics.com  (seller, has business data -> full dashboard)
+--    sarah@bizznalatics.com     (seller)
+--    michael@bizznalatics.com   (buyer)
+--    priya@bizznalatics.com     (consultant)
 -- =====================================================================
 
 USE business_listing;
@@ -99,10 +99,10 @@ INSERT INTO industry_benchmarks (category_id, metric_code, label, value, unit, h
 
 -- demo accounts (password hashes for Demo@1234)
 INSERT INTO users (id, full_name, email, password_hash, role, phone, company, job_title, bio) VALUES
-    (1, 'Jonathan Doe', 'jonathan@bizanalytics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'seller', '+1 512 555 0142', 'Doe Digital Solutions', 'Founder & CEO', 'Building and scaling B2B software since 2016. Preparing for an exit in the next 18 months.'),
-    (2, 'Sarah Chen', 'sarah@bizanalytics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'seller', '+1 415 555 0188', 'Chen Ventures', 'Managing Partner', 'Serial operator with a portfolio of hospitality and software businesses.'),
-    (3, 'Michael Ross', 'michael@bizanalytics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'buyer', '+1 646 555 0110', 'Ross Capital Partners', 'Principal', 'Looking for profitable businesses between $1M and $10M EV.'),
-    (4, 'Priya Sharma', 'priya@bizanalytics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'consultant', '+1 312 555 0167', 'Sharma M&A Advisory', 'M&A Advisor', 'Sell-side advisor for owner-operated businesses.');
+    (1, 'Jonathan Doe', 'jonathan@bizznalatics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'seller', '+1 512 555 0142', 'Doe Digital Solutions', 'Founder & CEO', 'Building and scaling B2B software since 2016. Preparing for an exit in the next 18 months.'),
+    (2, 'Sarah Chen', 'sarah@bizznalatics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'seller', '+1 415 555 0188', 'Chen Ventures', 'Managing Partner', 'Serial operator with a portfolio of hospitality and software businesses.'),
+    (3, 'Michael Ross', 'michael@bizznalatics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'buyer', '+1 646 555 0110', 'Ross Capital Partners', 'Principal', 'Looking for profitable businesses between $1M and $10M EV.'),
+    (4, 'Priya Sharma', 'priya@bizznalatics.com', 'scrypt:32768:8:1$XhXD3lawycZrS7Od$171b69c2c27f2c0ce1aa36608091c64547daaf780b2d73a12441de28454d7c8e61ab0cb54d0ae3f62e91132f3d39e9dd3d3ff0f7ce9d8f0d3fb8ceb560eab197', 'consultant', '+1 312 555 0167', 'Sharma M&A Advisory', 'M&A Advisor', 'Sell-side advisor for owner-operated businesses.');
 
 -- businesses for sale (ebitda_margin is filled in by MySQL automatically)
 INSERT INTO listings (id, seller_id, category_id, title, location, summary, description, asking_price, annual_revenue, ebitda, employees, year_established, status, views) VALUES

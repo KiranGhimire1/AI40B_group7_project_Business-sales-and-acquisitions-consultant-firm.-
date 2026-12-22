@@ -55,7 +55,7 @@ class Validator:
         if not cls.EMAIL_PATTERN.match(email) or len(email) > 120:
             errors["email"] = "Enter a valid email address."
         if data.get("role") not in cls.ROLES:
-            errors["role"] = "Choose how you will use Bizanalytics."
+            errors["role"] = "Choose how you will use Bizznalatics."
         errors.update(cls._password_errors(data.get("password", "")))
         if data.get("password", "") != data.get("confirm_password", ""):
             errors["confirm_password"] = "Passwords do not match."

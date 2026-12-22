@@ -1,5 +1,5 @@
 -- =====================================================================
---  Bizanalytics - Business Listing platform
+--  Bizznalatics - Business Listing platform
 --  MySQL 8.0 schema  (run in MySQL Workbench 8.0 CE)
 --
 --  HOW TO RUN: File > Open SQL Script > choose this file >

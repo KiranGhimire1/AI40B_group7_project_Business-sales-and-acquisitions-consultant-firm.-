@@ -25,7 +25,7 @@
         <span>{{ current_user.email }}</span>
       </div>
     </div>
-    <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="Sign out of Bizanalytics?">
+    <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="Sign out of Bizznalatics?">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <button class="btn btn--light btn--small btn--block" type="submit">Sign out</button>
     </form>

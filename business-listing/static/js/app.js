@@ -1,4 +1,4 @@
-/* Bizanalytics core front-end (ES6 classes).
+/* Bizznalatics core front-end (ES6 classes).
    Toast, Api, AjaxForm, PasswordToggle, StrengthMeter, CharCounter, ConfirmForms.
    Exposes window.App = { Toast, Api } for listings.js and dashboard.js. */
 (function () {
