@@ -36,9 +36,9 @@
       <textarea id="description" name="description" rows="6" maxlength="5000">{{ form.get('description', '') or '' }}</textarea>
       <small class="field__error">{{ errors.get('description', '') }}</small>
     </div>
-    {{ field('asking_price', 'Asking price ($)', 'number', extra='min=1 step=1000') }}
-    {{ field('annual_revenue', 'Annual revenue ($)', 'number', extra='min=0 step=1000') }}
-    {{ field('ebitda', 'EBITDA ($)', 'number', extra='step=1000') }}
+    {{ field('asking_price', 'Asking price (Rs)', 'number', extra='min=1 step=1000') }}
+    {{ field('annual_revenue', 'Annual revenue (Rs)', 'number', extra='min=0 step=1000') }}
+    {{ field('ebitda', 'EBITDA (Rs)', 'number', extra='step=1000') }}
     {{ field('employees', 'Employees', 'number', extra='min=0') }}
     {{ field('year_established', 'Year established', 'number', extra='min=1800') }}
     <div class="field {{ 'has-error' if errors.get('status') }}">

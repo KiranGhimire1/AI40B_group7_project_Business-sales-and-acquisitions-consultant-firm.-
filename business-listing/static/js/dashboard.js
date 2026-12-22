@@ -7,22 +7,25 @@
 
   // ---------- formatting helpers ----------
   class Format {
+    // Same rules as the Money class in utils/formatting.py: L is lakh, Cr is crore.
     static money(value) {
       if (value === null || value === undefined) return "-";
       const v = Math.abs(Number(value));
-      const sign = Number(value) < 0 ? "-" : "";
-      let text;
-      if (v >= 1e9) text = (v / 1e9).toFixed(1).replace(".0", "") + "B";
-      else if (v >= 1e6) text = (v / 1e6).toFixed(1).replace(".0", "") + "M";
-      else if (v >= 1e3) text = Math.round(v / 1e3) + "K";
-      else text = Math.round(v).toString();
-      return sign + "$" + text;
+      if (v < 1e5) return Format.rupees(value);
+      const text = v >= 99.95e5 ? (v / 1e7).toFixed(1).replace(/\.0$/, "") + " Cr" : (v / 1e5).toFixed(1).replace(/\.0$/, "") + " L";
+      return (Number(value) < 0 ? "-" : "") + "Rs " + text;
+    }
+    static rupees(value) {
+      const amount = Math.round(Number(value));
+      const digits = String(Math.abs(amount));
+      const head = digits.slice(0, -3).replace(/\B(?=(\d\d)+$)/g, ",");
+      return (amount < 0 ? "-" : "") + "Rs " + (head ? head + "," : "") + digits.slice(-3);
     }
     static unit(value, unit) {
       if (value === null || value === undefined) return "-";
       if (unit === "pct") return Number(value).toFixed(1).replace(".0", "") + "%";
       if (unit === "hrs") return Math.round(value) + "h";
-      if (unit === "usd") return "$" + Math.round(value).toLocaleString();
+      if (unit === "npr") return Format.rupees(value);
       if (unit === "x") return Number(value).toFixed(1) + "x";
       return String(value);
     }
@@ -118,7 +121,7 @@
       if (rows.length < 2) return this.empty("Add at least two fiscal years to see the trend.");
       const s = this.root();
       const { width, height } = this.options;
-      const top = 18, bottom = 30, left = 46, right = 14;
+      const top = 18, bottom = 30, left = 66, right = 24;
       const max = Math.max(...rows.map((r) => r.revenue)) * 1.1 || 1;
       const x = (i) => left + ((width - left - right) * i) / (rows.length - 1);
       const y = (v) => height - bottom - ((height - top - bottom) * v) / max;
