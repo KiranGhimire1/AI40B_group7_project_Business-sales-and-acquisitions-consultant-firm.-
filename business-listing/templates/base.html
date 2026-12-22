@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Bizznalatics{% endblock %} | Bizznalatics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{{ 'is-public' if (public_layout or not current_user) else 'is-app' }}">
+  {% include 'partials/_backdrop.html' %}
+  {% set with_shell = current_user and not public_layout %}
+  {% if with_shell %}<div class="shell"><div class="shell__main">{% endif %}
+
+  {% include 'partials/_topbar.html' %}
+  <main class="{{ 'content' if with_shell else ('public-wide' if public_layout else 'public-main') }}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if with_shell %}</div>{% include 'partials/_sidebar.html' %}</div>{% endif %}
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="toast toast--{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/elephant.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/backdrop.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/listings.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

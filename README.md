@@ -1,3 +1,22 @@
+# Bizznalatics: Group 7 final app
+
+**The final app for this project is in the [`business-listing`](business-listing) folder.**
+
+You need Python 3.10+ and MySQL 8.0 running. On Windows, run these from the main folder of the project:
+
+```powershell
+cd business-listing
+.\run.bat
+```
+
+Then open http://127.0.0.1:5000 and log in with `jonathan@bizznalatics.com` / `Demo@1234`.
+The first run asks for your MySQL root password and creates the database with demo data.
+
+The [app README](business-listing/README.md) explains the structure, security and manual setup.
+The rest of this page describes the team's earlier work in the main folder.
+
+---
+
 <!-- <<<<<<< HEAD
 # AI40B_group7_project_Business-sales-and-acquisitions-consultant-firm.-
 =======

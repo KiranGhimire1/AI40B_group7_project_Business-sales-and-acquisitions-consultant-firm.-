@@ -1,0 +1,205 @@
+/* Bizznalatics core front-end (ES6 classes).
+   Toast, Api, AjaxForm, PasswordToggle, StrengthMeter, CharCounter, ConfirmForms.
+   Exposes window.App = { Toast, Api } for listings.js and dashboard.js. */
+(function () {
+  "use strict";
+
+  class Toast {
+    static container() {
+      return document.getElementById("toasts");
+    }
+
+    static show(message, type = "info") {
+      if (!message) return;
+      const el = document.createElement("div");
+      el.className = `toast toast--${type}`;
+      el.setAttribute("role", "status");
+      el.textContent = message;
+      Toast.container().appendChild(el);
+      Toast.dismissLater(el);
+    }
+
+    static dismissLater(el, delay = 4000) {
+      setTimeout(() => {
+        el.classList.add("is-leaving");
+        setTimeout(() => el.remove(), 320);
+      }, delay);
+    }
+  }
+
+  class Api {
+    static csrf() {
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.content : "";
+    }
+
+    static async request(url, options = {}) {
+      const res = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": Api.csrf(),
+          "X-Requested-With": "fetch",
+          ...(options.headers || {}),
+        },
+      });
+      if (res.status === 401) {
+        window.location.href = "/login?next=" + encodeURIComponent(location.pathname);
+        return { status: 401, data: { ok: false } };
+      }
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (e) {
+        data = { ok: false, message: "Unexpected server response." };
+      }
+      return { status: res.status, data };
+    }
+
+    static post(url, body = {}) {
+      return Api.request(url, { method: "POST", body: JSON.stringify(body) });
+    }
+
+    static get(url) {
+      return Api.request(url, { method: "GET" });
+    }
+  }
+
+  class AjaxForm {
+    constructor(form) {
+      this.form = form;
+      this.submit = form.querySelector('button[type="submit"]');
+      this.startsDisabled = this.submit ? this.submit.disabled : false;
+      this.initial = this.snapshot();
+      if (this.startsDisabled) {
+        form.addEventListener("input", () => (this.submit.disabled = this.snapshot() === this.initial));
+      }
+      form.addEventListener("submit", (e) => this.handle(e));
+    }
+
+    snapshot() {
+      return JSON.stringify(Object.fromEntries(new FormData(this.form)));
+    }
+
+    clearErrors() {
+      this.form.querySelectorAll(".field").forEach((f) => {
+        f.classList.remove("has-error");
+        const msg = f.querySelector(".field__error");
+        if (msg) msg.textContent = "";
+      });
+    }
+
+    showErrors(errors) {
+      Object.entries(errors).forEach(([name, message]) => {
+        const input = this.form.elements[name];
+        if (!input || !input.closest) return;
+        const field = input.closest(".field");
+        if (!field) return;
+        field.classList.add("has-error");
+        const box = field.querySelector(".field__error");
+        if (box) box.textContent = message;
+      });
+    }
+
+    async handle(e) {
+      e.preventDefault();
+      if (this.form.dataset.confirm && !window.confirm(this.form.dataset.confirm)) return;
+      this.clearErrors();
+      const original = this.submit ? this.submit.innerHTML : "";
+      if (this.submit) {
+        this.submit.disabled = true;
+        this.submit.textContent = "Saving...";
+      }
+      const body = Object.fromEntries(new FormData(this.form));
+      delete body.csrf_token;
+      try {
+        const { data } = await Api.post(this.form.action, body);
+        if (!data.ok) {
+          this.showErrors(data.errors || {});
+          Toast.show(data.message || "Please fix the highlighted fields.", "error");
+        } else {
+          Toast.show(data.message, "success");
+          if (data.user) AjaxForm.updateHeader(data.user);
+          if (data.reload) {
+            setTimeout(() => window.location.reload(), 600);
+          } else if (this.form.hasAttribute("data-reset-on-success")) {
+            this.form.reset();
+            const bar = this.form.querySelector(".meter--strength i");
+            if (bar) bar.style.width = "0";
+          } else {
+            this.initial = this.snapshot();
+          }
+          this.form.dispatchEvent(new CustomEvent("ajax:success", { detail: data }));
+        }
+      } catch (err) {
+        Toast.show("Network problem. Please try again.", "error");
+      } finally {
+        if (this.submit) {
+          this.submit.innerHTML = original;
+          this.submit.disabled = this.startsDisabled ? this.snapshot() === this.initial : false;
+        }
+      }
+    }
+
+    static updateHeader(user) {
+      document.querySelectorAll("[data-user-name]").forEach((el) => (el.textContent = user.full_name));
+      document.querySelectorAll("[data-user-initials]").forEach((el) => (el.textContent = user.initials));
+    }
+  }
+
+  class PasswordToggle {
+    constructor(btn) {
+      btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        btn.textContent = show ? "Hide" : "Show";
+      });
+    }
+  }
+
+  class StrengthMeter {
+    static COLORS = ["#dc2626", "#dc2626", "#f59e0b", "#2563eb", "#16a34a"];
+
+    constructor(input) {
+      this.bar = document.querySelector(`#${input.dataset.strength} i`);
+      input.addEventListener("input", () => this.update(input.value));
+    }
+
+    update(v) {
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Za-z]/.test(v) && /\d/.test(v)) score++;
+      if (v.length >= 12) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      this.bar.style.width = (v ? score * 25 : 0) + "%";
+      this.bar.style.background = StrengthMeter.COLORS[score];
+    }
+  }
+
+  class CharCounter {
+    constructor(counter) {
+      const input = document.getElementById(counter.dataset.counterFor);
+      if (!input) return;
+      const max = input.getAttribute("maxlength") || 300;
+      const update = () => (counter.textContent = `${input.value.length}/${max}`);
+      input.addEventListener("input", update);
+      update();
+    }
+  }
+
+  // ---------- boot ----------
+  document.querySelectorAll(".toast").forEach((el) => Toast.dismissLater(el));
+  document.querySelectorAll("[data-toggle-password]").forEach((b) => new PasswordToggle(b));
+  document.querySelectorAll("[data-strength]").forEach((i) => new StrengthMeter(i));
+  document.querySelectorAll("[data-counter-for]").forEach((c) => new CharCounter(c));
+  document.querySelectorAll("form[data-ajax-form]").forEach((f) => new AjaxForm(f));
+  document.querySelectorAll("form[data-confirm]:not([data-ajax-form])").forEach((form) => {
+    form.addEventListener("submit", (e) => {
+      if (!window.confirm(form.dataset.confirm)) e.preventDefault();
+    });
+  });
+
+  window.App = { Toast, Api, AjaxForm };
+})();

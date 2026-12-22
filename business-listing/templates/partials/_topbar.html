@@ -1,0 +1,19 @@
+<header class="nav">
+  <a class="logo" href="{{ url_for('home.index') }}">
+    <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7M12 19V5M19 19v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    Bizznalatics
+  </a>
+  <nav class="nav__links">
+    <a href="{{ url_for('home.index') }}">Home</a>
+    <a href="{{ url_for('home.about') }}#about">About Us</a>
+    <a href="{{ url_for('home.about') }}#services">Services</a>
+  </nav>
+  <div class="nav__right">
+    {% if not current_user %}
+      <a class="nav__login" href="{{ url_for('auth.login') }}">Log in</a>
+    {% elif public_layout %}
+      <a class="nav__login" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+    {% endif %}
+    <a class="nav__cta" href="{{ url_for('home.about') }}#contact">Contact Us</a>
+  </div>
+</header>

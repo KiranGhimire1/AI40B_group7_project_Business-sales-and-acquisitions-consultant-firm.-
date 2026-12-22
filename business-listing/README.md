@@ -1,0 +1,141 @@
+# Bizznalatics – Business Listing Platform
+
+Python + Flask, **MVC**, **OOP** (classes, objects, encapsulation, inheritance, abstraction, polymorphism)
+and **plain MySQL 8.0** (MySQL Workbench 8.0 CE). **No ORM** (no Sequelize, Prisma, SQLAlchemy), **no SQLite**.
+Every query is hand-written SQL through one `Database` class.
+
+## Pages
+| Page | URL | What it does |
+|---|---|---|
+| Home (landing) | `/` | Animated landing page, sample dashboard, plans, payment methods, English / Nepali switch |
+| About | `/about` | Find/Evaluate/Connect/Close, live marketplace stats, featured listings, contact form |
+| Dashboard | `/dashboard` | Enterprise valuation, health score, EBITDA margin donut, revenue breakdown, YoY trend, multiple & benchmarks, automated deal fixes |
+| Business Listings | `/listings` | Live search, industry filter, sort, price range, pagination, watchlist hearts |
+| Listing detail | `/listings/<id>` | Metrics, seller card, send inquiry, similar listings |
+| List / edit a business | `/listings/new`, `/listings/<id>/edit` | "Prepare Exit Plan" pre-fills it from your business data |
+| My Listings, Watchlist, Inquiries | `/my-listings`, `/watchlist`, `/inquiries` | Manage your own deals |
+| My Business | `/business` | Company details, yearly financials, revenue streams (feeds the dashboard) |
+| Profile, Activity | `/profile`, `/activity` | Account details, password, history |
+
+## Structure (MVC)
+```
+app.py                  Application class (builds the Flask app)
+config.py               Config class (MySQL connection details)
+database/
+  schema.sql            MySQL 8 tables, CHECK constraints, generated column, VIEW
+  seed.sql              Demo data (4 users, 10 industries, 13 listings, financials)
+  setup.py              Creates the database when it is missing
+  convert_to_rupees.sql Updates a database made before the change to rupees
+  connection.py         Database class (singleton, connection pool, plain SQL)
+models/       (M)       BaseModel (abstract) -> User, Listing, Category, Business,
+                        FinancialRecord, RevenueStream, Benchmark, Inquiry,
+                        WatchlistItem, TipAction, ActivityLog, ContactMessage
+services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter;
+                        LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
+                        QrPayment, BankTransfer
+controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile
+templates/    (V)       Jinja HTML pages + partials
+static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
+utils/                  Validator, PasswordHasher, Money (rupees)
+tests/                  Automatic tests: python -m unittest
+```
+
+**Where the OOP is**
+- *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
+- *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
+- *Encapsulation*: private attributes such as `User.__password_hash`, `Database.__pool`, `ValuationEngine.__history`; read-only `@property` access.
+- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
+
+## Quick start (Windows)
+You need [Python 3.10+](https://www.python.org/downloads/) and MySQL 8.0 running. In the VS Code terminal, from this folder:
+```powershell
+.\run.bat
+```
+The first run installs the packages, asks for your MySQL root password and creates the database with demo data.
+It never deletes an existing database. Then open http://127.0.0.1:5000 and log in:
+
+**Full demo account:** `jonathan@bizznalatics.com` / `Demo@1234`
+
+It opens every page, with a valuation dashboard, listings, a watchlist and an inquiry already filled in.
+
+To do the same steps by hand, follow parts 1 to 3.
+
+## 1. Create the database in MySQL Workbench 8.0 CE
+1. Open MySQL Workbench and double-click **Local instance MySQL80**. Enter your root password.
+2. **File > Open SQL Script…** and pick `database/schema.sql`.
+3. Click the **lightning bolt** (Execute) or press **Ctrl+Shift+Enter**.
+4. Do the same for `database/seed.sql` (demo data).
+5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 12 tables and the view `v_listing_cards`.
+
+Test it in a new query tab:
+```sql
+USE business_listing;
+SHOW TABLES;
+SELECT title, asking_price, ebitda_margin, status FROM listings;
+SELECT * FROM v_listing_cards WHERE status = 'active' ORDER BY views DESC;
+```
+`schema.sql` starts with `DROP DATABASE IF EXISTS`, so running it again resets everything.
+
+**Already have the database from before the change to rupees?** Run `database/convert_to_rupees.sql` once. It keeps your data.
+
+## 2. Set your MySQL password
+Copy `.env.example` to `.env` and put your MySQL root password in `DB_PASSWORD`. Git ignores `.env`.
+
+## 3. Run (Windows, VS Code terminal)
+```powershell
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+Open http://127.0.0.1:5000
+
+## Demo accounts (password `Demo@1234`)
+| Email | Role |
+|---|---|
+| jonathan@bizznalatics.com | Seller, full dashboard data |
+| sarah@bizznalatics.com | Seller |
+| michael@bizznalatics.com | Buyer |
+| priya@bizznalatics.com | Consultant |
+
+## Security
+| Risk | What the app does | Where |
+|---|---|---|
+| SQL injection | Every value goes through `%s` placeholders | `models/`, `database/connection.py` |
+| Stolen passwords | Stored only as scrypt hashes | `utils/security.py` |
+| Password guessing | 5 wrong tries for an account blocks that address for 15 minutes | `services/rate_limiter.py` |
+| Finding out who has an account | Same message and same work for unknown emails | `AuthController.login` |
+| Forged login cookies | Random signing key, made on first run and kept out of Git | `config.py` |
+| Someone else still signed in | Changing the password signs out other devices | `User.login_stamp` |
+| Injected scripts | Jinja escapes text, and a content security policy blocks unknown scripts | `app.py` |
+| Forged forms (CSRF) | Every POST needs a secret token | `BaseController._verify_csrf` |
+| Reading or editing others' data | Owner checks; drafts are private | `ListingController` |
+
+Attempt counts are kept in memory, so they reset when the app restarts. Before putting the site online, use https
+with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove the demo accounts.
+
+## Landing page
+How one request to `/` moves through the MVC layers:
+1. `HomeController.index()` (controller) handles the URL.
+2. It creates a `LandingContent` object (service), which builds the `Plan`, `PaymentMethod` and sample `Listing` objects.
+3. `templates/landing.html` (view) loops over those objects to make the page.
+4. `static/js/landing/` adds behaviour: `i18n.js` (languages) and `main.js` (everything else).
+5. `static/js/backdrop.js` draws the background and the glass cards, here and on every page of the app. `Flight` moves the camera: it starts close on the summit, flies backwards down the valley and lands on a meadow by the river. The pictures are in `static/img/scene/`.
+6. `static/js/elephant.js` walks the elephant from the Rs 1,000 note through that meadow.
+
+- **Prices:** set `PLAN_PRICES` in `config.py`.
+- **Text:** English is in `landing.html` and `landing_content.py`. Nepali is in `i18n.js` under the same key.
+- **Payment logos:** `static/img/payments/`. They come from each company's own brand pack, so keep their colours and shape. A method without a logo shows a line icon.
+- **Photos:** the customer cards use `shop.jpg`, `restaurant.jpg` and `factory.jpg` in `static/img/landing/`. Save a new picture under the same name to change one. Without a photo the page draws a stand-in.
+
+## Your own photos
+The About page uses SVG illustrations in `static/img/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
+`buyers.jpg` or `consultants.jpg` (or .png/.webp) to `static/img/`. They are picked up automatically.
+
+## Troubleshooting
+| Message | Fix |
+|---|---|
+| "Database problem" page | MySQL service not running, or wrong `DB_PASSWORD` in `.env` |
+| `Unknown database 'business_listing'` | Run `schema.sql` in Workbench first |
+| `Access denied for user 'root'` | Wrong password in `.env` |
+| `ModuleNotFoundError: mysql` | Activate the venv and run `pip install -r requirements.txt` |
