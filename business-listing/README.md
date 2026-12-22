@@ -24,6 +24,7 @@ config.py               Config class (MySQL connection details)
 database/
   schema.sql            MySQL 8 tables, CHECK constraints, generated column, VIEW
   seed.sql              Demo data (4 users, 10 industries, 13 listings, financials)
+  convert_to_rupees.sql Updates a database made before the change to rupees
   connection.py         Database class (singleton, connection pool, plain SQL)
 models/       (M)       BaseModel (abstract) -> User, Listing, Category, Business,
                         FinancialRecord, RevenueStream, Benchmark, Inquiry,
@@ -34,7 +35,7 @@ services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses;
 controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile
 templates/    (V)       Jinja HTML pages + partials
 static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
-utils/                  Validator, PasswordHasher, Money, Rupees
+utils/                  Validator, PasswordHasher, Money (rupees)
 tests/                  Landing page tests: python -m unittest
 ```
 
@@ -59,6 +60,8 @@ SELECT title, asking_price, ebitda_margin, status FROM listings;
 SELECT * FROM v_listing_cards WHERE status = 'active' ORDER BY views DESC;
 ```
 `schema.sql` starts with `DROP DATABASE IF EXISTS`, so running it again resets everything.
+
+**Already have the database from before the change to rupees?** Run `database/convert_to_rupees.sql` once. It keeps your data.
 
 ## 2. Set your MySQL password
 Copy `.env.example` to `.env` and put your MySQL root password in `DB_PASSWORD`. Git ignores `.env`.
