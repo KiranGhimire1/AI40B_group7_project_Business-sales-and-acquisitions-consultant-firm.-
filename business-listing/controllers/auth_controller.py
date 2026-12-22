@@ -3,6 +3,8 @@ from flask import flash, g, redirect, request, session, url_for
 from controllers.base_controller import BaseController
 from models import ActivityLog, User
 from models.user import EmailAlreadyUsed
+from services import RateLimiter
+from utils.security import PasswordHasher
 from utils.validators import Validator
 
 
@@ -10,6 +12,12 @@ class AuthController(BaseController):
     """Register, sign in and sign out."""
 
     NAME = "auth"
+    FIFTEEN_MINUTES = 15 * 60
+
+    def __init__(self):
+        self.__account_limiter = RateLimiter(5, self.FIFTEEN_MINUTES)   # one account, one address
+        self.__address_limiter = RateLimiter(30, self.FIFTEEN_MINUTES)  # many accounts, one address
+        super().__init__()
 
     def _register_routes(self):
         self._route("/login", "login", self.login, ("GET", "POST"))
@@ -36,12 +44,17 @@ class AuthController(BaseController):
             return self._render("login.html", form={"email": email}, next=self._safe_next() or "",
                                 error="Incorrect email or password."), 401
 
+        self.__account_limiter.clear(account)
         session.clear()  # new session id on sign-in
         session["user_id"] = user.id
         session["login_stamp"] = user.login_stamp
         session.permanent = True
         ActivityLog.record(user.id, "login", self._client_ip())
         return redirect(self._safe_next() or url_for("dashboard.index"))
+
+    def _login_failed(self, email, message, status):
+        return self._render("login.html", form={"email": email}, next=self._safe_next() or "",
+                            error=message), status
 
     def register(self):
         if g.user:
