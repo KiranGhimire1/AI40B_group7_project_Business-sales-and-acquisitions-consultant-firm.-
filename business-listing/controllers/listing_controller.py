@@ -61,6 +61,13 @@ class ListingController(BaseController):
             abort(404)
         return listing
 
+    def _load_visible(self, listing_id):
+        """Drafts are private: to everyone but the owner they do not exist."""
+        listing = self._load(listing_id)
+        if listing.status == "draft" and not listing.is_owned_by(g.user):
+            abort(404)
+        return listing
+
     def _load_own(self, listing_id):
         listing = self._load(listing_id)
         if not listing.is_owned_by(g.user):
@@ -81,9 +88,7 @@ class ListingController(BaseController):
         return self._ok(html=html, total=total, page=filters["page"], pages=pages)
 
     def show(self, listing_id):
-        listing = self._load(listing_id)
-        if listing.status == "draft" and not listing.is_owned_by(g.user):
-            abort(404)
+        listing = self._load_visible(listing_id)
         if not listing.is_owned_by(g.user):
             listing.add_view()
         return self._render("listings/show.html", listing=listing, similar=Listing.similar(listing),
@@ -158,13 +163,13 @@ class ListingController(BaseController):
     # ---------- buyer actions ----------
     def watch(self, listing_id):
         self._verify_csrf()
-        self._load(listing_id)
+        self._load_visible(listing_id)
         saved = WatchlistItem.toggle(g.user.id, listing_id)
         return self._ok(saved=saved, message="Saved to your watchlist." if saved else "Removed from watchlist.")
 
     def inquire(self, listing_id):
         self._verify_csrf()
-        listing = self._load(listing_id)
+        listing = self._load_visible(listing_id)
         if listing.is_owned_by(g.user):
             return self._fail(message="You cannot send an inquiry to your own listing.")
         data = self._input()
