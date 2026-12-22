@@ -53,9 +53,10 @@ class BaseController(ABC):
     @staticmethod
     def _int_arg(name, default=None):
         try:
-            return int(request.args.get(name, ""))
+            value = int(request.args.get(name, ""))
         except ValueError:
             return default
+        return value if abs(value) <= 1_000_000_000 else default  # keeps LIMIT/OFFSET in MySQL's range
 
     @staticmethod
     def _float_arg(name):
