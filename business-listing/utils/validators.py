@@ -8,6 +8,7 @@ class Validator:
     EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     PHONE_PATTERN = re.compile(r"^[0-9+()\-\s]{7,20}$")
     ROLES = ("seller", "buyer", "consultant")
+    MAX_AMOUNT = 999_999_999_999  # largest whole amount DECIMAL(14,2) can hold
     LISTING_STATUSES = ("draft", "active", "under_offer", "sold")
 
     # ---------- small private helpers ----------
@@ -27,7 +28,7 @@ class Validator:
         return text.replace(",", "").strip().removeprefix("Rs").strip()
 
     @classmethod
-    def _number(cls, errors, data, key, low=0, high=10 ** 12, required=True, whole=False):
+    def _number(cls, errors, data, key, low=0, high=MAX_AMOUNT, required=True, whole=False):
         raw = cls._plain_number(data.get(key))
         if raw == "":
             if required:
