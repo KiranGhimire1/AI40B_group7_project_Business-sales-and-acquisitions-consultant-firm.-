@@ -34,12 +34,20 @@ class Plan:
 class PaymentMethod(ABC):
     """Parent of every way to pay. Each child explains its own steps (abstraction)."""
 
-    def __init__(self, key, name):
+    icon = "cash"  # line icon, used when there is no brand logo
+
+    def __init__(self, key, name, logo=None):
         self._key = key
         self._name = name
+        self._logo = logo
 
     key = property(lambda self: self._key)
     name = property(lambda self: self._name)
+
+    @property
+    def logo(self):
+        """Path of the brand's own logo inside static/, or None."""
+        return f"img/payments/{self._logo}" if self._logo else None
 
     @abstractmethod
     def instructions(self):
@@ -56,12 +64,16 @@ class WalletPayment(PaymentMethod):
 class QrPayment(PaymentMethod):
     """Fonepay: the customer scans a QR code."""
 
+    icon = "qr"
+
     def instructions(self):
         return "Scan one QR code with your mobile banking app."
 
 
 class BankTransfer(PaymentMethod):
     """A manual transfer, checked by a person."""
+
+    icon = "bank"
 
     def instructions(self):
         return "Transfer to our account and send the receipt. We switch your plan on once it arrives."
@@ -71,8 +83,7 @@ class LandingContent:
     """Everything the landing page template needs, gathered in one object."""
 
     PHOTO_FOLDER = os.path.join("img", "landing")
-    PHOTO_NAMES = ("valley-storm", "valley-sunrise", "terraces", "notebook",
-                   "shop", "restaurant", "factory")
+    PHOTO_NAMES = ("notebook", "shop", "restaurant", "factory")
 
     def __init__(self, static_folder, plan_prices=None):
         self.__static_folder = static_folder
@@ -98,8 +109,10 @@ class LandingContent:
     @property
     def payment_methods(self):
         """Different classes, used the same way by the template (polymorphism)."""
-        return [WalletPayment("esewa", "eSewa"), WalletPayment("khalti", "Khalti"),
-                QrPayment("fonepay", "Fonepay QR"), BankTransfer("bank", "Bank transfer")]
+        return [WalletPayment("esewa", "eSewa", "esewa.svg"),
+                WalletPayment("khalti", "Khalti", "khalti.png"),
+                QrPayment("fonepay", "Fonepay QR", "fonepay.svg"),
+                BankTransfer("bank", "Bank transfer")]
 
     @property
     def sample_listings(self):
