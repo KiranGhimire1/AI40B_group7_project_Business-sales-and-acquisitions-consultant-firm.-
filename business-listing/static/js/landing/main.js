@@ -1,5 +1,5 @@
 /* Landing page behaviour. Each class looks after one part of the page;
-   LandingPage at the bottom creates them all. Needs i18n.js and scene.js first. */
+   LandingPage at the bottom creates them all. Needs i18n.js first. */
 
 /** Small helpers shared by the classes below. */
 class Page {
@@ -58,24 +58,14 @@ class Page {
 }
 
 
-/** Hero: the beam lands, a line runs into the card, and the bars grow. */
+/** Hero: the number appears digit by digit and the bars grow. */
 class Hero {
   static DAILY_SALES = [52, 58, 61, 55, 66, 78, 84, 96, 100, 92, 81, 60, 54, 49, 57,
                         62, 58, 51, 47, 55, 63, 60, 52, 49, 58, 66, 61, 55, 63, 70];
 
   constructor() {
-    this.section = Page.find('.hero');
-    this.card = Page.find('.fig');
-    this.line = Page.find('.thread');
     Page.find('.bars').innerHTML = Hero.DAILY_SALES
       .map((height, i) => `<i style="height:${height}%;--i:${i}"></i>`).join('');
-    this.dropBeam();
-  }
-
-  dropBeam() {
-    const scene = window.SCENES.hero;
-    if (!scene || Page.REDUCED_MOTION) return;
-    scene.ready.then(() => Page.animate(1500, (p) => { scene.beam = p; }, Page.easeInOut));
   }
 
   /** Splits the big number into characters so they can appear one by one. */
@@ -85,21 +75,6 @@ class Hero {
     number.innerHTML = [...number.textContent]
       .map((char, i) => (char === ' ' ? '&nbsp;' : `<span class="ch" style="--i:${i}">${char}</span>`))
       .join('');
-  }
-
-  /** The curve from the foot of the beam to the card. Hidden on small screens. */
-  drawLine() {
-    const { clientWidth: width, clientHeight: height } = this.section;
-    if (width <= 980) return;
-    const { footX, footY } = placePhoto('hero', width, height);
-    const endX = this.card.offsetLeft;
-    const endY = this.card.offsetTop + this.card.offsetHeight * 0.8;
-    const curve = `M${footX},${footY} C${footX + 20},${footY + 90} ${endX - 110},${endY + 40} ${endX},${endY}`;
-    this.line.setAttribute('viewBox', `0 0 ${width} ${height}`);
-    Page.findAll('path', this.line).forEach((path) => {
-      path.setAttribute('d', curve);
-      path.setAttribute('pathLength', 1);
-    });
   }
 }
 
@@ -119,6 +94,10 @@ class SampleDashboard {
     ads: {
       months: [3.1, 3.3, 3.8, 4.6, 4.2, 4.3],
       shares: [['Facebook', 1.05], ['Instagram', 0.98], ['TikTok', 0.88]],
+    },
+    emails: { // sales that came from an email; part of the sales figures above
+      months: [310000, 340000, 480000, 910000, 560000, 590000],
+      shares: [['mail.0', 0.45], ['mail.1', 0.32], ['mail.2', 0.23]],
     },
   };
 
@@ -271,11 +250,10 @@ class SampleDashboard {
 }
 
 
-/** Scenes tied to the scroll position: papers gathering, and storm turning to sunrise. */
+/** The papers that gather into one card as the page scrolls. */
 class ScrollScenes {
   constructor() {
     this.gather = Page.find('.gather');
-    this.dawn = Page.find('.dawn');
     this.waiting = false;
     addEventListener('scroll', () => this.requestUpdate(), { passive: true });
   }
@@ -296,12 +274,6 @@ class ScrollScenes {
   update() {
     document.documentElement.classList.toggle('scrolled', scrollY > innerHeight * 0.7);
     this.gather.style.setProperty('--p', ScrollScenes.progress(this.gather).toFixed(4));
-    const scene = window.SCENES.dawn;
-    if (!scene) return;
-    const amount = Page.REDUCED_MOTION ? 1 : Page.clamp((ScrollScenes.progress(this.dawn) - 0.06) / 0.72);
-    if (amount === scene.dawn) return;
-    scene.dawn = amount;
-    if (!scene.busy) scene.draw();
   }
 }
 
@@ -317,7 +289,7 @@ class Reveal {
       entry.target.classList.add('seen');
       if (entry.target.id === 'product') dashboard.reveal();
     }), { threshold: 0.18 });
-    Page.findAll('.rise, #product').forEach((element) => observer.observe(element));
+    Page.findAll('.rise, .look, #product').forEach((element) => observer.observe(element));
   }
 
   /** Gives each child its position, which the CSS uses to stagger the animation. */
@@ -407,7 +379,6 @@ class LandingPage {
     I18N.start();
     this.hero.splitNumber();
     new ResizeObserver(() => this.onResize()).observe(document.documentElement);
-    document.fonts?.ready.then(() => this.hero.drawLine());
     this.onResize();
   }
 
@@ -421,12 +392,10 @@ class LandingPage {
   onLanguageChange() {
     this.dashboard.writeText();
     LandingPage.writePrices();
-    this.hero.drawLine();
   }
 
   onResize() {
     this.dashboard.drawChart();
-    this.hero.drawLine();
     this.scroll.update();
   }
 
