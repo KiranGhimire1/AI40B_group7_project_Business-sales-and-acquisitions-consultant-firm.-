@@ -74,7 +74,7 @@ class BaseController(ABC):
     def _verify_csrf():
         sent = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
         expected = session.get("csrf", "")
-        if not expected or not hmac.compare_digest(sent, expected):
+        if not expected or not hmac.compare_digest(sent.encode(), expected.encode()):
             abort(400, "Invalid or missing security token. Reload the page and try again.")
 
     @staticmethod
