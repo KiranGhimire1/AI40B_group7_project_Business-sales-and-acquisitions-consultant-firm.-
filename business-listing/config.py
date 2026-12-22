@@ -33,3 +33,6 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+
+    # Monthly plan prices in rupees, e.g. "starter": 1500. None shows "Price at launch".
+    PLAN_PRICES = {"starter": None, "growth": None, "enterprise": None}
