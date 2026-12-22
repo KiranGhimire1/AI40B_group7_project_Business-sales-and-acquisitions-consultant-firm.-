@@ -1,0 +1,5 @@
+/* calendar.css - US-16 Calendar. Uses the colour variables from base.css. */
+.cal-page { display: grid; gap: 16px; padding: 24px; }
+.cal-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.cal-head h1 { margin: 0; }
+.cal-sub { color: var(--tan-500); margin: 4px 0 0; }
