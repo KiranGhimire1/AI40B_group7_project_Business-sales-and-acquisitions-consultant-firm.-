@@ -118,6 +118,11 @@ class Application:
             return render_template("error.html", code=404, title="Page not found",
                                    message="That page does not exist."), 404
 
+        @app.errorhandler(413)
+        def too_large(_err):
+            return render_template("error.html", code=413, title="Too much data",
+                                   message="That form is larger than the app accepts."), 413
+
         @app.errorhandler(mysql.connector.Error)
         def database_down(_err):
             return render_template(
