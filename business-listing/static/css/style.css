@@ -238,3 +238,6 @@ h1, h2, h3, h4 { color: var(--ink); margin: 0; }
   .grid-4 { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* The hidden attribute must win over display rules set by classes. */
+[hidden] { display: none !important; }
