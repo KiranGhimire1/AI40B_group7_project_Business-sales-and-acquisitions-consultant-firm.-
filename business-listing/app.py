@@ -3,6 +3,7 @@
 Python + Flask, MVC, OOP, plain MySQL 8.0 (no ORM).
 Run:  python app.py      ->  http://127.0.0.1:5000
 """
+import hmac
 import os
 import secrets
 
@@ -55,7 +56,10 @@ class Application:
             user_id = session.get("user_id")
             if user_id:
                 g.user = User.find_by_id(user_id)
-                if g.user is None:  # account was deleted
+                # Sign out if the account was deleted or its password was changed elsewhere.
+                if g.user is None or not hmac.compare_digest(
+                        session.get("login_stamp", ""), g.user.login_stamp):
+                    g.user = None
                     session.pop("user_id", None)
 
         @app.after_request
