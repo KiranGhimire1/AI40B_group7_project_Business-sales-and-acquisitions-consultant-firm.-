@@ -1,4 +1,4 @@
-# Bizanalytics – Business Listing Platform
+# Bizznalatics – Business Listing Platform
 
 Python + Flask, **MVC**, **OOP** (classes, objects, encapsulation, inheritance, abstraction, polymorphism)
 and **plain MySQL 8.0** (MySQL Workbench 8.0 CE). **No ORM** (no Sequelize, Prisma, SQLAlchemy), **no SQLite**.
@@ -75,10 +75,10 @@ Open http://127.0.0.1:5000
 ## Demo accounts (password `Demo@1234`)
 | Email | Role |
 |---|---|
-| jonathan@bizanalytics.com | Seller, full dashboard data |
-| sarah@bizanalytics.com | Seller |
-| michael@bizanalytics.com | Buyer |
-| priya@bizanalytics.com | Consultant |
+| jonathan@bizznalatics.com | Seller, full dashboard data |
+| sarah@bizznalatics.com | Seller |
+| michael@bizznalatics.com | Buyer |
+| priya@bizznalatics.com | Consultant |
 
 ## Landing page
 How one request to `/` moves through the MVC layers:

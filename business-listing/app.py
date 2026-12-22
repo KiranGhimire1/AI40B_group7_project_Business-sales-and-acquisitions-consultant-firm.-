@@ -1,4 +1,4 @@
-"""Bizanalytics - Business Listing platform.
+"""Bizznalatics - Business Listing platform.
 
 Python + Flask, MVC, OOP, plain MySQL 8.0 (no ORM).
 Run:  python app.py      ->  http://127.0.0.1:5000
