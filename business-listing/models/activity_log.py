@@ -7,6 +7,7 @@ class ActivityLog(BaseModel):
     TABLE = "activity_log"
     LABELS = {
         "login": "Signed in",
+        "login_failed": "Wrong password entered",
         "logout": "Signed out",
         "register": "Created account",
         "profile_update": "Updated profile",
