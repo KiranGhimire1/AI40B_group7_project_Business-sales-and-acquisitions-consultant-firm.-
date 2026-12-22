@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% from 'partials/_deal_ui.html' import conversations with context %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Messages</h1><p>One conversation for each deal.</p></div>
+<div class="inbox inbox--list">{{ conversations(deals) }}<div class="talk talk--empty"><p class="muted">Choose a conversation to start chatting.</p></div></div>
+{% endblock %}
