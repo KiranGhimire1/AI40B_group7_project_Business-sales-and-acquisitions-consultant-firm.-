@@ -113,7 +113,9 @@ class Validator:
         ebitda = cls._number(errors, data, "ebitda", -10 ** 11)
         if revenue is not None and ebitda is not None and ebitda > revenue:
             errors["ebitda"] = "EBITDA cannot be higher than revenue."
-        cls._number(errors, data, "employees", 0, 100000, whole=True)
+        elif revenue and ebitda is not None and ebitda < -999 * revenue:  # ebitda_margin is DECIMAL(7,2)
+            errors["ebitda"] = "That loss is too large for the revenue entered."
+        cls._number(errors, data, "employees", 0, 65535, whole=True)
         cls._number(errors, data, "year_established", 1800, date.today().year, whole=True)
         if data.get("status") not in cls.LISTING_STATUSES:
             errors["status"] = "Choose a status."
