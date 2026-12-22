@@ -7,6 +7,7 @@ from app import create_app
 
 
 from database.db import query_all
+from services import meeting_service as ms
 
 @pytest.fixture()
 def app(tmp_path):
@@ -74,3 +75,22 @@ def test_meetings_table_exists(app):
     with app.app_context():
         cols = {r["name"] for r in query_all("PRAGMA table_info(meetings)")}
     assert {"owner_id", "title", "start_at", "end_at", "status", "attendee_email"} <= cols
+    
+
+
+
+# ---------------------------------------------------------------- date helpers
+def test_parse_dt_accepts_javascript_dates():
+    dt = ms.parse_dt("2030-01-05T09:30:00.000Z")
+    assert (dt.year, dt.hour, dt.minute) == (2030, 9, 30) and dt.utcoffset() == timedelta(0)
+
+
+def test_parse_dt_converts_offsets_and_assumes_utc():
+    assert ms.fmt_dt(ms.parse_dt("2030-01-05T10:00:00+01:00")) == "2030-01-05T09:00:00Z"
+    assert ms.fmt_dt(ms.parse_dt("2030-01-05T10:00:00")) == "2030-01-05T10:00:00Z"
+
+
+@pytest.mark.parametrize("bad", ["", None, "tomorrow", "2030-13-45T00:00:00Z", 42])
+def test_parse_dt_rejects_bad_values(bad):
+    with pytest.raises(ms.MeetingError):
+        ms.parse_dt(bad)
