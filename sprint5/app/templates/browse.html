@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Business Listings{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Business Listings</h1>
+    <p>Businesses for sale, sourced and vetted by Bizzanalytics.</p>
+</header>
+
+<form class="filters" id="filter-form" method="get" action="{{ url_for('browse.browse') }}" role="search"
+      data-login="{{ url_for('auth.login') }}">
+    <div class="bar">
+        <label class="search"><span class="sr">Search businesses</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" name="q" value="{{ filters.q }}" placeholder="Search by name or location..." maxlength="100"></label>
+        <label class="select"><span class="sr">Industry</span>
+            <select name="industry"><option value="">All industries</option>
+                {% for name in industries %}<option value="{{ name }}" {{ 'selected' if filters.industry == name }}>{{ name }}</option>{% endfor %}
+            </select></label>
+    </div>
+
+    <details class="more" {{ 'open' if filters.location or filters.price_min or filters.price_max or filters.revenue_min or filters.revenue_max or sort != 'newest' }}>
+        <summary>More filters</summary>
+        <div class="more__grid">
+            <label>Location<input type="text" name="location" value="{{ filters.location }}" placeholder="City or state" maxlength="100"></label>
+            <label>Min price<input type="number" name="price_min" value="{{ filters.price_min }}" min="0" step="any" inputmode="decimal"></label>
+            <label>Max price<input type="number" name="price_max" value="{{ filters.price_max }}" min="0" step="any" inputmode="decimal"></label>
+            <label>Min revenue<input type="number" name="revenue_min" value="{{ filters.revenue_min }}" min="0" step="any" inputmode="decimal"></label>
+            <label>Max revenue<input type="number" name="revenue_max" value="{{ filters.revenue_max }}" min="0" step="any" inputmode="decimal"></label>
+            <label>Sort by
+                <select name="sort">
+                    <option value="newest" {{ 'selected' if sort == 'newest' }}>Newest first</option>
+                    <option value="price_asc" {{ 'selected' if sort == 'price_asc' }}>Price: low to high</option>
+                    <option value="price_desc" {{ 'selected' if sort == 'price_desc' }}>Price: high to low</option>
+                    <option value="profit_desc" {{ 'selected' if sort == 'profit_desc' }}>Highest profit</option>
+                </select></label>
+            <button class="btn" type="submit">Apply filters</button>
+        </div>
+    </details>
+</form>
+
+<div id="results" data-src="{{ url_for('browse.results') }}">
+    {% include '_browse_results.html' %}
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='JS/browse.js') }}"></script>{% endblock %}
