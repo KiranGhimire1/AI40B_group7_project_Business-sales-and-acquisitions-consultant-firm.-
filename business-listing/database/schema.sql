@@ -202,7 +202,7 @@ CREATE TABLE industry_benchmarks (
     metric_code       VARCHAR(40)       NOT NULL,
     label             VARCHAR(60)       NOT NULL,
     value             DECIMAL(12,2)     NOT NULL,
-    unit              ENUM('pct', 'hrs', 'usd', 'x') NOT NULL DEFAULT 'pct',
+    unit              ENUM('pct', 'hrs', 'npr', 'x') NOT NULL DEFAULT 'pct',
     higher_is_better  TINYINT(1)        NOT NULL DEFAULT 1,
     sort_order        TINYINT UNSIGNED  NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
