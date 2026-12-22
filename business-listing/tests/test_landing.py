@@ -60,8 +60,19 @@ class LandingPageTest(unittest.TestCase):
         for measure in ("sales", "profit", "ads", "emails"):
             self.assertIn(f'data-m="{measure}"', self.html)
 
-    def test_background_photo_is_on_the_page(self):
-        self.assertIn("img/scene/himalaya-valley.jpg", self.html)
+    def test_scenery_is_on_the_page_and_exists(self):
+        for name in ("peak", "valley", "river", "movement", "elephant"):
+            picture = f"img/scene/{name}.webp"
+            self.assertIn(f'data-{name}="/static/{picture}"', self.html)
+            self.assertTrue((STATIC / picture).is_file(), picture)
+
+    def test_customer_cards_have_photos(self):
+        for name in ("shop", "restaurant", "factory"):
+            self.assertIn(f"img/landing/{name}.jpg", self.html)
+
+    def test_page_ends_with_the_elephant(self):
+        self.assertIn("Follow every", self.html)
+        self.assertIn('class="walker"', self.html)
 
     def test_english_page_has_no_nepali_letters(self):
         self.assertFalse([c for c in self.html if "\u0900" <= c <= "\u097f"])
