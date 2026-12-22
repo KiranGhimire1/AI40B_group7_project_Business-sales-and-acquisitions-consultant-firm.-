@@ -3,7 +3,7 @@ import os
 from abc import ABC, abstractmethod
 
 from models import Listing
-from utils.formatting import Rupees
+from utils.formatting import Money
 
 
 class Plan:
@@ -28,7 +28,7 @@ class Plan:
     def price_label(self):
         if self._monthly_price is None:
             return "Price at launch"
-        return f"{Rupees.full(self._monthly_price)} a month"
+        return f"{Money.full(self._monthly_price)} a month"
 
 
 class PaymentMethod(ABC):

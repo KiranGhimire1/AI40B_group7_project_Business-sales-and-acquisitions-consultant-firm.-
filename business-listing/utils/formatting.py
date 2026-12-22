@@ -1,41 +1,34 @@
 class Money:
-    """Formats amounts for display: $4.2M, $850K, $1,250,000."""
+    """Formats Nepali rupees for display: Rs 42.6 L, Rs 1.9 Cr, Rs 42,60,000."""
 
-    @staticmethod
-    def short(value):
+    LAKH = 100_000
+    CRORE = 10_000_000
+
+    @classmethod
+    def short(cls, value):
+        """Short form for cards and charts. L is lakh, Cr is crore."""
         if value is None:
             return "-"
         value = float(value)
-        sign = "-" if value < 0 else ""
-        value = abs(value)
-        if value >= 1_000_000_000:
-            text = f"{value / 1_000_000_000:.1f}B"
-        elif value >= 1_000_000:
-            text = f"{value / 1_000_000:.1f}M"
-        elif value >= 1_000:
-            text = f"{value / 1_000:.0f}K"
+        amount = abs(value)
+        if amount < cls.LAKH:
+            return cls.full(value)
+        # 99.95 lakh and above would round to "100.0 L", so show it in crore
+        if amount >= 99.95 * cls.LAKH:
+            text = f"{amount / cls.CRORE:.1f}".removesuffix(".0") + " Cr"
         else:
-            text = f"{value:.0f}"
-        return f"{sign}${text.replace('.0M', 'M').replace('.0B', 'B')}"
+            text = f"{amount / cls.LAKH:.1f}".removesuffix(".0") + " L"
+        return f"{'-' if value < 0 else ''}Rs {text}"
 
     @staticmethod
     def full(value):
-        if value is None:
-            return "-"
-        return f"${float(value):,.0f}"
-
-
-class Rupees:
-    """Formats Nepali rupees with lakh and crore commas: Rs 42,60,000."""
-
-    @staticmethod
-    def full(value):
+        """Every digit, with lakh and crore commas."""
         if value is None:
             return "-"
         amount = round(float(value))
         digits = str(abs(amount))
         head, groups = digits[:-3], [digits[-3:]]
-        while head:  # after the first three digits, commas come every two
+        while head:  # after the last three digits, commas come every two
             groups.insert(0, head[-2:])
             head = head[:-2]
         return f"{'-' if amount < 0 else ''}Rs {','.join(groups)}"
