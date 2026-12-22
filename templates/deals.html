@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'partials/_deal_ui.html' import track, actions with context %}
+{% block title %}My deals{% endblock %}
+{% block content %}
+{% set me = current_user.id %}
+{% set all = buying + selling %}
+<div class="page-head"><h1>My deals</h1><p>See where each deal stands and what needs your reply.</p></div>
+<div class="grid-3">
+  <div class="stat"><div class="stat__value">{{ all|selectattr('is_open')|list|length }}</div><div class="stat__label">Open deals</div></div>
+  <div class="stat"><div class="stat__value"><small>{{ currency }}</small> {{ '{:,.0f}'.format(all|selectattr('is_open')|sum(attribute='price')) }}</div><div class="stat__label">Asking value in open deals</div></div>
+  <div class="stat stat--turn"><div class="stat__value">{% set turns = 0 %}{% set ns = namespace(n=0) %}{% for d in all if d.your_turn(me) %}{% set ns.n = ns.n + 1 %}{% endfor %}{{ ns.n }}</div><div class="stat__label">Waiting for your reply</div></div>
+</div>
+<div class="toolbar">
+  <div class="tabs" role="group" aria-label="Filter deals">
+    {% for key, name in [('all', 'All'), ('turn', 'Your turn'), ('buying', 'Buying'), ('selling', 'Selling')] %}
+    <button type="button" data-tab="{{ key }}" aria-pressed="{{ 'true' if key == 'all' else 'false' }}">{{ name }}</button>
+    {% endfor %}
+  </div>
+  <input type="search" class="find" data-find placeholder="Search deals" aria-label="Search deals">
+</div>
+{% for d in all|sort(attribute='updated_at', reverse=true) %}
+<article class="deal {{ 'deal--turn' if d.your_turn(me) }}" data-item data-tags="all {{ 'buying' if d.buyer_id == me else 'selling' }} {{ 'turn' if d.your_turn(me) }}">
+  <div class="deal__top">
+    <div><h2><a href="{{ url_for('listing.detail', listing_id=d.business_id) }}">{{ d.title }}</a></h2>
+      <span class="muted">{{ 'Buying from' if d.buyer_id == me else 'Selling to' }} {{ d.other_name(me) }}</span></div>
+    <strong class="deal__price">{{ currency }} {{ '{:,.0f}'.format(d.price) }}</strong>
+  </div>
+  {{ track(d) }}
+  {% if d.last_message %}<p class="deal__last">{{ d.last_message|truncate(110) }}</p>{% endif %}
+  <div class="row__actions">
+    <a class="btn btn--small btn--outline" href="{{ url_for('message.thread', deal_id=d.id) }}">{{ 'Reply' if d.your_turn(me) else 'Open chat' }}{% if d.unread %} <span class="badge">{{ d.unread }}</span>{% endif %}</a>
+    {{ actions(d) }}
+  </div>
+</article>
+{% else %}
+<p class="panel muted">No deals yet. <a href="{{ url_for('listing.search') }}">Find a business</a> and message the seller.</p>
+{% endfor %}
+<p class="panel muted" data-none hidden>No deals match this filter.</p>
+<section class="panel stack listings"><h2>My listings</h2>
+  {% for b in listings %}
+  <div class="row row--line"><a href="{{ url_for('listing.detail', listing_id=b.id) }}">{{ b.title }}</a><span class="pill">{{ 'Active' if b.is_active else 'Sold' }}</span></div>
+  {% else %}
+  <p class="muted">You have not listed a business. <a href="{{ url_for('listing.new') }}">List one</a></p>
+  {% endfor %}
+</section>
+{% endblock %}

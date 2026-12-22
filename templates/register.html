@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+  {% include 'partials/_auth_intro.html' %}
+
+  <form class="auth-card" method="post" action="{{ url_for('auth.register') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <h2>Create your account</h2>
+    <p class="auth-card__sub">It takes less than a minute.</p>
+
+    <div class="field {{ 'has-error' if errors.get('full_name') }}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.get('full_name', '') }}">
+      <small class="field__error">{{ errors.get('full_name', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('email') }}">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" required value="{{ form.get('email', '') }}">
+      <small class="field__error">{{ errors.get('email', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('password') }}">
+      <label for="password">Password</label>
+      <div class="input-group">
+        <input id="password" name="password" type="password" autocomplete="new-password" required data-strength="strength">
+        <button type="button" class="input-group__btn" data-toggle-password="password">Show</button>
+      </div>
+      <div class="meter meter--strength" id="strength" aria-hidden="true"><i></i></div>
+      <small class="field__error">{{ errors.get('password', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('confirm_password') }}">
+      <label for="confirm_password">Confirm password</label>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+      <small class="field__error">{{ errors.get('confirm_password', '') }}</small>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Create account</button>
+    <p class="auth-card__switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </form>
+</div>
+{% endblock %}

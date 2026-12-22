@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="page-head page-head--row">
+  <div><h1>Search businesses</h1><p>Find a business that matches your goals and budget.</p></div>
+  <a class="btn btn--primary" href="{{ url_for('listing.new') }}">List a business</a>
+</div>
+
+<form class="panel filters" method="get" action="{{ url_for('listing.search') }}">
+  <div class="field filters__wide">
+    <label for="q">Keyword</label>
+    <input id="q" name="q" type="search" value="{{ filters.q }}">
+  </div>
+  <div class="field">
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="location">Location</label>
+    <input id="location" name="location" value="{{ filters.location }}">
+  </div>
+  <div class="field">
+    <label for="min_price">Min price ({{ currency }})</label>
+    <input id="min_price" name="min_price" type="number" min="0" step="any" value="{{ filters.min_price }}">
+  </div>
+  <div class="field">
+    <label for="max_price">Max price ({{ currency }})</label>
+    <input id="max_price" name="max_price" type="number" min="0" step="any" value="{{ filters.max_price }}">
+  </div>
+  <button class="btn btn--primary" type="submit">Search</button>
+  <a href="{{ url_for('listing.search') }}">Clear</a>
+</form>
+
+<p class="muted">{{ listings|length }} result{{ '' if listings|length == 1 else 's' }}</p>
+{% for b in listings %}
+<a class="panel row" href="{{ url_for('listing.detail', listing_id=b.id) }}">
+  <div><strong>{{ b.title }}</strong><span class="muted">{{ b.category }} &middot; {{ b.location }}{{ ' · Your listing' if b.seller_id == current_user.id }}</span></div>
+  <strong>{{ currency }} {{ '{:,.0f}'.format(b.price) }}</strong>
+</a>
+{% else %}
+<p class="panel muted">No listings match. Try fewer filters, or list a business yourself.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}List a business{% endblock %}
+
+{% block content %}
+<div class="page-head"><h1>List a business</h1><p>Buyers will be able to find and share it.</p></div>
+  <form class="panel" method="post" action="{{ url_for('listing.new') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field {{ 'has-error' if errors.get('title') }}">
+      <label for="title">Title</label>
+      <input id="title" name="title" value="{{ form.get('title', '') }}" required maxlength="100">
+      <small class="field__error">{{ errors.get('title', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('category') }}">
+      <label for="category">Category</label>
+      <select id="category" name="category" required>
+        <option value="">Choose one</option>
+        {% for c in categories %}<option {{ 'selected' if form.get('category') == c }}>{{ c }}</option>{% endfor %}
+      </select>
+      <small class="field__error">{{ errors.get('category', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('location') }}">
+      <label for="location">Location</label>
+      <input id="location" name="location" value="{{ form.get('location', '') }}" required maxlength="80">
+      <small class="field__error">{{ errors.get('location', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('price') }}">
+      <label for="price">Asking price ({{ currency }})</label>
+      <input id="price" name="price" value="{{ form.get('price', '') }}" required inputmode="decimal">
+      <small class="field__error">{{ errors.get('price', '') }}</small>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('description') }}">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="6" maxlength="1000" required>{{ form.get('description', '') }}</textarea>
+      <small class="field__error">{{ errors.get('description', '') }}</small>
+    </div>
+    <button class="btn btn--primary btn--block" type="submit">Publish listing</button>
+  </form>
+{% endblock %}
