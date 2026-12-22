@@ -4,6 +4,7 @@ Python + Flask, MVC, OOP, plain MySQL 8.0 (no ORM).
 Run:  python app.py      ->  http://127.0.0.1:5000
 """
 import hmac
+import mimetypes
 import os
 import secrets
 
@@ -15,6 +16,8 @@ from controllers import all_controllers
 from database import Database
 from models import Inquiry, User
 from utils.formatting import Money
+
+mimetypes.add_type("image/webp", ".webp")  # some Windows computers do not know this type
 
 
 class Application:
