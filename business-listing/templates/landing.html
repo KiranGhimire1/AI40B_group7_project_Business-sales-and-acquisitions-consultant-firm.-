@@ -17,12 +17,12 @@
 <meta name="theme-color" content="#0b2126">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Mukta:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;800&family=Mukta:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
 <script nonce="{{ script_nonce }}">document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<canvas id="backdrop" data-photo="{{ url_for('static', filename='img/scene/himalaya-valley.jpg') }}" aria-hidden="true"></canvas>
+{% include 'partials/_backdrop.html' %}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-logo" viewBox="0 0 28 28"><path d="M3 25V15.5a2.5 2.5 0 0 1 5 0V25zM11.500 25V10.500a2.500 2.500 0 0 1 5 0V25zM20 25V4.500a2.500 2.500 0 0 1 5 0V25z" fill="currentColor"/></symbol>
@@ -139,6 +139,7 @@
 <section class="live" id="product">
   <div class="live-in">
     <div class="rail glass" role="tablist" aria-label="Measure">
+      <i class="lens" aria-hidden="true"></i>
       <button role="tab" type="button" data-m="sales" aria-selected="true"><svg class="ico"><use href="#i-sales"/></svg><span data-t="m.sales">Sales</span></button>
       <button role="tab" type="button" data-m="profit" aria-selected="false"><svg class="ico"><use href="#i-profit"/></svg><span data-t="m.profit">Profit</span></button>
       <button role="tab" type="button" data-m="ads" aria-selected="false"><svg class="ico"><use href="#i-ads"/></svg><span data-t="m.ads">Ads</span></button>
@@ -224,9 +225,9 @@
 <section class="who">
   <h2 class="rise" data-t="who.title">Built for the people who open up every morning.</h2>
   <div class="folds">
-    <article class="open{{ '' if 'shop' in content.photos else ' noimg' }}" tabindex="0">{{ photo('shop', alt='Shop owner behind a counter stacked with fabric') }}<div><h3 data-t="who.1t">Shops and wholesalers</h3><p data-t="who.1">Know which stock moves, which branch earns, and who has not paid.</p></div></article>
-    <article class="{{ '' if 'restaurant' in content.photos else 'noimg' }}" tabindex="0">{{ photo('restaurant', alt='Restaurant owner beside the billing counter') }}<div><h3 data-t="who.2t">Restaurants and hotels</h3><p data-t="who.2">Compare kitchen cost with the day’s sales before you close.</p></div></article>
-    <article class="{{ '' if 'factory' in content.photos else 'noimg' }}" tabindex="0">{{ photo('factory', alt='Supervisor walking through a garment factory') }}<div><h3 data-t="who.3t">Factories and producers</h3><p data-t="who.3">Know what one piece costs to make before you quote a price.</p></div></article>
+    <article class="open{{ '' if 'shop' in content.photos else ' noimg' }}" tabindex="0">{{ photo('shop', alt='Grocery shop with a wooden counter, sacks of grain and full shelves') }}<div><h3 data-t="who.1t">Shops and wholesalers</h3><p data-t="who.1">Know which stock moves, which branch earns, and who has not paid.</p></div></article>
+    <article class="{{ '' if 'restaurant' in content.photos else 'noimg' }}" tabindex="0">{{ photo('restaurant', alt='Restaurant dining room with carved Newari windows') }}<div><h3 data-t="who.2t">Restaurants and hotels</h3><p data-t="who.2">Compare kitchen cost with the day’s sales before you close.</p></div></article>
+    <article class="{{ '' if 'factory' in content.photos else 'noimg' }}" tabindex="0">{{ photo('factory', alt='Workers packing tea on a factory line') }}<div><h3 data-t="who.3t">Factories and producers</h3><p data-t="who.3">Know what one piece costs to make before you quote a price.</p></div></article>
   </div>
 </section>
 
@@ -286,10 +287,12 @@
 </section>
 
 <!-- ============ 10. The valley floor ============ -->
-<section class="dawn">
+<section class="dawn parade">
   <div class="stick">
+    <h2 class="shout" data-words><span data-t="end.a">Follow every</span> <span data-t="end.b">thousand.</span></h2>
+    <div class="walker" aria-hidden="true"></div>
     <div class="dawn-in">
-      <h2 data-t="end.title">Tomorrow morning, know your numbers.</h2>
+      <p data-t="end.p">The elephant on your Rs 1,000 note gets around. See which branch earned it, what spent it and how much you kept.</p>
       <a class="btn light" href="{{ url_for('auth.register') }}" data-t="cta.create">Create your account</a>
     </div>
     <footer>
@@ -301,6 +304,7 @@
 </main>
 
 <script src="{{ url_for('static', filename='js/landing/i18n.js') }}"></script>
+<script src="{{ url_for('static', filename='js/elephant.js') }}"></script>
 <script src="{{ url_for('static', filename='js/backdrop.js') }}"></script>
 <script src="{{ url_for('static', filename='js/landing/main.js') }}"></script>
 </body>
