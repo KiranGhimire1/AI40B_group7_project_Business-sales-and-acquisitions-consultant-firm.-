@@ -1,0 +1,33 @@
+{% from 'partials/_icons.html' import icon %}
+{% set ep = request.endpoint %}
+{% macro link(endpoint, label, name, badge=0) -%}
+<a class="side-link {{ 'is-active' if ep == endpoint }}" href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
+{%- endmacro %}
+<aside class="sidebar">
+  <div class="sidebar__head"><p class="sidebar__title">Navigation</p>{{ icon('menu') }}</div>
+  <nav>
+    {{ link('home.index', 'Home', 'home') }}
+    {{ link('dashboard.index', 'Dashboard', 'dashboard') }}
+    {{ link('listing.index', 'Listings', 'store') }}
+    {{ link('listing.mine', 'My Listings', 'list') }}
+    {{ link('listing.watchlist', 'Watchlist', 'heart') }}
+    {{ link('listing.inquiries', 'Inquiries', 'mail', unread_inquiries) }}
+    {{ link('business.index', 'My Business', 'building') }}
+    {{ link('profile.view', 'Profile', 'user') }}
+    {{ link('profile.activity', 'Activity', 'activity') }}
+  </nav>
+
+  <div class="sidebar__user">
+    <div class="sidebar__who">
+      <span class="avatar" data-user-initials>{{ current_user.initials }}</span>
+      <div>
+        <strong data-user-name>{{ current_user.full_name }}</strong>
+        <span>{{ current_user.email }}</span>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('auth.logout') }}" data-confirm="Sign out of Bizanalytics?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn--light btn--small btn--block" type="submit">Sign out</button>
+    </form>
+  </div>
+</aside>
