@@ -6,6 +6,8 @@ import pytest
 from app import create_app
 
 
+from database.db import query_all
+
 @pytest.fixture()
 def app(tmp_path):
     return create_app({
@@ -63,3 +65,12 @@ def test_calendar_page_loads(app):
 def test_sidebar_links_to_calendar(app):
     c = client_for(app, "cal@example.com")
     assert 'href="/calendar"' in c.get("/documents").get_data(as_text=True)
+    
+    
+
+
+# ---------------------------------------------------------------- database
+def test_meetings_table_exists(app):
+    with app.app_context():
+        cols = {r["name"] for r in query_all("PRAGMA table_info(meetings)")}
+    assert {"owner_id", "title", "start_at", "end_at", "status", "attendee_email"} <= cols

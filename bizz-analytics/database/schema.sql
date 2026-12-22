@@ -149,3 +149,24 @@ CREATE TABLE IF NOT EXISTS listings (
 
 CREATE INDEX IF NOT EXISTS idx_listings_user ON listings(user_id);
 CREATE INDEX IF NOT EXISTS idx_listings_public ON listings(status, verification_status);
+
+
+
+
+-- US-16: Calendar (consultations and meetings)
+CREATE TABLE IF NOT EXISTS meetings (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title          TEXT    NOT NULL,
+    description    TEXT    NOT NULL DEFAULT '',
+    attendee_email TEXT    NOT NULL DEFAULT '',
+    start_at       TEXT    NOT NULL,          -- UTC, e.g. 2026-12-24T09:00:00Z
+    end_at         TEXT    NOT NULL,
+    status         TEXT    NOT NULL DEFAULT 'scheduled'
+        CHECK (status IN ('scheduled', 'rescheduled', 'cancelled')),
+    created_at     TEXT    NOT NULL,
+    updated_at     TEXT    NOT NULL,
+    CHECK (end_at > start_at)
+);
+
+CREATE INDEX IF NOT EXISTS idx_meetings_owner_start ON meetings(owner_id, start_at);
