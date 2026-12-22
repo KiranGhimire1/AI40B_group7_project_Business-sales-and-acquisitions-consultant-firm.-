@@ -20,9 +20,15 @@ class Validator:
         if not low <= len(cls._text(data, key)) <= high:
             errors[key] = message
 
+    @staticmethod
+    def _plain_number(value):
+        """'Rs 42,60,000' -> '4260000'. An empty value gives ''."""
+        text = "" if value is None else str(value)
+        return text.replace(",", "").strip().removeprefix("Rs").strip()
+
     @classmethod
     def _number(cls, errors, data, key, low=0, high=10 ** 12, required=True, whole=False):
-        raw = cls._text(data, key).replace(",", "").replace("$", "")
+        raw = cls._plain_number(data.get(key))
         if raw == "":
             if required:
                 errors[key] = "This field is required."
@@ -170,7 +176,7 @@ class Validator:
     # ---------- converting clean input ----------
     @staticmethod
     def to_number(value, whole=False):
-        raw = str(value or "").replace(",", "").replace("$", "").strip()
+        raw = Validator._plain_number(value)
         if raw == "":
             return None
         return int(float(raw)) if whole else float(raw)

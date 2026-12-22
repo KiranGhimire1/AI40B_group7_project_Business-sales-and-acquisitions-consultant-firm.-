@@ -42,7 +42,7 @@ class DealTip(ABC):
 
     @abstractmethod
     def impact(self):
-        """Estimated increase in valuation, in dollars."""
+        """Estimated increase in valuation, in rupees."""
 
     @abstractmethod
     def description(self):
@@ -175,7 +175,7 @@ class FinancialReportingTip(DealTip):
 
 
 class TipEngine:
-    """Runs every tip class, keeps the relevant ones and ranks them by dollar impact."""
+    """Runs every tip class, keeps the relevant ones and ranks them by rupee impact."""
 
     TIP_CLASSES = (RecurringRevenueTip, EbitdaMarginTip, GrossMarginTip, OwnerDependencyTip,
                    CustomerConcentrationTip, AcquisitionCostTip, GrowthTip, FinancialReportingTip)

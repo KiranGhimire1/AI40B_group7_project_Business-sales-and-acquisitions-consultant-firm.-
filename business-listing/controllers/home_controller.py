@@ -3,7 +3,7 @@ from flask import current_app
 from controllers.base_controller import BaseController
 from models import Category, ContactMessage, Listing
 from services import LandingContent
-from utils.formatting import Rupees
+from utils.formatting import Money
 from utils.validators import Validator
 
 
@@ -19,7 +19,7 @@ class HomeController(BaseController):
 
     def index(self):
         content = LandingContent(current_app.static_folder, current_app.config["PLAN_PRICES"])
-        return self._render("landing.html", content=content, rupees=Rupees.full)
+        return self._render("landing.html", content=content, rupees=Money.full)
 
     def about(self):
         featured, _ = Listing.search(sort="popular", per_page=3)

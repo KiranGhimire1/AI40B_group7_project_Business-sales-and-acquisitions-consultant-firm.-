@@ -15,7 +15,7 @@ class Page {
 
   static easeInOut(x) { return x * x * (3 - 2 * x); }
 
-  /** Nepali digit grouping: 4260000 -> "Rs 42,60,000". Same rule as Rupees.full() in Python. */
+  /** Nepali digit grouping: 4260000 -> "Rs 42,60,000". Same rule as Money.full() in Python. */
   static rupees(value) {
     const digits = String(Math.round(value));
     const lastThree = digits.slice(-3);

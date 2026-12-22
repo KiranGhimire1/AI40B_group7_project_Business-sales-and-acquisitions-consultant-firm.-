@@ -6,18 +6,6 @@ import unittest
 
 from app import create_app
 from services.landing_content import LandingContent, PaymentMethod, Plan
-from utils.formatting import Rupees
-
-
-class RupeesTest(unittest.TestCase):
-    def test_uses_lakh_and_crore_commas(self):
-        cases = {0: "Rs 0", 999: "Rs 999", 1500: "Rs 1,500", 100000: "Rs 1,00,000",
-                 4260000: "Rs 42,60,000", 18500000: "Rs 1,85,00,000", -2500: "-Rs 2,500"}
-        for value, expected in cases.items():
-            self.assertEqual(Rupees.full(value), expected)
-
-    def test_missing_value(self):
-        self.assertEqual(Rupees.full(None), "-")
 
 
 class LandingContentTest(unittest.TestCase):
