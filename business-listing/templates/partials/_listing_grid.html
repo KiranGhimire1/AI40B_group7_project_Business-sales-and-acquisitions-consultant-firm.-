@@ -1,0 +1,8 @@
+{% from 'partials/_icons.html' import icon %}
+{% if listings %}
+<div class="listing-grid">
+  {% for listing in listings %}{% include 'partials/_listing_card.html' %}{% endfor %}
+</div>
+{% else %}
+<div class="empty">{{ icon('search') }}<p>No businesses match your search.</p></div>
+{% endif %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Business Listings{% endblock %}
+{% block content %}
+<div class="page-head page-head--row">
+  <div>
+    <h1 class="section-title">Business Listings</h1>
+    <p>Businesses for sale, sourced and vetted by Bizanalytics</p>
+  </div>
+  {% if current_user %}<a class="btn btn--primary btn--small" href="{{ url_for('listing.create') }}">{{ icon('plus') }} List a business</a>{% endif %}
+</div>
+
+<form class="filter-bar" id="listing-filters" method="get" action="{{ url_for('listing.index') }}">
+  <label class="filter-bar__search">{{ icon('search') }}
+    <input type="search" name="q" value="{{ filters.query }}" placeholder="Search by name, industry or location" aria-label="Search">
+  </label>
+  <select name="category" aria-label="Industry">
+    <option value="">All Industries</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if filters.category_id == c.id }}>{{ c.name }} ({{ c.listing_count }})</option>{% endfor %}
+  </select>
+  <select name="sort" aria-label="Sort">
+    {% set sort_labels = {'newest': 'Newest first', 'price_low': 'Price: low to high', 'price_high': 'Price: high to low', 'revenue': 'Highest revenue', 'margin': 'Best EBITDA margin', 'popular': 'Most viewed'} %}
+    {% for key in sorts %}<option value="{{ key }}" {{ 'selected' if filters.sort == key }}>{{ sort_labels.get(key, key) }}</option>{% endfor %}
+  </select>
+  <input type="number" name="min_price" min="0" step="1000" placeholder="Min price" value="{{ filters.min_price|int if filters.min_price is not none }}" aria-label="Minimum price">
+  <input type="number" name="max_price" min="0" step="1000" placeholder="Max price" value="{{ filters.max_price|int if filters.max_price is not none }}" aria-label="Maximum price">
+  <input type="hidden" name="page" value="{{ filters.page }}">
+</form>
+
+<p class="result-count" id="result-count">{{ total }} business{{ '' if total == 1 else 'es' }} found</p>
+<div id="listing-results">{% include 'partials/_listing_grid.html' %}</div>
+<nav class="pagination" id="pagination" data-pages="{{ pages }}" data-page="{{ filters.page }}">
+  {% if pages > 1 %}{% for p in range(1, pages + 1) %}<button type="button" class="{{ 'is-active' if p == filters.page }}" data-page="{{ p }}">{{ p }}</button>{% endfor %}{% endif %}
+</nav>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/listings.js') }}"></script>{% endblock %}
