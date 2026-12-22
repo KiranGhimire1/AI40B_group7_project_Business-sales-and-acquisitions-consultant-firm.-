@@ -1,7 +1,6 @@
 {% extends 'base.html' %}
 {% from 'partials/_icons.html' import icon %}
 {% block title %}Dashboard{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
 
 {% block content %}
 {% if data is none %}
@@ -60,7 +59,7 @@
       <div class="chart-card chart-card--wide">
         <div class="chart-card__head">
           <h3>YoY Growth Trajectory</h3>
-          <span class="legend"><i class="legend__dot legend__dot--blue"></i>Revenue <i class="legend__dot legend__dot--navy"></i>EBITDA</span>
+          <span class="legend"><i class="legend__dot legend__dot--revenue"></i>Revenue <i class="legend__dot legend__dot--ebitda"></i>EBITDA</span>
         </div>
         <div id="chart-trend" class="chart"></div>
       </div>

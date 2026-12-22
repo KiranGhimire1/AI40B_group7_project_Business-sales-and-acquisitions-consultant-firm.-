@@ -3,7 +3,10 @@
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const COLORS = { blue: "#2563eb", navy: "#0e1b3d", light: "#dbe8ff", grid: "#e2e8f0", muted: "#64748b", green: "#16a34a" };
+  const COLORS = {
+    main: "#ffb454", second: "#7fe3d4", ink: "#f6f8f7", quiet: "rgba(255,255,255,.14)", grid: "rgba(255,255,255,.14)",
+    muted: "#cdd8d7", good: "#7ee2a8", bad: "#ff9a92",
+  };
 
   // ---------- formatting helpers ----------
   class Format {
@@ -55,8 +58,38 @@
       t.textContent = content;
       return t;
     }
+    // The mark itself plus a blurred copy behind it, which is the glow.
+    glowing(tag, attrs, parent, glow) {
+      const both = this.svg("g", {}, parent);
+      const halo = this.svg("g", { class: "glow" }, both);
+      this.svg(tag, Object.assign({}, attrs, glow), halo);
+      return this.svg(tag, attrs, both);
+    }
+    // Colours that fade from light to deep marigold, or light to deep teal.
+    gradients(parent) {
+      const defs = this.svg("defs", {}, parent);
+      const add = (id, stops, attrs) => {
+        const g = this.svg("linearGradient", Object.assign({ id: `${this.el.id}-${id}`, x1: 0, y1: 0, x2: 0, y2: 1 }, attrs), defs);
+        stops.forEach(([offset, color, opacity]) => this.svg("stop", { offset, "stop-color": color, "stop-opacity": opacity }, g));
+      };
+      add("warm", [["0%", "#ffdc94", 1], ["100%", "#ff7a33", 1]]);
+      add("fade", [["0%", "#ffb454", 0.42], ["100%", "#ff7a33", 0]]);
+    }
+    paint(id) {
+      return `url(#${this.el.id}-${id})`;
+    }
+    // Starts the drawing when the chart is on screen. A chart that is only updated does not play again.
+    play() {
+      this.el.classList.toggle("chart--still", Boolean(this.options.still));
+      new IntersectionObserver((entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        this.el.classList.add("is-seen");
+        observer.disconnect();
+      }, { threshold: 0.35 }).observe(this.el);
+    }
     root() {
       this.el.innerHTML = "";
+      this.play();
       const { width, height } = this.options;
       return this.svg("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img" }, this.el);
     }
@@ -74,18 +107,19 @@
       const s = this.root();
       const cx = this.options.width / 2, cy = 92, r = 64, stroke = 16;
       const circ = 2 * Math.PI * r;
+      this.gradients(s);
       const pct = Math.max(0, Math.min(Number(value) || 0, 100));
-      this.svg("circle", { cx, cy, r, fill: "none", stroke: COLORS.light, "stroke-width": stroke }, s);
-      this.svg("circle", {
-        cx, cy, r, fill: "none", stroke: COLORS.blue, "stroke-width": stroke, "stroke-linecap": "round",
+      this.svg("circle", { cx, cy, r, fill: "none", stroke: COLORS.quiet, "stroke-width": stroke }, s);
+      this.glowing("circle", {
+        class: "ring", cx, cy, r, fill: "none", stroke: this.paint("warm"), "stroke-width": stroke, "stroke-linecap": "round",
         "stroke-dasharray": `${(pct / 100) * circ} ${circ}`, transform: `rotate(-90 ${cx} ${cy})`,
       }, s);
-      this.text(s, cx, cy + 4, pct.toFixed(1) + "%", { "font-size": 26, "font-weight": 800, fill: COLORS.navy });
+      this.text(s, cx, cy + 4, pct.toFixed(1) + "%", { "font-size": 26, "font-weight": 600, fill: COLORS.ink });
       this.text(s, cx, cy + 24, "EBITDA margin", { "font-size": 11 });
       if (benchmark !== null && benchmark !== undefined) {
         const better = pct >= benchmark;
         this.text(s, cx, 186, `Industry ${benchmark}% · ${better ? "above" : "below"} benchmark`,
-          { "font-size": 12, "font-weight": 600, fill: better ? COLORS.green : "#dc2626" });
+          { "font-size": 12, "font-weight": 600, fill: better ? COLORS.good : COLORS.bad });
       }
     }
   }
@@ -101,14 +135,16 @@
       const max = Math.max(...items.map((i) => Number(i.value))) || 1;
       const slot = (width - left - right) / items.length;
       const barW = Math.min(slot * 0.56, 48);
+      this.gradients(s);
       this.svg("line", { x1: left, x2: width - right, y1: height - bottom, y2: height - bottom, stroke: COLORS.grid }, s);
       items.forEach((item, i) => {
         const h = ((height - top - bottom) * Number(item.value)) / max;
         const x = left + slot * i + (slot - barW) / 2;
         const y = height - bottom - h;
-        const fill = i === 0 && this.options.highlightFirst ? COLORS.blue : (this.options.highlightFirst ? COLORS.light : COLORS.blue);
-        this.svg("rect", { x, y, width: barW, height: Math.max(h, 2), rx: 6, fill, opacity: this.options.highlightFirst ? 1 : 1 - i * 0.15 }, s);
-        this.text(s, x + barW / 2, y - 6, fmt(item.value), { "font-weight": 700, fill: COLORS.navy });
+        const bar = { class: "grow", style: `--i:${i}`, x, y, width: barW, height: Math.max(h, 2), rx: 7 };
+        if (this.options.highlightFirst && i > 0) this.svg("rect", Object.assign(bar, { fill: COLORS.quiet, stroke: COLORS.grid }), s);
+        else this.glowing("rect", Object.assign(bar, { fill: this.paint("warm"), opacity: 1 - i * 0.14 }), s);
+        this.text(s, x + barW / 2, y - 8, fmt(item.value), { class: "appear", style: `--i:${i}`, "font-weight": 600, fill: COLORS.ink });
         const label = item.label.length > 14 ? item.label.slice(0, 13) + "…" : item.label;
         this.text(s, x + barW / 2, height - bottom + 16, label, { "font-size": 10.5 });
       });
@@ -132,24 +168,24 @@
         this.text(s, left - 8, y(val) + 4, Format.money(val), { "text-anchor": "end", "font-size": 10 });
       }
 
-      const defs = this.svg("defs", {}, s);
-      const grad = this.svg("linearGradient", { id: "trend-fill", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-      this.svg("stop", { offset: "0%", "stop-color": COLORS.blue, "stop-opacity": 0.25 }, grad);
-      this.svg("stop", { offset: "100%", "stop-color": COLORS.blue, "stop-opacity": 0 }, grad);
-
+      this.gradients(s);
       const path = (key) => rows.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`).join(" ");
       const revenuePath = path("revenue");
-      this.svg("path", { d: `${revenuePath} L${x(rows.length - 1)},${y(0)} L${x(0)},${y(0)} Z`, fill: "url(#trend-fill)" }, s);
-      this.svg("path", { d: revenuePath, fill: "none", stroke: COLORS.blue, "stroke-width": 2.5, "stroke-linejoin": "round" }, s);
-      this.svg("path", { d: path("ebitda"), fill: "none", stroke: COLORS.navy, "stroke-width": 2, "stroke-dasharray": "5 4" }, s);
+      this.svg("path", { d: `${revenuePath} L${x(rows.length - 1)},${y(0)} L${x(0)},${y(0)} Z`, class: "appear", fill: this.paint("fade") }, s);
+      const line = (key, stroke, width) => this.glowing("path", {
+        class: "trace", d: path(key), pathLength: 1, "stroke-dasharray": 1, fill: "none", stroke,
+        "stroke-width": width, "stroke-linejoin": "round", "stroke-linecap": "round",
+      }, s, { "stroke-width": width * 2.4 });
+      line("ebitda", COLORS.second, 2.2);
+      line("revenue", COLORS.main, 3);
 
       rows.forEach((r, i) => {
-        this.svg("circle", { cx: x(i), cy: y(r.revenue), r: 4, fill: "#fff", stroke: COLORS.blue, "stroke-width": 2 }, s);
-        this.svg("circle", { cx: x(i), cy: y(r.ebitda), r: 3, fill: COLORS.navy }, s);
+        this.svg("circle", { cx: x(i), cy: y(r.revenue), r: 4, class: "appear", style: `--i:${i * 2}`, fill: "#fff6e6", stroke: COLORS.main, "stroke-width": 2 }, s);
+        this.svg("circle", { cx: x(i), cy: y(r.ebitda), r: 3, class: "appear", style: `--i:${i * 2}`, fill: COLORS.second }, s);
         this.text(s, x(i), height - bottom + 16, String(r.year), { "font-size": 10.5 });
         if (r.growth !== null && r.growth !== undefined) {
           this.text(s, x(i), y(r.revenue) - 10, (r.growth >= 0 ? "+" : "") + r.growth + "%",
-            { "font-size": 10, "font-weight": 700, fill: r.growth >= 0 ? COLORS.green : "#dc2626" });
+            { class: "appear", style: `--i:${i * 2}`, "font-size": 10, "font-weight": 600, fill: r.growth >= 0 ? COLORS.good : COLORS.bad });
         }
       });
     }
@@ -215,6 +251,8 @@
   class DashboardView {
     constructor(data) {
       this.data = data;
+      this.shown = {};
+      this.still = false;
       this.table = new BenchmarkTable(document.getElementById("benchmark-rows"));
       this.tips = new TipBoard(document.getElementById("tips"), (code, btn) => this.toggleTip(code, btn));
     }
@@ -223,10 +261,25 @@
       document.querySelectorAll(`[data-bind="${name}"]`).forEach((el) => (el.textContent = value));
     }
 
+    // Runs a rupee figure smoothly from what it showed before to its new value.
+    count(name, value) {
+      const from = this.shown[name] ?? (name === "valuation" ? 0 : this.data.valuation);
+      this.shown[name] = value;
+      if (from === value || matchMedia("(prefers-reduced-motion: reduce)").matches) return this.bind(name, Format.money(value));
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min(Math.max((now - start) / 1300, 0), 1);
+        if (this.shown[name] !== value) return;
+        this.bind(name, Format.money(from + (value - from) * (1 - Math.pow(1 - p, 4))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+
     renderHero() {
       const d = this.data;
-      this.bind("valuation", Format.money(d.valuation));
-      this.bind("potential", Format.money(d.potential_valuation));
+      this.count("valuation", d.valuation);
+      this.count("potential", d.potential_valuation);
       this.bind("health", d.health_score);
       this.bind("health-label", d.health_label);
       const bar = document.querySelector('[data-bind="health-bar"]');
@@ -245,14 +298,14 @@
     }
 
     render() {
-      const d = this.data;
+      const d = this.data, still = this.still;
       this.renderHero();
-      new DonutChart(document.getElementById("chart-margin"), { value: d.ebitda_margin, benchmark: d.benchmark_margin }, { height: 200 }).render();
+      new DonutChart(document.getElementById("chart-margin"), { value: d.ebitda_margin, benchmark: d.benchmark_margin }, { width: 220, height: 200, still }).render();
       new BarChart(document.getElementById("chart-streams"), (d.streams || []).map((s) => ({ label: s.label, value: s.amount })),
-        { format: Format.money, emptyText: "Add revenue streams on the My Business page." }).render();
-      new LineChart(document.getElementById("chart-trend"), d.trend, { width: 640, height: 220 }).render();
+        { still, format: Format.money, emptyText: "Add revenue streams on the My Business page." }).render();
+      new LineChart(document.getElementById("chart-trend"), d.trend, { still, width: 640, height: 220 }).render();
       new BarChart(document.getElementById("chart-multiples"), d.multiples,
-        { format: (v) => Number(v).toFixed(1) + "x", highlightFirst: true }).render();
+        { format: (v) => Number(v).toFixed(1) + "x", highlightFirst: true, still }).render();
       this.renderAdjustments();
       this.table.render(d.benchmarks || []);
       this.tips.render(d.tips || []);
@@ -261,6 +314,7 @@
     update(newData) {
       if (!newData) return;
       this.data = newData;
+      this.still = true;
       this.render();
     }
 
