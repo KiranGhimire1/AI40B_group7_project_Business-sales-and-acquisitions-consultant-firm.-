@@ -31,3 +31,10 @@ class Config:
 
     # Demo account created on first run
     SEED_DEMO_USER = True
+# Sprint 4 - MySQL Database Settings
+SECRET_KEY = Config.SECRET_KEY
+
+MYSQL_HOST = os.environ.get("MYSQL_HOST", "localhost")
+MYSQL_USER = os.environ.get("MYSQL_USER", "root")
+MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "")
+MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "flask_crud")

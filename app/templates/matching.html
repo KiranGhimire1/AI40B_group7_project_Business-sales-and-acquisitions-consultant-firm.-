@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, score_ring, reasons %}
+{% block title %}Buyer Matching{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Buyer Matching</h1>
+    {% if mode == 'seller' %}<p>The buyers whose preferences suit your businesses.</p>
+    {% else %}<p>Businesses ranked by how well they suit what you are looking for.</p>{% endif %}
+</header>
+
+{% if mode == 'buyer' %}
+<div class="match-layout">
+    {# ---------------- what the buyer is looking for ---------------- #}
+    <form class="card prefs-card" method="post" action="{{ url_for('matching.save_preferences') }}" id="prefs-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ form_token }}">
+        <h2 class="card__title">What are you looking for?</h2>
+        <fieldset class="field {{ 'has-error' if errors.industries }}">
+            <legend>Industries</legend>
+            <div class="chips">
+                {% for name in industries %}
+                <label class="chip"><input type="checkbox" name="industries" value="{{ name }}" {{ 'checked' if name in form.industries }}><span>{{ name }}</span></label>
+                {% endfor %}
+            </div>
+            <p class="field__error">{{ errors.industries }}</p>
+        </fieldset>
+        <div class="field {{ 'has-error' if errors.locations }}"><label for="locations">Locations</label>
+            <input id="locations" name="locations" type="text" value="{{ form.locations }}" maxlength="255" placeholder="e.g. TX, Denver, Remote">
+            <p class="field__hint">Separate places with commas. A state or a city is enough.</p>
+            <p class="field__error">{{ errors.locations }}</p></div>
+        <div class="fields">
+            <div class="field {{ 'has-error' if errors.min_price }}"><label for="min_price">Budget from ($)</label>
+                <input id="min_price" name="min_price" type="number" min="0" step="any" inputmode="decimal" value="{{ form.min_price }}">
+                <p class="field__error">{{ errors.min_price }}</p></div>
+            <div class="field {{ 'has-error' if errors.max_price }}"><label for="max_price">Budget up to ($)</label>
+                <input id="max_price" name="max_price" type="number" min="0" step="any" inputmode="decimal" value="{{ form.max_price }}">
+                <p class="field__error" id="budget-error">{{ errors.max_price }}</p></div>
+            <div class="field {{ 'has-error' if errors.min_revenue }}"><label for="min_revenue">Minimum revenue ($)</label>
+                <input id="min_revenue" name="min_revenue" type="number" min="0" step="any" inputmode="decimal" value="{{ form.min_revenue }}">
+                <p class="field__error">{{ errors.min_revenue }}</p></div>
+            <div class="field {{ 'has-error' if errors.min_profit }}"><label for="min_profit">Minimum profit ($)</label>
+                <input id="min_profit" name="min_profit" type="number" min="0" step="any" inputmode="decimal" value="{{ form.min_profit }}">
+                <p class="field__error">{{ errors.min_profit }}</p></div>
+        </div>
+        <div class="actions"><button class="btn" type="submit">Save &amp; find matches</button></div>
+    </form>
+
+    {# ---------------- the matches ---------------- #}
+    <section aria-live="polite">
+        {% if results is none %}
+        <div class="state"><strong>Tell us what you are looking for.</strong>
+            <p>Pick your industries and budget, and we will rank the businesses that suit you.</p></div>
+        {% else %}
+        <div class="match-bar">
+            <div class="summary">{% for label, text in summary %}<span class="pill"><b>{{ label }}:</b> {{ text }}</span>{% endfor %}</div>
+            <div class="segment" role="group" aria-label="Minimum match">
+                {% for value in min_scores %}
+                <a href="{{ url_for('matching.matches', min=value) }}" {% if value == minimum %}aria-current="true"{% endif %}>{{ 'All' if value == 0 else value ~ '%+' }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        <p class="count">{{ results | length }} matching business{{ '' if results | length == 1 else 'es' }}</p>
+        {% for m in results %}
+        <article class="match">
+            {{ score_ring(m.score) }}
+            <div class="match__body">
+                <div class="match__top"><span class="tag">{{ m.business.industry }}</span>
+                    <h2><a href="{{ url_for('browse.detail', listing_id=m.business.id) }}">{{ m.business.name }}</a></h2></div>
+                <p class="loc">{{ icon('pin', 11) }} {{ m.business.location }} &middot; Ask <b>{{ m.business.ask }}</b> &middot; Revenue {{ m.business.revenue }} &middot; Profit <span class="profit">{{ m.business.profit }}</span></p>
+                {{ reasons(m.reasons) }}
+            </div>
+        </article>
+        {% else %}
+        <div class="state"><strong>No business matches at {{ minimum }}% or more.</strong>
+            <p>Try a lower minimum or widen your budget.</p>
+            <a class="btn btn--ghost" href="{{ url_for('matching.matches', min=0) }}">Show all</a></div>
+        {% endfor %}
+        <form method="post" action="{{ url_for('matching.clear_preferences') }}" class="clear-form">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button class="link link--button" type="submit">Clear my preferences</button></form>
+        {% endif %}
+    </section>
+</div>
+
+{% elif mode == 'seller' %}
+<div class="match-bar"><span class="muted">Buyers are shown by name and company only.</span>
+    <div class="segment" role="group" aria-label="Minimum match">
+        {% for value in min_scores %}<a href="{{ url_for('matching.matches', min=value) }}" {% if value == minimum %}aria-current="true"{% endif %}>{{ 'All' if value == 0 else value ~ '%+' }}</a>{% endfor %}
+    </div></div>
+{% for group in groups %}
+<section class="card">
+    <div class="card__row"><h2 class="card__title"><a href="{{ url_for('browse.detail', listing_id=group.business.id) }}">{{ group.business.name }}</a></h2>
+        <span class="muted">{{ group.business.industry }} &middot; {{ group.business.location }} &middot; Ask {{ group.business.ask }}</span></div>
+    {% for b in group.buyers %}
+    <article class="match match--buyer">
+        {{ score_ring(b.score) }}
+        <div class="match__body">
+            <div class="match__top"><h2>{{ b.name }}</h2>{% if b.company %}<span class="muted">{{ b.company }}</span>{% endif %}</div>
+            <p class="loc">{% for label, text in b.wants %}<span class="pill"><b>{{ label }}:</b> {{ text }}</span>{% endfor %}</p>
+            {{ reasons(b.reasons) }}
+        </div>
+    </article>
+    {% else %}
+    <p class="muted">No buyer matches this business at {{ minimum }}% or more yet.</p>
+    {% endfor %}
+</section>
+{% else %}
+<div class="state"><strong>You have no businesses listed yet.</strong><p>Once your business is listed and verified, interested buyers appear here.</p></div>
+{% endfor %}
+
+{% else %}
+<div class="state"><strong>Buyer Matching is for buyers and business owners.</strong>
+    <p>Create a buyer or business-owner account to use it.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='JS/matching.js') }}"></script>{% endblock %}

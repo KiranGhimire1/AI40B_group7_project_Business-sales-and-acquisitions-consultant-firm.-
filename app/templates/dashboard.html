@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from 'macros.html' import stat_card, score_ring %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Dashboard</h1>
+    <p>Welcome back, {{ current_user['name'] }}. Here is the marketplace at a glance.</p>
+</header>
+
+{% if db_error %}
+<div class="state state--error" role="alert"><strong>The dashboard is unavailable right now.</strong>
+    <p>Check that MySQL is running, then reload the page.</p></div>
+{% else %}
+<div class="stats">
+    {{ stat_card('Verified businesses', summary.total, 'open for browsing') }}
+    {{ stat_card('Combined asking value', summary.total_ask, 'across all listings') }}
+    {{ stat_card('Average asking price', summary.average_ask, 'per business') }}
+    {% if seller_numbers %}
+    {{ stat_card('Your businesses', seller_numbers.listings, 'listed by you') }}
+    {{ stat_card('Interested buyers', seller_numbers.buyers, 'match at least 40%') }}
+    {% endif %}
+</div>
+
+{% if current_user['role'] == 'buyer' %}
+<section class="card">
+    <div class="card__row"><h2 class="card__title">Your best matches</h2>
+        <a class="link" href="{{ url_for('matching.matches') }}">All matches &rarr;</a></div>
+    {% if top_matches %}
+    <ul class="latest">
+        {% for m in top_matches %}
+        <li><a href="{{ url_for('browse.detail', listing_id=m.id) }}" class="latest__match">
+            <span class="latest__name">{{ m.name }}</span>
+            <span class="latest__meta">{{ m.industry }} &middot; asking {{ m.ask }}</span>
+            {{ score_ring(m.score) }}</a></li>
+        {% endfor %}
+    </ul>
+    {% elif top_matches is none %}
+    <p class="muted">Tell us what you are looking for and we will find the businesses that suit you.</p>
+    <a class="btn btn--sm" href="{{ url_for('matching.matches') }}">Set your preferences</a>
+    {% else %}
+    <p class="muted">No business matches your preferences well enough yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+    <div class="card__row"><h2 class="card__title">Latest listings</h2>
+        <a class="link" href="{{ url_for('browse.browse') }}">View all &rarr;</a></div>
+    {% if latest %}
+    <ul class="latest">
+        {% for row in latest %}
+        <li><a href="{{ url_for('browse.detail', listing_id=row.id) }}">
+            <span class="latest__name">{{ row.name }}</span>
+            <span class="latest__meta">{{ row.industry }} &middot; {{ row.location }}</span>
+            <strong>{{ row.ask }}</strong></a></li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No verified businesses yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

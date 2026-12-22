@@ -1,0 +1,209 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Business Valuation{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/valuation.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="valuation-page" data-csrf="{{ csrf_token }}">
+
+    <!-- HERO SECTION -->
+    <header class="valuation-hero">
+        <div class="valuation-hero-content">
+            <span class="valuation-eyebrow">BIZZ ANALYTICS · BUSINESS INTELLIGENCE</span>
+
+            <h1>Know your business<br>worth in minutes.</h1>
+
+            <p>
+                Understand your business value through financial performance,
+                industry benchmarks and asset analysis.
+            </p>
+
+            <a href="#valuationForm" class="valuation-primary-btn">
+                Value Your Business
+            </a>
+        </div>
+    </header>
+
+    <!-- VALUATION FORM -->
+    <section class="valuation-card" id="valuationForm">
+
+        <div class="section-heading">
+            <span class="section-number">01</span>
+            <div>
+                <h2>Business Information</h2>
+                <p>Tell us about the business you want to evaluate.</p>
+            </div>
+        </div>
+
+        <div class="valuation-form-grid">
+
+            <div class="valuation-field">
+                <label for="businessName">Business name *</label>
+                <input type="text" id="businessName"
+                       maxlength="120"
+                       placeholder="e.g. Himalayan Traders" required>
+            </div>
+
+            <div class="valuation-field">
+                <label for="industry">Industry *</label>
+                <select id="industry" required>
+                    <option value="">Select industry</option>
+                    <option value="Retail">Retail</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Manufacturing">Manufacturing</option>
+                    <option value="Food & Beverage">Food & Beverage</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="section-heading financial-heading">
+            <span class="section-number">02</span>
+            <div>
+                <h2>Financial Information</h2>
+                <p>Enter the annual financial figures in NPR.</p>
+            </div>
+        </div>
+
+        <div class="valuation-form-grid">
+
+            <div class="valuation-field">
+                <label for="annualRevenue">Annual revenue (NPR) *</label>
+                <input type="number" id="annualRevenue"
+                       min="0" step="0.01"
+                       placeholder="e.g. 5000000" required>
+            </div>
+
+            <div class="valuation-field">
+                <label for="annualProfit">Annual profit (NPR) *</label>
+                <input type="number" id="annualProfit"
+                       step="0.01"
+                       placeholder="e.g. 1000000" required>
+            </div>
+
+            <div class="valuation-field">
+                <label for="totalAssets">Total assets (NPR) *</label>
+                <input type="number" id="totalAssets"
+                       min="0" step="0.01"
+                       placeholder="e.g. 3000000" required>
+            </div>
+
+            <div class="valuation-field">
+                <label for="totalLiabilities">Total liabilities (NPR) *</label>
+                <input type="number" id="totalLiabilities"
+                       min="0" step="0.01"
+                       placeholder="e.g. 1000000" required>
+            </div>
+
+        </div>
+
+        <p class="valuation-hint">
+            Enter a negative profit if the business operates at a loss.
+        </p>
+
+        <p id="valuationMessage" role="status"></p>
+
+        <div class="valuation-form-actions">
+            <button type="button" id="calculateValuation">
+                Calculate Business Value
+            </button>
+        </div>
+
+    </section>
+
+    <!-- RESULTS -->
+    <section class="valuation-card" id="valuationResults" hidden>
+
+        <div class="valuation-result-header">
+            <div>
+                <span class="valuation-eyebrow">VALUATION REPORT</span>
+                <h2 id="resultBusinessName">Business</h2>
+                <p>Your estimated business value</p>
+            </div>
+
+            <div class="valuation-total">
+                <span>Estimated value</span>
+                <strong id="estimatedValue">NPR 0</strong>
+            </div>
+        </div>
+
+        <div class="valuation-result-grid">
+
+            <article class="valuation-result-item">
+                <span>REVENUE-BASED VALUE</span>
+                <strong id="revenueValue">NPR 0</strong>
+                <p id="revenueMultiple">Revenue multiple: 0x</p>
+            </article>
+
+            <article class="valuation-result-item">
+                <span>PROFIT-BASED VALUE</span>
+                <strong id="profitValue">NPR 0</strong>
+                <p id="profitMultiple">Profit multiple: 0x</p>
+            </article>
+
+            <article class="valuation-result-item">
+                <span>NET ASSET VALUE</span>
+                <strong id="assetValue">NPR 0</strong>
+                <p>Assets minus liabilities</p>
+            </article>
+
+        </div>
+
+        <!-- COMPARISON GRAPH -->
+        <div class="valuation-chart-card">
+            <h3>Valuation Comparison</h3>
+            <p>Compare the estimated value using three different methods.</p>
+
+            <div class="valuation-chart-container">
+                <canvas id="valuationChart"></canvas>
+            </div>
+        </div>
+
+        <p id="valuationMethod"></p>
+        <p class="valuation-disclaimer" id="valuationAssumptions"></p>
+
+        <div class="valuation-actions">
+            <button type="button" id="saveValuation">
+                Save Valuation
+            </button>
+
+            <button type="button" id="downloadValuation" disabled>
+                Download Summary
+            </button>
+        </div>
+
+        <p id="saveMessage" role="status"></p>
+
+    </section>
+
+    <!-- SAVED VALUATIONS -->
+    <section class="valuation-card">
+
+        <div class="section-heading">
+            <span class="section-number">03</span>
+            <div>
+                <h2>Saved Valuations</h2>
+                <p>Access your previously saved valuation reports.</p>
+            </div>
+        </div>
+
+        <div id="savedValuations">
+            <p>Loading saved valuations...</p>
+        </div>
+
+    </section>
+
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/valuation.js') }}"></script>
+{% endblock %}
