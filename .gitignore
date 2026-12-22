@@ -1,7 +1,23 @@
+﻿# Python virtual environments
 venv/
+myenv/
+
+# Python cache files
 __pycache__/
 *.pyc
+
+# Database files
 *.db
+
+# Environment variables and secrets
 .env
+
+# Editor settings
+.vscode/
+
+# Uploaded avatar files
+app/static/uploads/avatars/*
+!app/static/uploads/avatars/.gitkeep
+
 bizz-analytics/static/uploads/avatars/*
 !bizz-analytics/static/uploads/avatars/.gitkeep

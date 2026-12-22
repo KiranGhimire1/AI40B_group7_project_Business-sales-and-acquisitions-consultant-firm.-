@@ -15,8 +15,8 @@ database is upgraded in place (new tables only, no data is touched).
 ## Demo accounts (created on first run while `SEED_DEMO_USER = True` in `config.py`)
 | Role   | Email                      | Password   |
 |--------|----------------------------|------------|
-| Seller | demo@bizzanalytics.com     | Demo@1234  |
-| Admin  | admin@bizzanalytics.com    | Admin@1234 |
+| Seller | demo@bizznalatics.com     | Demo@1234  |
+| Admin  | admin@bizznalatics.com    | Admin@1234 |
 
 Register a **buyer** or **consultant** account from the sign-up page. Admins cannot self-register.
 Set `SEED_DEMO_USER = False` (and use a real `SECRET_KEY`) before deploying.

@@ -1,0 +1,466 @@
+
+/* ==========================================
+   Consultant Profile - Modern Design
+========================================== */
+
+.consultant-profile-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+.profile-back-link {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 10px 15px;
+    border: 1px solid var(--line, #e5e7eb);
+    border-radius: 10px;
+    color: var(--brand-dark);
+    background: var(--surface, #fff);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: .9rem;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.profile-back-link:hover {
+    background: var(--soft);
+    transform: translateX(-2px);
+}
+
+.consultant-profile-card {
+    overflow: hidden;
+    background: var(--surface, #fff);
+    border: 1px solid var(--line, #e5e7eb);
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(25, 35, 55, .05);
+}
+
+.profile-hero {
+    padding: 38px;
+    background: linear-gradient(120deg, #eef4ff, #f8faff);
+    border-bottom: 1px solid var(--line, #e5e7eb);
+}
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.consultant-avatar--large {
+    width: 112px;
+    height: 112px;
+    flex-basis: 112px;
+    border: 5px solid #fff;
+    box-shadow: 0 5px 18px rgba(30, 60, 110, .12);
+    font-size: 2.4rem;
+}
+
+.profile-identity-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+}
+
+.profile-eyebrow {
+    display: block;
+    color: var(--brand-dark);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.profile-identity-text h1 {
+    margin: 0;
+    color: #17243a;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.profile-company {
+    margin: 0;
+    color: #64748b;
+    font-size: .98rem;
+}
+
+.profile-information,
+.profile-about {
+    padding: 32px 38px;
+}
+
+.profile-section-heading {
+    margin-bottom: 20px;
+}
+
+.profile-section-heading h2,
+.profile-about h2 {
+    margin: 7px 0 0;
+    color: #17243a;
+    font-size: 1.35rem;
+}
+
+.profile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-detail-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--line, #e8edf4);
+    border-radius: 13px;
+    background: var(--surface, #fff);
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.profile-detail-card:hover {
+    border-color: #b8cafa;
+    transform: translateY(-2px);
+}
+
+.profile-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #edf3ff;
+    color: #2858b9;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.profile-detail-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.profile-detail-label {
+    color: #78869a;
+    font-size: .8rem;
+}
+
+.profile-detail-card strong {
+    color: #25334a;
+    font-size: .95rem;
+    overflow-wrap: anywhere;
+}
+
+.profile-about {
+    border-top: 1px solid var(--line, #e8e8e8);
+}
+
+.profile-about h2 {
+    margin-bottom: 12px;
+}
+
+.profile-about p {
+    max-width: 800px;
+    margin: 0;
+    color: #64748b;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* Reviews section */
+
+.consultant-reviews {
+    margin: 0;
+    padding: 32px 38px 38px;
+    border-top: 1px solid var(--line, #e8e8e8);
+}
+
+.reviews-heading {
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.reviews-heading h2 {
+    margin: 7px 0;
+    color: #17243a;
+    font-size: 1.55rem;
+}
+
+.reviews-heading p {
+    max-width: 550px;
+    line-height: 1.6;
+}
+
+.reviews-summary {
+    min-width: 145px;
+    padding: 17px 22px;
+    border: 1px solid #dce7fb;
+    border-radius: 14px;
+    background: #f2f6ff;
+}
+
+.reviews-summary > strong {
+    color: #2858b9;
+    font-size: 2rem;
+}
+
+.reviews-summary small {
+    font-size: .78rem;
+}
+
+.review-stars {
+    gap: 4px;
+}
+
+.star {
+    font-size: 1.05rem;
+}
+
+.review-form {
+    gap: 13px;
+    margin-bottom: 25px;
+    padding: 25px;
+    border: 1px solid #dce5f2;
+    border-radius: 15px;
+    background: #f8faff;
+}
+
+.review-form-heading {
+    margin-bottom: 5px;
+}
+
+.review-form-heading h3 {
+    color: #17243a;
+    font-size: 1.15rem;
+}
+
+.review-form-heading p {
+    margin: 6px 0 12px;
+    color: #748197;
+    font-size: .88rem;
+}
+
+.review-form label {
+    color: #34445e;
+}
+
+.review-form select,
+.review-form textarea,
+.review-report select,
+.review-report textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dce2eb;
+    border-radius: 9px;
+    background: #fff;
+    color: #26364d;
+    font: inherit;
+    font-size: .9rem;
+}
+
+.review-form textarea,
+.review-report textarea {
+    resize: vertical;
+}
+
+.review-form select:focus,
+.review-form textarea:focus,
+.review-report select:focus,
+.review-report textarea:focus {
+    outline: 2px solid #9bb8f5;
+    outline-offset: 1px;
+    border-color: #7198ed;
+}
+
+.review-submit-button {
+    padding: 12px 22px;
+    border-radius: 9px;
+    background: var(--brand-dark, #2858b9);
+    transition: transform .2s ease, opacity .2s ease;
+}
+
+.review-submit-button:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+.review-notice {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 24px;
+    padding: 17px 20px;
+    border-color: #bce6c9;
+    background: #effaf2;
+    color: #24733b;
+}
+
+.review-notice span {
+    font-size: .88rem;
+}
+
+.review-card {
+    padding: 23px;
+    border-radius: 14px;
+    transition: box-shadow .2s ease;
+}
+
+.review-card:hover {
+    box-shadow: 0 7px 22px rgba(20, 40, 70, .05);
+}
+
+.review-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-author-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 50%;
+    background: #edf3ff;
+    color: #2858b9;
+    font-weight: 800;
+}
+
+.review-author > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.review-comment {
+    margin-top: 18px;
+    color: #5f6e83;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.no-reviews {
+    padding: 38px 20px;
+    border: 1px dashed #d6dfed;
+    border-radius: 15px;
+    background: #f8faff;
+}
+
+.no-reviews-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #e9f0ff;
+    color: #e6a23c;
+    font-size: 1.5rem;
+}
+
+.no-reviews h3 {
+    margin: 0 0 8px;
+    color: #26364d;
+}
+
+.no-reviews p {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.6;
+}
+
+.review-report {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line, #e8e8e8);
+}
+
+.review-report summary {
+    width: fit-content;
+    color: #718096;
+    font-size: .84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.review-report form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.review-report label {
+    color: #34445e;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+@media (max-width: 700px) {
+    .consultant-profile-page {
+        gap: 16px;
+    }
+
+    .profile-hero {
+        padding: 25px 20px;
+    }
+
+    .profile-identity {
+        align-items: flex-start;
+        gap: 17px;
+    }
+
+    .consultant-avatar--large {
+        width: 78px;
+        height: 78px;
+        flex-basis: 78px;
+        font-size: 1.8rem;
+    }
+
+    .profile-information,
+    .profile-about,
+    .consultant-reviews {
+        padding: 25px 20px;
+    }
+
+    .profile-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reviews-heading {
+        align-items: stretch;
+    }
+
+    .reviews-summary {
+        width: 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .profile-identity {
+        flex-direction: column;
+    }
+
+    .profile-identity-text h1 {
+        font-size: 1.7rem;
+    }
+
+    .review-card-header {
+        flex-direction: column;
+    }
+
+    .review-submit-button {
+        width: 100%;
+    }
+}
+

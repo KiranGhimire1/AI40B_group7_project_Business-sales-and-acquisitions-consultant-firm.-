@@ -1,0 +1,9 @@
+{# Round avatar: uploaded photo or initials. `data-avatar` lets profile.js refresh it live. #}
+{% macro avatar(user, size='md') -%}
+{%- set initials = (user['name'].split()[:2] | map('first') | join('') | upper) -%}
+<span class="avatar avatar--{{ size }}" data-avatar data-initials="{{ initials }}">
+  {%- if user['avatar'] -%}
+    <img src="{{ url_for('static', filename='uploads/avatars/' ~ user['avatar']) }}" alt="Profile photo of {{ user['name'] }}">
+  {%- else -%}{{ initials }}{%- endif -%}
+</span>
+{%- endmacro %}

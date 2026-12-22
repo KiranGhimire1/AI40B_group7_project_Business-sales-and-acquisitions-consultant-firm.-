@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% from 'macros.html' import avatar, icon, role_label %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<header class="head">
+    <h1><span class="dot" aria-hidden="true"></span>Profile</h1>
+    <p>Manage your personal and company details, photo, preferences and account settings.</p>
+</header>
+
+{% if notice %}<p class="flash flash--{{ notice[0] }}" role="status">{{ notice[1] }}</p>{% endif %}
+
+{# ---------------- account and photo ---------------- #}
+<section class="card">
+    <h2 class="card__title">Account</h2>
+    <div class="account">
+        {{ avatar(user.name, 'lg', user.avatar) }}
+        <div class="account__text">
+            <strong>{{ user.name }}</strong>
+            <span>{{ user.email }}</span>
+            <span class="badge">{{ role_label(user.role) }}</span>
+            {% if user.created_at %}<span class="muted">Member since {{ user.created_at.strftime('%B %Y') }}</span>{% endif %}
+        </div>
+        <div class="account__actions">
+            <form method="post" action="{{ url_for('profile.upload_photo') }}" enctype="multipart/form-data" class="photo-form" id="photo-form">
+                <input type="hidden" name="csrf_token" value="{{ form_token }}">
+                <label class="btn btn--ghost btn--sm" for="photo">{{ icon('camera') }} Choose photo</label>
+                <input type="file" id="photo" name="photo" accept="image/png,image/jpeg,image/webp" class="sr-file">
+                <button type="submit" class="btn btn--sm" id="photo-save" hidden>Save photo</button>
+            </form>
+            {% if user.avatar %}
+            <form method="post" action="{{ url_for('profile.remove_photo') }}">
+                <input type="hidden" name="csrf_token" value="{{ form_token }}">
+                <button type="submit" class="btn btn--ghost btn--sm">Remove</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    <p class="field__hint" id="photo-hint">PNG, JPG or WEBP, up to 2 MB.</p>
+</section>
+
+{# ---------------- email waiting for verification ---------------- #}
+{% if user.pending_email %}
+<div class="notice">
+    <span class="notice__icon">{{ icon('mail', 18) }}</span>
+    <div class="notice__text">
+        <strong>Verify your new email</strong>
+        <span>We sent a link to <b>{{ user.pending_email }}</b>. Until you open it, you still log in with <b>{{ user.email }}</b>.</span>
+        {% if verify_link %}<a class="notice__dev" href="{{ verify_link }}">Development only: open the verification link</a>{% endif %}
+    </div>
+    <div class="notice__actions">
+        <form method="post" action="{{ url_for('profile.resend_verification') }}"><input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button class="btn btn--ghost btn--sm" type="submit">Resend link</button></form>
+        <form method="post" action="{{ url_for('profile.cancel_email_change') }}"><input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button class="btn btn--ghost btn--sm" type="submit">Cancel change</button></form>
+    </div>
+</div>
+{% endif %}
+
+{# ---------------- personal and company details ---------------- #}
+<form class="card" method="post" action="{{ url_for('profile.update_details') }}" id="details-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ form_token }}">
+    <h2 class="card__title">Personal &amp; company details</h2>
+    <div class="fields">
+        <div class="field {{ 'has-error' if errors.name }}"><label for="name">Full name</label>
+            <input id="name" name="name" type="text" value="{{ form.name }}" maxlength="80" autocomplete="name" required>
+            <p class="field__error">{{ errors.name }}</p></div>
+        <div class="field {{ 'has-error' if errors.email }}"><label for="email">Email</label>
+            <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required>
+            <p class="field__hint">Changing your email requires verification.</p>
+            <p class="field__error">{{ errors.email }}</p></div>
+        <div class="field {{ 'has-error' if errors.company }}"><label for="company">Company name</label>
+            <input id="company" name="company" type="text" value="{{ form.company }}" maxlength="100" autocomplete="organization">
+            <p class="field__error">{{ errors.company }}</p></div>
+        <div class="field {{ 'has-error' if errors.phone }}"><label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" value="{{ form.phone }}" autocomplete="tel">
+            <p class="field__error">{{ errors.phone }}</p></div>
+        <div class="field {{ 'has-error' if errors.industry }}"><label for="industry">Industry</label>
+            <select id="industry" name="industry"><option value="">Select an industry</option>
+                {% for item in industries %}<option value="{{ item }}" {{ 'selected' if form.industry == item }}>{{ item }}</option>{% endfor %}
+            </select><p class="field__error">{{ errors.industry }}</p></div>
+        <div class="field {{ 'has-error' if errors.location }}"><label for="location">Location</label>
+            <input id="location" name="location" type="text" value="{{ form.location }}" maxlength="100" autocomplete="address-level2">
+            <p class="field__error">{{ errors.location }}</p></div>
+        <div class="field field--full {{ 'has-error' if errors.bio }}"><label for="bio">About</label>
+            <textarea id="bio" name="bio" rows="3" maxlength="300">{{ form.bio }}</textarea>
+            <p class="field__hint"><span id="bio-count">{{ form.bio | length }}</span>/300</p>
+            <p class="field__error">{{ errors.bio }}</p></div>
+    </div>
+    <div class="actions"><button type="submit" class="btn">Save changes</button>
+        <a class="btn btn--ghost" href="{{ url_for('profile.profile') }}">Discard changes</a></div>
+</form>
+
+{# ---------------- notification preferences ---------------- #}
+<form class="card" method="post" action="{{ url_for('profile.update_preferences') }}">
+    <input type="hidden" name="csrf_token" value="{{ form_token }}">
+    <h2 class="card__title">Preferences</h2>
+    <ul class="prefs">
+        {% for key, title, text, on in [
+            ('notify_offers', 'Offers & inquiries', 'Get an alert when someone sends an inquiry or offer.', user.notify_offers),
+            ('notify_deals', 'Deal updates', 'Stage changes, document requests and meeting reminders.', user.notify_deals),
+            ('notify_marketing', 'Product updates', 'Occasional news about new Bizznalatics features.', user.notify_marketing)] %}
+        <li class="pref"><div class="pref__text"><strong id="lbl-{{ key }}">{{ title }}</strong><span>{{ text }}</span></div>
+            <label class="switch"><input type="checkbox" name="{{ key }}" {{ 'checked' if on }} aria-labelledby="lbl-{{ key }}"><span class="switch__track"></span></label></li>
+        {% endfor %}
+    </ul>
+    <div class="actions"><button type="submit" class="btn">Save preferences</button></div>
+</form>
+
+{# ---------------- password ---------------- #}
+<form class="card" method="post" action="{{ url_for('profile.change_password') }}" id="password-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ form_token }}">
+    <h2 class="card__title">Change password</h2>
+    <div class="fields">
+        <div class="field field--full {{ 'has-error' if password_errors.current_password }}"><label for="current_password">Current password</label>
+            <input id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+            <p class="field__error">{{ password_errors.current_password }}</p></div>
+        <div class="field {{ 'has-error' if password_errors.new_password }}"><label for="new_password">New password</label>
+            <input id="new_password" name="new_password" type="password" autocomplete="new-password" required>
+            <div class="meter" aria-hidden="true"><span id="meter-bar"></span></div>
+            <p class="field__hint" id="meter-text">At least 8 characters, with a letter and a number.</p>
+            <p class="field__error">{{ password_errors.new_password }}</p></div>
+        <div class="field {{ 'has-error' if password_errors.confirm_password }}"><label for="confirm_password">Confirm new password</label>
+            <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
+            <p class="field__hint" id="confirm-text"></p>
+            <p class="field__error">{{ password_errors.confirm_password }}</p></div>
+    </div>
+    <p class="muted">Changing your password logs out every other device.</p>
+    <div class="actions"><button type="submit" class="btn">Change password</button></div>
+</form>
+
+{# ---------------- session ---------------- #}
+<section class="card">
+    <h2 class="card__title">Session</h2>
+    <p class="muted">Log out when you finish, especially on a shared computer. "Log out of all devices" ends every login of this account.</p>
+    <div class="actions">
+        <form method="post" action="{{ url_for('auth.logout') }}" class="js-logout-form" data-login-url="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button type="submit" class="btn"><span>Log out</span></button>
+        </form>
+        <form method="post" action="{{ url_for('auth.logout_all') }}" class="js-logout-form" data-login-url="{{ url_for('auth.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button type="submit" class="btn btn--ghost"><span>Log out of all devices</span></button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='JS/profile.js') }}"></script>{% endblock %}

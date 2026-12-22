@@ -10,7 +10,7 @@ venv\Scripts\activate          # Windows   (Mac/Linux: source venv/bin/activate)
 pip install -r requirements.txt
 python app.py
 ```
-Open http://127.0.0.1:5000 and log in with **demo@bizzanalytics.com / Demo@1234**
+Open http://127.0.0.1:5000 and log in with **demo@bizznalatics.com / Demo@1234**
 (the database `database/bizz.db` is created automatically on first run).
 
 Run the tests: `pytest -v` (22 tests covering the acceptance criteria).
