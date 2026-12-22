@@ -5,8 +5,8 @@
   </a>
   <nav class="nav__links">
     <a href="{{ url_for('home.index') }}">Home</a>
-    <a href="{{ url_for('home.index') }}#about">About Us</a>
-    <a href="{{ url_for('home.index') }}#services">Services</a>
+    <a href="{{ url_for('home.about') }}#about">About Us</a>
+    <a href="{{ url_for('home.about') }}#services">Services</a>
   </nav>
   <div class="nav__right">
     {% if not current_user %}
@@ -14,6 +14,6 @@
     {% elif public_layout %}
       <a class="nav__login" href="{{ url_for('dashboard.index') }}">Dashboard</a>
     {% endif %}
-    <a class="nav__cta" href="{{ url_for('home.index') }}#contact">Contact Us</a>
+    <a class="nav__cta" href="{{ url_for('home.about') }}#contact">Contact Us</a>
   </div>
 </header>
