@@ -131,7 +131,8 @@ class Validator:
     def contact(cls, data):
         errors = {}
         cls._length(errors, data, "name", 2, 80, "Enter your name.")
-        if not cls.EMAIL_PATTERN.match(cls._text(data, "email")):
+        email = cls._text(data, "email")
+        if not cls.EMAIL_PATTERN.match(email) or len(email) > 120:
             errors["email"] = "Enter a valid email address."
         cls._length(errors, data, "message", 10, 1000, "Write a message of 10-1000 characters.")
         return errors
