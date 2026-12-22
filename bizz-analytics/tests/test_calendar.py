@@ -56,3 +56,10 @@ def test_calendar_page_loads(app):
     c = client_for(app, "cal@example.com")
     resp = c.get("/calendar")
     assert resp.status_code == 200 and "Calendar" in resp.get_data(as_text=True)
+    
+    
+
+
+def test_sidebar_links_to_calendar(app):
+    c = client_for(app, "cal@example.com")
+    assert 'href="/calendar"' in c.get("/documents").get_data(as_text=True)
