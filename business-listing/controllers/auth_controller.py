@@ -19,7 +19,8 @@ class AuthController(BaseController):
     @staticmethod
     def _safe_next():
         target = request.values.get("next", "")
-        return target if target.startswith("/") and not target.startswith("//") else None
+        is_local = target.startswith("/") and not target.startswith("//") and "\\" not in target
+        return target if is_local else None
 
     def login(self):
         if g.user:
