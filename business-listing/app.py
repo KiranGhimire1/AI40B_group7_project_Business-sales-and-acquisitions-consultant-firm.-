@@ -70,7 +70,32 @@ class Application:
                 resp.headers["Pragma"] = "no-cache"
             resp.headers["X-Content-Type-Options"] = "nosniff"
             resp.headers["X-Frame-Options"] = "DENY"
+            resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+            resp.headers["Content-Security-Policy"] = self._content_policy()
             return resp
+
+    @staticmethod
+    def _script_nonce():
+        """A new random value for each request. Inline scripts only run if they carry it."""
+        if "script_nonce" not in g:
+            g.script_nonce = secrets.token_urlsafe(16)
+        return g.script_nonce
+
+    def _content_policy(self):
+        """Tells the browser where code, styles and pictures may come from. If someone manages
+        to put a <script> into a page, the browser refuses to run it."""
+        return "; ".join((
+            "default-src 'self'",
+            f"script-src 'self' 'nonce-{self._script_nonce()}'",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com",
+            "img-src 'self' data:",
+            "object-src 'none'",
+            "base-uri 'none'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+        ))
 
     def _register_template_helpers(self):
         app = self._app
@@ -99,6 +124,7 @@ class Application:
                 "csrf_token": session.get("csrf", ""),
                 "current_user": getattr(g, "user", None),
                 "image_url": image_url,
+                "script_nonce": self._script_nonce(),
             }
 
         app.add_template_filter(Money.short, "money")
