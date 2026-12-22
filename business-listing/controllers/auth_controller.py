@@ -27,7 +27,8 @@ class AuthController(BaseController):
     @staticmethod
     def _safe_next():
         target = request.values.get("next", "")
-        is_local = target.startswith("/") and not target.startswith("//") and "\\" not in target
+        is_local = (target.startswith("/") and not target.startswith("//") and "\\" not in target
+                    and target.isprintable())
         return target if is_local else None
 
     def login(self):
@@ -39,10 +40,19 @@ class AuthController(BaseController):
         self._verify_csrf()
         email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
+        address = self._client_ip()
+        account = (address, email.lower())
+        if self.__account_limiter.is_blocked(account) or self.__address_limiter.is_blocked(address):
+            return self._login_failed(email, "Too many attempts. Wait 15 minutes and try again.", 429)
+
         user = User.find_by_email(email) if email else None
-        if user is None or not user.verify_password(password):
-            return self._render("login.html", form={"email": email}, next=self._safe_next() or "",
-                                error="Incorrect email or password."), 401
+        correct = user.verify_password(password) if user else PasswordHasher.verify_nobody(password)
+        if not correct:
+            self.__account_limiter.record(account)
+            self.__address_limiter.record(address)
+            if user:
+                ActivityLog.record(user.id, "login_failed", address)
+            return self._login_failed(email, "Incorrect email or password.", 401)
 
         self.__account_limiter.clear(account)
         session.clear()  # new session id on sign-in
