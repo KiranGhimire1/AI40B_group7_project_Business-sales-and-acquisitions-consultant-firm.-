@@ -1,5 +1,5 @@
 from . import auth, pages, profile, settings, watchlist, valuation, dashboard
-from . import listings, admin   # <-- ADD THIS LINE
+from . import listings, admin, meetings 
 
 
 def register_blueprints(app):
@@ -12,6 +12,7 @@ def register_blueprints(app):
         valuation,
         dashboard,
         listings,   
-        admin,      
+        admin,
+        meetings,      
     ):
         app.register_blueprint(module.bp)
