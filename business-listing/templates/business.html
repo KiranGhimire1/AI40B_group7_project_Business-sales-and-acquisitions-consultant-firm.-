@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}My Business{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>My Business</h1>
+  <p>Your company details and yearly figures. The valuation dashboard is calculated from this data.</p>
+</div>
+
+<!-- 1. Business details -->
+<form class="panel biz-panel" data-ajax-form action="{{ url_for('business.save') }}" novalidate>
+  <div class="panel__title">
+    <span class="tile">{{ icon('building') }}</span>
+    <div><h2>Business details</h2><p>Your industry decides which benchmarks and base multiple we use.</p></div>
+  </div>
+  <div class="biz-grid biz-grid--2">
+    <div class="field">
+      <label for="name">Business name</label>
+      <input id="name" name="name" type="text" value="{{ business.name if business else '' }}" required>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="category_id">Industry</label>
+      <select id="category_id" name="category_id" required>
+        <option value="">Choose an industry</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {{ 'selected' if business and business.category_id == c.id }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="location">Location</label>
+      <input id="location" name="location" type="text" placeholder="Austin, TX" value="{{ business.location if business else '' }}" required>
+      <small class="field__error"></small>
+    </div>
+    <div class="field">
+      <label for="founded_year">Year founded</label>
+      <input id="founded_year" name="founded_year" type="number" min="1800" value="{{ business.founded_year if business else '' }}" required>
+      <small class="field__error"></small>
+    </div>
+  </div>
+  <button class="btn btn--primary" type="submit">{{ 'Save details' if business else 'Create business' }}</button>
+</form>
+
+<!-- 2. Financials -->
+<section class="panel biz-panel">
+  <div class="panel__title">
+    <span class="tile">{{ icon('dollar') }}</span>
+    <div><h2>Add / update a fiscal year</h2><p>Saving a year that already exists replaces its figures.</p></div>
+  </div>
+
+  {% if not business %}
+    <p class="biz-note">Save your business details above first, then add your yearly figures here.</p>
+  {% endif %}
+
+  <form data-ajax-form action="{{ url_for('business.save_year') }}" novalidate>
+    <fieldset {{ 'disabled' if not business }} style="border:0;padding:0;margin:0">
+      <div class="biz-grid">
+        <div class="field">
+          <label for="fiscal_year">Fiscal year</label>
+          <input id="fiscal_year" name="fiscal_year" type="number" min="1990" placeholder="2025" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="revenue">Revenue ($)</label>
+          <input id="revenue" name="revenue" type="number" min="1" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="ebitda">EBITDA ($)</label>
+          <input id="ebitda" name="ebitda" type="number" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="gross_profit">Gross profit ($)</label>
+          <input id="gross_profit" name="gross_profit" type="number" min="0" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="recurring_revenue_pct">Recurring revenue (%)</label>
+          <input id="recurring_revenue_pct" name="recurring_revenue_pct" type="number" min="0" max="100" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="top_customer_pct">Largest customer (% of revenue)</label>
+          <input id="top_customer_pct" name="top_customer_pct" type="number" min="0" max="100" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="owner_hours_per_week">Owner hours / week</label>
+          <input id="owner_hours_per_week" name="owner_hours_per_week" type="number" min="0" max="120" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="marketing_spend">Marketing spend ($)</label>
+          <input id="marketing_spend" name="marketing_spend" type="number" min="0" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="new_customers">New customers</label>
+          <input id="new_customers" name="new_customers" type="number" min="0" required>
+          <small class="field__error"></small>
+        </div>
+      </div>
+      <button class="btn btn--primary" type="submit">Save year</button>
+    </fieldset>
+  </form>
+
+  {% if history %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Year</th><th>Revenue</th><th>EBITDA</th><th>Margin</th><th>Growth</th><th>Recurring</th><th>Top customer</th><th>Owner hrs</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for r in history %}
+      <tr>
+        <td><strong>{{ r.fiscal_year }}</strong></td>
+        <td>{{ r.revenue|money }}</td>
+        <td>{{ r.ebitda|money }}</td>
+        <td>{{ r.ebitda_margin }}%</td>
+        <td>{% if r.growth_pct is not none %}<span class="{{ 'up' if r.growth_pct >= 0 else 'down' }}">{{ '+' if r.growth_pct >= 0 }}{{ r.growth_pct }}%</span>{% else %}<span class="muted">-</span>{% endif %}</td>
+        <td>{{ '%.0f'|format(r.recurring_revenue_pct) }}%</td>
+        <td>{{ '%.0f'|format(r.top_customer_pct) }}%</td>
+        <td>{{ r.owner_hours_per_week }}</td>
+        <td>
+          <form data-ajax-form data-confirm="Remove {{ r.fiscal_year }}?" action="{{ url_for('business.delete_year', year=r.fiscal_year) }}">
+            <button class="icon-btn" type="submit" title="Remove {{ r.fiscal_year }}">{{ icon('trash') }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% elif business %}
+    <p class="muted" style="margin-top:16px">No years saved yet.</p>
+  {% endif %}
+</section>
+
+<!-- 3. Revenue streams -->
+<section class="panel biz-panel">
+  <div class="panel__title">
+    <span class="tile">{{ icon('chart') }}</span>
+    <div><h2>Revenue streams</h2><p>Shown in the Revenue Breakdown chart on your dashboard.</p></div>
+  </div>
+
+  <form data-ajax-form action="{{ url_for('business.add_stream') }}" novalidate>
+    <fieldset {{ 'disabled' if not business }} style="border:0;padding:0;margin:0">
+      <div class="biz-grid">
+        <div class="field">
+          <label for="label">Stream name</label>
+          <input id="label" name="label" type="text" placeholder="Subscriptions" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field">
+          <label for="amount">Annual amount ($)</label>
+          <input id="amount" name="amount" type="number" min="1" step="any" required>
+          <small class="field__error"></small>
+        </div>
+        <div class="field" style="align-self:end">
+          <button class="btn btn--primary btn--block" type="submit">Add stream</button>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+  {% if streams %}
+  <ul class="stream-list">
+    {% for s in streams %}
+    <li>
+      <span>{{ s.label }}</span>
+      <strong>{{ s.amount|money }}</strong>
+      <form data-ajax-form data-confirm="Remove {{ s.label }}?" action="{{ url_for('business.delete_stream', stream_id=s.id) }}">
+        <button class="icon-btn" type="submit" title="Remove">{{ icon('trash') }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}
