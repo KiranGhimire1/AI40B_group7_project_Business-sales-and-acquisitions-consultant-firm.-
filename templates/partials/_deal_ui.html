@@ -1,0 +1,34 @@
+{% macro track(d) %}
+  {% if d.status in ('declined', 'withdrawn') %}
+  <span class="pill">{{ d.label }}</span>
+  {% else %}
+  {% set step = {'interested': 1, 'negotiating': 2, 'closed': 3}[d.status] %}
+  <ol class="track" aria-label="Stage: {{ d.label }}">
+    {% for name in ['Interested', 'Negotiating', 'Closed'] %}<li class="{{ 'done' if loop.index <= step }}">{{ name }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+{% endmacro %}
+
+{% macro actions(d, back='') %}
+  {% for s in d.next_statuses(current_user.id) %}
+  <form method="post" action="{{ url_for('deal.status', deal_id=d.id) }}" {% if s != 'negotiating' %}data-confirm="Mark this deal as {{ s }}? This cannot be undone here."{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="back" value="{{ back }}">
+    <button class="btn btn--small {{ 'btn--primary' if s in ('closed', 'negotiating') else 'btn--outline' }}" name="status" value="{{ s }}">{{ {'negotiating': 'Start negotiating', 'closed': 'Close deal', 'declined': 'Decline', 'withdrawn': 'Withdraw'}[s] }}</button>
+  </form>
+  {% endfor %}
+{% endmacro %}
+
+{% macro conversations(deals, active=0) %}
+  <aside class="convos">
+    <input type="search" class="find" data-find placeholder="Search name or business" aria-label="Search conversations">
+    {% for d in deals %}
+    <a class="convo {{ 'is-active' if d.id == active }}" data-item href="{{ url_for('message.thread', deal_id=d.id) }}">
+      <span class="avatar">{{ d.other_name(current_user.id)[:1]|upper }}</span>
+      <span class="convo__text"><strong>{{ d.other_name(current_user.id) }}</strong><span>{{ d.title }}</span><span class="muted">{{ d.last_message }}</span></span>
+      {% if d.unread %}<span class="badge">{{ d.unread }}</span>{% endif %}
+    </a>
+    {% else %}
+    <p class="muted empty">No conversations yet. <a href="{{ url_for('listing.search') }}">Find a business</a> and message the seller.</p>
+    {% endfor %}
+  </aside>
+{% endmacro %}

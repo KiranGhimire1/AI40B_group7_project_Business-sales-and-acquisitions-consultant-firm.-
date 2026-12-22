@@ -1,0 +1,18 @@
+<header class="nav">
+  <a class="logo" href="{{ url_for('dashboard.root') }}">
+    <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7M12 19V5M19 19v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+    Bizanalytics
+  </a>
+  <nav class="nav__links">
+    <a href="{{ url_for('dashboard.root') }}">Home</a>
+    <a href="#">About Us</a>
+    <a href="#">Services</a>
+  </nav>
+  {% if not current_user %}
+    {% if request.endpoint == 'auth.register' %}
+      <a class="nav__cta" href="{{ url_for('auth.login') }}">Log in</a>
+    {% else %}
+      <a class="nav__cta" href="{{ url_for('auth.register') }}">Sign up</a>
+    {% endif %}
+  {% endif %}
+</header>
