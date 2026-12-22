@@ -119,12 +119,13 @@ How one request to `/` moves through the MVC layers:
 1. `HomeController.index()` (controller) handles the URL.
 2. It creates a `LandingContent` object (service), which builds the `Plan`, `PaymentMethod` and sample `Listing` objects.
 3. `templates/landing.html` (view) loops over those objects to make the page.
-4. `static/js/landing/` adds behaviour: `i18n.js` (languages), `scene.js` (moving scenery), `main.js` (everything else).
+4. `static/js/landing/` adds behaviour: `i18n.js` (languages) and `main.js` (everything else).
+5. `static/js/backdrop.js` draws the background and the glass cards, here and on every page of the app. As the page scrolls it pulls back from the peaks in `static/img/scene/himalaya-valley.jpg` down to the forest.
 
 - **Prices:** set `PLAN_PRICES` in `config.py`.
 - **Text:** English is in `landing.html` and `landing_content.py`. Nepali is in `i18n.js` under the same key.
-- **Photos:** save them in `static/img/landing/` as `valley-storm.jpg`, `valley-sunrise.jpg`, `terraces.jpg`,
-  `notebook.jpg`, `shop.jpg`, `restaurant.jpg` and `factory.jpg`. Until then the page draws a stand-in.
+- **Payment logos:** `static/img/payments/`. They come from each company's own brand pack, so keep their colours and shape. A method without a logo shows a line icon.
+- **Photos:** save them in `static/img/landing/` as `notebook.jpg`, `shop.jpg`, `restaurant.jpg` and `factory.jpg`. Until then the page draws a stand-in.
 
 ## Your own photos
 The About page uses SVG illustrations in `static/img/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
