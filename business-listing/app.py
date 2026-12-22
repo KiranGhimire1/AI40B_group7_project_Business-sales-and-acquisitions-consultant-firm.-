@@ -132,4 +132,4 @@ def create_app():
 
 
 if __name__ == "__main__":
-    Application().run(debug=True)
+    Application().run()
