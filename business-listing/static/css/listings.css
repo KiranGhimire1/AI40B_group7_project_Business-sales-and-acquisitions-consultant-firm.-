@@ -101,6 +101,7 @@
   .filter-bar__search { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
+  .metrics-grid strong { font-size: 14px; white-space: nowrap; } /* long rupee amounts stay on one line */
   .listing-grid, .form-grid, .detail-layout { grid-template-columns: 1fr; }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
   .detail-side { position: static; }
