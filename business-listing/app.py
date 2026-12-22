@@ -124,7 +124,7 @@ class Application:
                 "error.html", code=500, title="Database problem",
                 message="Could not talk to MySQL. Check that the server is running, that you ran "
                         "database/schema.sql and seed.sql in MySQL Workbench, and that "
-                        "DB_USER / DB_PASSWORD in config.py are correct."), 500
+                        "DB_PASSWORD in .env is correct."), 500
 
 
 def create_app():
