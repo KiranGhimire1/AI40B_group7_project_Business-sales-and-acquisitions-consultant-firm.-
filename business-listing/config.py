@@ -49,6 +49,8 @@ class Config:
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = _is_on("HTTPS_ONLY")  # turn on when the site runs on https
+    MAX_CONTENT_LENGTH = 1024 * 1024  # 1 MB: every form in the app is far smaller
 
     # Monthly plan prices in rupees, e.g. "starter": 1500. None shows "Price at launch".
     PLAN_PRICES = {"starter": None, "growth": None, "enterprise": None}
