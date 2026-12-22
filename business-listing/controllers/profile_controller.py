@@ -1,4 +1,4 @@
-from flask import g
+from flask import g, session
 
 from controllers.base_controller import BaseController
 from models import ActivityLog, User
@@ -38,6 +38,7 @@ class ProfileController(BaseController):
         if errors:
             return self._fail(errors)
         g.user.change_password(data["new_password"])
+        session["login_stamp"] = g.user.login_stamp  # this device stays signed in, others do not
         ActivityLog.record(g.user.id, "password_change", self._client_ip())
         return self._ok(message="Password updated.")
 

@@ -81,6 +81,11 @@ class User(BaseModel):
         fields = [self._full_name, self._email, self._phone, self._company, self._job_title, self._bio]
         return round(100 * sum(1 for f in fields if f) / len(fields))
 
+    @property
+    def login_stamp(self):
+        """Kept in the login cookie. A new password changes it, which signs out other devices."""
+        return PasswordHasher.stamp(self.__password_hash)
+
     # ---------- behaviour ----------
     def verify_password(self, plain_password):
         return PasswordHasher.verify(self.__password_hash, plain_password)

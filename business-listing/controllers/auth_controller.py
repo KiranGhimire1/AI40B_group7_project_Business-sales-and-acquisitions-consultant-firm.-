@@ -38,6 +38,7 @@ class AuthController(BaseController):
 
         session.clear()  # new session id on sign-in
         session["user_id"] = user.id
+        session["login_stamp"] = user.login_stamp
         session.permanent = True
         ActivityLog.record(user.id, "login", self._client_ip())
         return redirect(self._safe_next() or url_for("dashboard.index"))
