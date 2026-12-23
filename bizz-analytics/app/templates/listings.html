@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Business Listings{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="listings-page">
+    <header class="listings-header">
+        <div>
+            <h1>Business Listings</h1>
+            <p>Explore businesses available for acquisition.</p>
+        </div>
+        <span class="listings-count">{{ listings|length }} listings</span>
+    </header>
+
+    {% if listings %}
+        <div class="listings-grid">
+            {% for listing in listings %}
+                <article class="listing-card">
+                    <div class="listing-card__industry">
+                        {{ listing.industry or "Business" }}
+                    </div>
+
+                    <h2>{{ listing.business_name }}</h2>
+                    <p class="listing-location">
+                        {{ listing.location or "Location not specified" }}
+                    </p>
+
+                    <div class="listing-card__price">
+                        NPR {{ "{:,.0f}".format(listing.asking_price|float) }}
+                    </div>
+
+                    <div class="listing-card__metrics">
+                        <span>Revenue</span>
+                        <strong>NPR {{ "{:,.0f}".format(listing.annual_revenue|float) }}</strong>
+                    </div>
+
+                    <a class="listing-card__link"
+                       href="{{ url_for('listings.listing_detail', listing_id=listing.id) }}">
+                        View business
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="listings-empty">
+            <h2>No published listings yet</h2>
+            <p>Published and approved businesses will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
