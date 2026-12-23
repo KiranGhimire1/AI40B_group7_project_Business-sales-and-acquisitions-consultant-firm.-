@@ -201,5 +201,9 @@
     });
   });
 
+  // On phones the menu is one row: slide it so that the current page is in view.
+  const here = document.querySelector(".side-link.is-active");
+  if (here) here.parentElement.scrollLeft = here.offsetLeft - here.parentElement.offsetLeft - 60;
+
   window.App = { Toast, Api, AjaxForm };
 })();

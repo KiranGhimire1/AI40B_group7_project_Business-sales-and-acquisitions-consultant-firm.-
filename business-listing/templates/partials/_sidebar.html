@@ -1,11 +1,12 @@
 {% from 'partials/_icons.html' import icon %}
-{% set ep = request.endpoint %}
+{# Pages without a link of their own light up the one they belong to. #}
+{% set ep = {'listing.show': 'listing.index', 'listing.create': 'listing.mine', 'listing.edit': 'listing.mine'}.get(request.endpoint, request.endpoint) %}
 {% macro link(endpoint, label, name, badge=0) -%}
-<a class="side-link {{ 'is-active' if ep == endpoint }}" href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
+<a class="side-link{{ ' is-active' if ep == endpoint }}"{% if ep == endpoint %} aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
 {%- endmacro %}
 <aside class="sidebar">
-  <div class="sidebar__head"><p class="sidebar__title">Navigation</p>{{ icon('menu') }}</div>
-  <nav>
+  <div class="sidebar__head"><p class="sidebar__title">Navigation</p></div>
+  <nav aria-label="App pages">
     {{ link('overview.index', 'Home', 'home') }}
     {{ link('dashboard.index', 'Dashboard', 'dashboard') }}
     {{ link('listing.index', 'Listings', 'store') }}
