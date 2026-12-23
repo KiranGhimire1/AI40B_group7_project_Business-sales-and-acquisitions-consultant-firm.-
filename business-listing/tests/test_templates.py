@@ -13,5 +13,28 @@ class ScriptsTest(unittest.TestCase):
                 self.assertNotIn("js/listings.js", page.read_text(encoding="utf-8"), page.name)
 
 
+
+class PasswordToggleAccessibilityTest(unittest.TestCase):
+    def test_password_toggles_name_the_controlled_field(self):
+        targets = {
+            "login.html": "password",
+            "register.html": "password",
+            "profile.html": "new_password",
+        }
+        for page, target in targets.items():
+            with self.subTest(page=page):
+                markup = (TEMPLATES / page).read_text(encoding="utf-8")
+                self.assertIn(f'id="{target}"', markup)
+                self.assertIn(f'data-toggle-password="{target}"', markup)
+                self.assertIn(f'aria-controls="{target}"', markup)
+                self.assertIn('aria-label="Show password"', markup)
+
+    def test_toggle_updates_its_accessible_name_when_visibility_changes(self):
+        script = (TEMPLATES.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn(
+            'btn.setAttribute("aria-label", show ? "Hide password" : "Show password");',
+            script,
+        )
+
 if __name__ == "__main__":
     unittest.main()

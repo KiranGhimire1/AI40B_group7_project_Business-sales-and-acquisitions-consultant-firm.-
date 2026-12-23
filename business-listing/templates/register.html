@@ -28,7 +28,7 @@
       <label for="password">Password</label>
       <div class="input-group">
         <input id="password" name="password" type="password" autocomplete="new-password" required data-strength="strength">
-        <button type="button" class="input-group__btn" data-toggle-password="password">Show</button>
+        <button type="button" class="input-group__btn" data-toggle-password="password" aria-controls="password" aria-label="Show password">Show</button>
       </div>
       <div class="meter meter--strength" id="strength" aria-hidden="true"><i></i></div>
       <small class="field__error">{{ errors.get('password', '') }}</small>
