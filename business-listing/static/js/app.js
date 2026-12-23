@@ -109,11 +109,15 @@
         return { status: 401, data: { ok: false } };
       }
 
-      let data = {};
+      let data;
 
       try {
         data = await res.json();
       } catch (e) {
+        data = null;
+      }
+
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
         data = {
           ok: false,
           message: "Unexpected server response.",
@@ -240,7 +244,19 @@
       delete body.csrf_token;
 
       try {
-        const { data } = await Api.post(this.form.action, body);
+        const { status, data } = await Api.post(this.form.action, body);
+
+        if (status < 200 || status >= 300) {
+          if (data.errors) {
+            this.showErrors(data.errors);
+          }
+
+          Toast.show(
+            data.message || "The server could not complete your request. Please try again.",
+            "error"
+          );
+          return;
+        }
 
         if (!data.ok) {
           this.showErrors(data.errors || {});
