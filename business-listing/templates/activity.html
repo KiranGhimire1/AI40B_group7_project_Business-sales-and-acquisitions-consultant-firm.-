@@ -16,13 +16,13 @@
 
   {% if events %}
   <div class="table-wrap">
-  <table class="table">
+  <table class="table table--stack">
     <thead><tr><th>Event</th><th>Detail</th><th>Date</th><th>IP address</th></tr></thead>
     <tbody>
       {% for e in events %}
       <tr>
         <td><span class="pill pill--{{ e.action }}">{{ e.label }}</span></td>
-        <td class="muted">{{ e.detail or "-" }}</td>
+        <td class="muted{{ '' if e.detail else ' is-blank' }}">{{ e.detail or "-" }}</td>
         <td>{{ e.created_at.strftime('%d %b %Y, %H:%M') }}</td>
         <td class="muted">{{ e.ip_address }}</td>
       </tr>

@@ -143,7 +143,7 @@ with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove 
   | `csukuangfj/sherpa-onnx-whisper-base.en` | OpenAI (Whisper) | Writing down spoken English | sherpa-onnx |
   | `csukuangfj/vits-piper-ne_NP-google-medium` | Piper | Speaking Nepali | sherpa-onnx |
 - **Is the sales forecast better than simple maths?** On 120 past forecasts of 37 days (10 demo products, 12 dates) its total error was 7.3%, against 9.5% for the simple maths. The demo sales are invented, so real shops will differ.
-- **Already have the database?** `run.bat` adds the new tables and keeps your data.
+- **Already have the database?** `run.bat` adds the new tables, moves the demo businesses to Nepal and keeps your own data.
 
 ## Landing page
 How one request to `/` moves through the MVC layers:

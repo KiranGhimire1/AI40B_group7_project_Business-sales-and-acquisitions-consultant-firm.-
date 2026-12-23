@@ -169,6 +169,11 @@ class Application:
             return render_template("error.html", code=413, title="Too much data",
                                    message="That form is larger than the app accepts."), 413
 
+        @app.errorhandler(500)
+        def unexpected(_err):
+            return render_template("error.html", code=500, title="Something went wrong",
+                                   message="That did not work. Please go back and try again."), 500
+
         @app.errorhandler(mysql.connector.Error)
         def database_down(_err):
             return render_template(

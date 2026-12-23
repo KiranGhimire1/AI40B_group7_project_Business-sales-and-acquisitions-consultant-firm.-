@@ -25,7 +25,7 @@
       </select>
       <small class="field__error">{{ errors.get('category_id', '') }}</small>
     </div>
-    {{ field('location', 'Location', extra='placeholder="City, State"') }}
+    {{ field('location', 'Location', extra='placeholder="City or district"') }}
     <div class="field field--full {{ 'has-error' if errors.get('summary') }}">
       <label for="summary">Short summary</label>
       <textarea id="summary" name="summary" rows="2" maxlength="300">{{ form.get('summary', '') or '' }}</textarea>

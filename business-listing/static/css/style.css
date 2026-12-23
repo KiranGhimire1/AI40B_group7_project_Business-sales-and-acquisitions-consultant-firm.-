@@ -92,7 +92,7 @@ h1, h2, h3, h4 { color: var(--ink); margin: 0; }
 .audience__item strong { display: block; color: var(--ink); font-size: 14px; }
 .audience__item div span { font-size: 13px; color: var(--muted); }
 .auth-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 34px 32px 28px; box-shadow: var(--shadow); }
-.auth-card h2 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.auth-card :is(h1, h2) { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
 .auth-card__sub { margin: 4px 0 22px; color: var(--muted); font-size: 14px; }
 .auth-card__hint { margin: 14px 0 0; text-align: center; font-size: 12.5px; color: var(--muted); background: var(--tint); border-radius: 8px; padding: 7px; }
 .auth-card__switch { text-align: center; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
@@ -235,13 +235,15 @@ option { background: var(--deep); color: var(--ink); }
   .auth-split, .hero__inner, .about { grid-template-columns: 1fr; gap: 36px; }
   .hero__media { justify-self: start; }
   .audience-cards { grid-template-columns: 1fr; }
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { order: -1; position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 6px; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .sidebar { order: -1; position: static; height: auto; flex-direction: row; align-items: center; padding: 8px 14px; gap: 10px; overflow: hidden; }
   .sidebar__head, .sidebar__who { display: none; }
-  .sidebar nav { display: flex; gap: 4px; flex-wrap: wrap; }
-  .side-link { margin: 0; padding: 8px 11px; }
+  /* One row that slides sideways. Its faded edge shows that there is more. */
+  .sidebar nav { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-right: 28px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+  .sidebar nav::-webkit-scrollbar { display: none; }
+  .side-link { margin: 0; padding: 10px 12px; flex: none; white-space: nowrap; }
   .sidebar { border-left: 0; }
-  .sidebar__user { margin: 0 0 0 auto; border: 0; padding: 0; }
+  .sidebar__user { margin: 0; flex: none; border: 0; padding: 0; }
   .content { padding: 24px 18px 60px; }
   .grid-3, .grid-2, .form-grid { grid-template-columns: 1fr; }
 }
@@ -252,8 +254,19 @@ option { background: var(--deep); color: var(--ink); }
   .public-main { padding: 32px 16px 60px; }
   .wrap, .hero__inner { padding: 0 16px; }
   .grid-4 { grid-template-columns: 1fr; }
+  /* Each row becomes a small block, so nothing is hidden at the side. */
+  .table--stack, .table--stack tbody { display: block; }
+  .table--stack thead, .table--stack .is-blank { display: none; }
+  .table--stack tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .table--stack tr:first-child { border-top: 0; }
+  .table--stack td { display: block; padding: 0; border: 0; }
+  .table--stack td[data-label]::before { content: attr(data-label) " "; color: var(--muted); }
+  .table--stack .table__actions { display: flex; width: 100%; justify-content: flex-start; margin-top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Text for screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The hidden attribute must win over display rules set by classes. */
 [hidden] { display: none !important; }
