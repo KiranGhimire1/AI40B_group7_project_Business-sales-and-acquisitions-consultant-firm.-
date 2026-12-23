@@ -9,11 +9,13 @@ Every query is hand-written SQL through one `Database` class.
 |---|---|---|
 | Home (landing) | `/` | Animated landing page, sample dashboard, plans, payment methods, English / Nepali switch |
 | About | `/about` | Find/Evaluate/Connect/Close, live marketplace stats, featured listings, contact form |
-| Dashboard | `/dashboard` | Enterprise valuation, health score, EBITDA margin donut, revenue breakdown, YoY trend, multiple & benchmarks, automated deal fixes |
+| Home (signed in) | `/home` | Ask the assistant about your business; 8 round charts: revenue, email, adverts, website, delivery rate, ad success, ROAS, store reviews |
+| Dashboard | `/dashboard` | Revenue and profit, payment methods, sales sources, best and slowest products, stock advice, inventory, adverts, emails; then enterprise valuation, health score, EBITDA margin donut, revenue breakdown, YoY trend, multiple & benchmarks, automated deal fixes |
 | Business Listings | `/listings` | Live search, industry filter, sort, price range, pagination, watchlist hearts |
 | Listing detail | `/listings/<id>` | Metrics, seller card, send inquiry, similar listings |
 | List / edit a business | `/listings/new`, `/listings/<id>/edit` | "Prepare Exit Plan" pre-fills it from your business data |
 | My Listings, Watchlist, Inquiries | `/my-listings`, `/watchlist`, `/inquiries` | Manage your own deals |
+| Sales & Stock | `/records` | Enter products, sales, deliveries, advert spending, emails and store reviews |
 | My Business | `/business` | Company details, yearly financials, revenue streams (feeds the dashboard) |
 | Profile, Activity | `/profile`, `/activity` | Account details, password, history |
 
@@ -24,16 +26,21 @@ config.py               Config class (MySQL connection details)
 database/
   schema.sql            MySQL 8 tables, CHECK constraints, generated column, VIEW
   seed.sql              Demo data (4 users, 10 industries, 13 listings, financials)
+  analytics.sql         Tables for products, sales, adverts, emails and store reviews
+  analytics_seed.sql    Two years of invented sales for the demo account
   setup.py              Creates the database when it is missing
   convert_to_rupees.sql Updates a database made before the change to rupees
   connection.py         Database class (singleton, connection pool, plain SQL)
 models/       (M)       BaseModel (abstract) -> User, Listing, Category, Business,
                         FinancialRecord, RevenueStream, Benchmark, Inquiry,
-                        WatchlistItem, TipAction, ActivityLog, ContactMessage
+                        WatchlistItem, TipAction, ActivityLog, ContactMessage,
+                        Product, Sale, AdSpend, EmailCampaign, StoreReview
 services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter;
                         LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
-                        QrPayment, BankTransfer
-controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile
+                        QrPayment, BankTransfer; SalesReport; StockAdvisor, DemandForecaster;
+                        Assistant, Question, Topic (abstract) -> 15 topic subclasses
+controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile,
+                        Overview, Records
 templates/    (V)       Jinja HTML pages + partials
 static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
 utils/                  Validator, PasswordHasher, Money (rupees)
@@ -44,7 +51,7 @@ tests/                  Automatic tests: python -m unittest
 - *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
 - *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
 - *Encapsulation*: private attributes such as `User.__password_hash`, `Database.__pool`, `ValuationEngine.__history`; read-only `@property` access.
-- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
+- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `Assistant` calls `score()` / `answer()` on 15 topic classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
 
 ## Quick start (Windows)
 You need [Python 3.10+](https://www.python.org/downloads/) and MySQL 8.0 running. In the VS Code terminal, from this folder:
@@ -64,8 +71,8 @@ To do the same steps by hand, follow parts 1 to 3.
 1. Open MySQL Workbench and double-click **Local instance MySQL80**. Enter your root password.
 2. **File > Open SQL Script…** and pick `database/schema.sql`.
 3. Click the **lightning bolt** (Execute) or press **Ctrl+Shift+Enter**.
-4. Do the same for `database/seed.sql` (demo data).
-5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 12 tables and the view `v_listing_cards`.
+4. Do the same for `database/seed.sql` (demo data), then `database/analytics.sql` and `database/analytics_seed.sql`.
+5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 17 tables and the view `v_listing_cards`.
 
 Test it in a new query tab:
 ```sql
@@ -113,6 +120,13 @@ Open http://127.0.0.1:5000
 
 Attempt counts are kept in memory, so they reset when the app restarts. Before putting the site online, use https
 with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove the demo accounts.
+
+## Assistant and stock advice
+- **Assistant** (`services/assistant.py`): `Question` finds the topic, the days, and the product, sales channel or payment method in what the owner typed, and corrects small spelling mistakes. The `Topic` that fits best answers. It follows written rules, it is not a language model. Every figure comes from `SalesReport`, so an answer always matches the dashboard. Nothing leaves the computer.
+- **Profit** is sales minus the cost of the goods sold and the adverts. Rent and wages are not recorded.
+- **Ad success** is the share of ad weeks (one platform, one week) whose sales left more profit than the adverts cost.
+- **Stock advice** (`services/stock_advisor.py`): `DemandForecaster` predicts sales from the last 26 weeks. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` accepts any object with a `per_day()` method, so another way of predicting can be plugged in.
+- **Already have the database?** `run.bat` adds the new tables and keeps your data.
 
 ## Landing page
 How one request to `/` moves through the MVC layers:
