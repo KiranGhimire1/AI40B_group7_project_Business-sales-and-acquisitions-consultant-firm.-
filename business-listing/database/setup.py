@@ -17,7 +17,7 @@ ENV_FILE = FOLDER.parent / ".env"
 
 
 class DatabaseSetup:
-    """Runs schema.sql and seed.sql, but only when they are needed."""
+    """Runs the SQL files in this folder, but only the ones that are needed."""
 
     def __init__(self, settings):
         self.__name = settings["DB_NAME"]
@@ -28,6 +28,15 @@ class DatabaseSetup:
             user=settings["DB_USER"], password=settings["DB_PASSWORD"])
 
     def run(self):
+        message = self.__set_up_core()
+        tables = self.__tables()
+        if {"users", "businesses", "industry_benchmarks"} <= tables and "products" not in tables:
+            self.__run_file("analytics.sql")
+            self.__run_file("analytics_seed.sql")
+            message += " Sales, stock, ads, email and review tables added."
+        return message
+
+    def __set_up_core(self):
         tables = self.__tables()
         if not tables:
             self.__run_file("schema.sql")

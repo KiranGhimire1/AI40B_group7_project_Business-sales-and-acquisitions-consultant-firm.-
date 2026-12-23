@@ -3,13 +3,14 @@ from flask import abort, g
 from controllers.base_controller import BaseController
 from models import (ActivityLog, Benchmark, Business, FinancialRecord, Inquiry, Listing,
                     RevenueStream, TipAction, WatchlistItem)
-from services import TipEngine, ValuationEngine
+from services import SalesReport, StockAdvisor, TipEngine, ValuationEngine
 
 
 class DashboardController(BaseController):
     """Valuation dashboard: Enterprise valuation, performance charts, benchmarks and deal fixes."""
 
     NAME = "dashboard"
+    PERIODS = {30: "30 days", 90: "90 days", 365: "12 months"}
 
     def _register_routes(self):
         self._route("/dashboard", "index", self._login_required(self.index))
@@ -33,6 +34,17 @@ class DashboardController(BaseController):
         data["potential_valuation"] = tip_engine.potential_valuation(tips)
         return data
 
+    def _sales(self, user):
+        """Sales, payments, stock and adverts for the chosen period (or None if nothing is recorded)."""
+        business = Business.for_owner(user.id)
+        days = self._int_arg("days", 30)
+        report = SalesReport(business.id, days if days in self.PERIODS else 30) if business else None
+        if report is None or not report.has_data:
+            return None
+        advisor = StockAdvisor(report.products, report.weekly_units())
+        return {"report": report, "periods": self.PERIODS, "stock_advice": advisor.advice(),
+                "advice_method": advisor.method}
+
     @staticmethod
     def _side_stats(user):
         my_listings = Listing.by_seller(user.id)
@@ -45,7 +57,8 @@ class DashboardController(BaseController):
 
     # ---------- actions ----------
     def index(self):
-        return self._render("dashboard.html", data=self._build(g.user), side=self._side_stats(g.user))
+        return self._render("dashboard.html", data=self._build(g.user), sales=self._sales(g.user),
+                            side=self._side_stats(g.user))
 
     def data(self):
         payload = self._build(g.user)

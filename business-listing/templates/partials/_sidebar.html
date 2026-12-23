@@ -6,12 +6,13 @@
 <aside class="sidebar">
   <div class="sidebar__head"><p class="sidebar__title">Navigation</p>{{ icon('menu') }}</div>
   <nav>
-    {{ link('home.index', 'Home', 'home') }}
+    {{ link('overview.index', 'Home', 'home') }}
     {{ link('dashboard.index', 'Dashboard', 'dashboard') }}
     {{ link('listing.index', 'Listings', 'store') }}
     {{ link('listing.mine', 'My Listings', 'list') }}
     {{ link('listing.watchlist', 'Watchlist', 'heart') }}
     {{ link('listing.inquiries', 'Inquiries', 'mail', unread_inquiries) }}
+    {{ link('records.index', 'Sales & Stock', 'chart') }}
     {{ link('business.index', 'My Business', 'building') }}
     {{ link('profile.view', 'Profile', 'user') }}
     {{ link('profile.activity', 'Activity', 'activity') }}

@@ -7,3 +7,4 @@ __pycache__/
 *.sqlite3
 .vscode/
 .secret_key
+ai_models/chronos-bolt-tiny/

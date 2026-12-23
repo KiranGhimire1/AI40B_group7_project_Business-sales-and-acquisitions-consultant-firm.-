@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
 {% from 'partials/_icons.html' import icon %}
 {% block title %}Dashboard{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/insights.css') }}">{% endblock %}
 
 {% block content %}
+{% if sales %}{% include 'partials/_sales_analytics.html' %}{% endif %}
 {% if data is none %}
 <section class="val-hero val-hero--empty">
   <div>
@@ -102,4 +104,5 @@
 <script type="application/json" id="dashboard-data">{{ data|tojson }}</script>
 {% endblock %}
 
-{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sales.js') }}"></script>{% endblock %}
