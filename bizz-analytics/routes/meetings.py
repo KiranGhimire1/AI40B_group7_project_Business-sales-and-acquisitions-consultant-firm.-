@@ -47,3 +47,25 @@ def api_create():
               "attendee_email": str(data.get("attendee_email") or ""),
               "start_at": start, "end_at": end}
     return jsonify(meeting=ms.create_meeting(g.user["id"], fields)), 201
+
+
+
+
+# ---------------------------------------------------------------- reschedule / cancel
+def _own_or_404(meeting_id):
+    """Only the organiser may change a meeting; anyone else just gets 'not found'."""
+    return ms.get_owned(meeting_id, g.user["id"])
+
+
+@bp.patch("/api/meetings/<int:meeting_id>")
+@login_required
+def api_reschedule(meeting_id):
+    row = _own_or_404(meeting_id)
+    if row is None:
+        return _error("Meeting not found.", 404)
+    data = request.get_json(silent=True) or {}
+    try:
+        start, end = ms.parse_range(data)
+    except ms.MeetingError as exc:
+        return _error(str(exc))
+    return jsonify(meeting=ms.reschedule_meeting(meeting_id, g.user["id"], start, end))
