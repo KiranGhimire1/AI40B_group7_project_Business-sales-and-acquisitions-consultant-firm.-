@@ -36,16 +36,10 @@ def api_list():
 @login_required
 def api_create():
     data = request.get_json(silent=True) or {}
-    title = str(data.get("title") or "").strip()
-    if not title:
-        return _error("A title is required.")
     try:
-        start, end = ms.parse_range(data)
+        fields = ms.validate_meeting(data)
     except ms.MeetingError as exc:
         return _error(str(exc))
-    fields = {"title": title, "description": str(data.get("description") or ""),
-              "attendee_email": str(data.get("attendee_email") or ""),
-              "start_at": start, "end_at": end}
     return jsonify(meeting=ms.create_meeting(g.user["id"], fields)), 201
 
 
@@ -71,7 +65,7 @@ def api_reschedule(meeting_id):
     data = request.get_json(silent=True) or {}
     data = request.get_json(silent=True) or {}
     try:
-        start, end = ms.parse_range(data)
+        start, end = ms.validate_range(data)
     except ms.MeetingError as exc:
         return _error(str(exc))
     return jsonify(meeting=ms.reschedule_meeting(meeting_id, g.user["id"], start, end))

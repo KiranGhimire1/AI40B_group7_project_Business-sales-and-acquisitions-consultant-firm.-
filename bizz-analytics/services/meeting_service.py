@@ -3,7 +3,17 @@ from datetime import datetime, timezone
 
 from database.db import execute, insert, now_iso, query_all, query_one
 
+"""US-16 Calendar: meeting rules and database access (kept out of the routes)."""
+import re
+from datetime import datetime, timezone
+from datetime import timedelta
+
+from database.db import execute, insert, now_iso, query_all, query_one
+
 STATUSES = ("scheduled", "rescheduled", "cancelled")
+TITLE_MAX = 120
+NOTES_MAX = 1000
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class MeetingError(ValueError):
@@ -66,11 +76,35 @@ def list_meetings(user, start=None, end=None):
 def get_owned(meeting_id, owner_id):
     return query_one("SELECT * FROM meetings WHERE id = ? AND owner_id = ?", (meeting_id, owner_id))
 
-def parse_range(data):
+# ---------------------------------------------------------------- validation
+def validate_range(data, now=None):
     start, end = parse_dt(data.get("start_at")), parse_dt(data.get("end_at"))
     if end <= start:
         raise MeetingError("The meeting must end after it starts.")
+    if start < (now or datetime.now(timezone.utc)):
+        raise MeetingError("Meetings cannot be scheduled in the past.")
+    if end - start > timedelta(hours=24):
+        raise MeetingError("A meeting cannot be longer than 24 hours.")
     return start, end
+
+
+def validate_meeting(data, now=None):
+    """Check what the user sent and return clean values (or raise MeetingError)."""
+    title = str(data.get("title") or "").strip()
+    if not title:
+        raise MeetingError("A title is required.")
+    if len(title) > TITLE_MAX:
+        raise MeetingError(f"The title must be {TITLE_MAX} characters or fewer.")
+    description = str(data.get("description") or "").strip()
+    if len(description) > NOTES_MAX:
+        raise MeetingError(f"Notes must be {NOTES_MAX} characters or fewer.")
+    email = str(data.get("attendee_email") or "").strip().lower()
+    if email and (len(email) > 254 or not EMAIL_RE.match(email)):
+        raise MeetingError("The attendee e-mail address is not valid.")
+    start, end = validate_range(data, now)
+    fields = {"title": title, "description": description, "attendee_email": email,
+              "start_at": start, "end_at": end}
+    return fields
 
 
 # ---------------------------------------------------------------- writing
