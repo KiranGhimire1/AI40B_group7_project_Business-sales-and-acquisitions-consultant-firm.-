@@ -1,3 +1,3 @@
 {# The moving scenery behind every page. static/js/backdrop.js draws it from these pictures. #}
 <canvas id="backdrop" aria-hidden="true"
-  {% for name in ('peak', 'valley', 'river', 'movement', 'elephant') %}data-{{ name }}="{{ url_for('static', filename='img/scene/' ~ name ~ '.webp') }}" {% endfor %}></canvas>
+  {% for name in ('peak', 'valley', 'river', 'movement', 'elephant', 'elephant-steps') %}data-{{ name }}="{{ url_for('static', filename='img/scene/' ~ name ~ '.webp') }}" {% endfor %}></canvas>

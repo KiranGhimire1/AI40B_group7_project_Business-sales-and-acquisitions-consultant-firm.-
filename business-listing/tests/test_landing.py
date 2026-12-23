@@ -61,7 +61,7 @@ class LandingPageTest(unittest.TestCase):
             self.assertIn(f'data-m="{measure}"', self.html)
 
     def test_scenery_is_on_the_page_and_exists(self):
-        for name in ("peak", "valley", "river", "movement", "elephant"):
+        for name in ("peak", "valley", "river", "movement", "elephant", "elephant-steps"):
             picture = f"img/scene/{name}.webp"
             self.assertIn(f'data-{name}="/static/{picture}"', self.html)
             self.assertTrue((STATIC / picture).is_file(), picture)
