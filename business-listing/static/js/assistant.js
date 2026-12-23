@@ -58,12 +58,29 @@
       const said = this.add(AssistantChat.element("div", "said", question));
       const reply = this.add(this.thinking.content.firstElementChild.cloneNode(true));
       this.show(said);
-      const [answer] = await Promise.all([this.fetch(question), this.think(reply, NEPALI.test(question) ? "ne" : "en")]);
-      this.fill(reply, answer);
-      this.show(said);
-      this.send.disabled = false;
-      if (aloud && this.voice) this.voice.say(answer, reply);
-      else this.input.focus({ preventScroll: true });
+
+      try {
+        const [answer] = await Promise.all([
+          this.fetch(question),
+          this.think(reply, NEPALI.test(question) ? "ne" : "en"),
+        ]);
+        this.fill(reply, answer);
+        this.show(said);
+        if (aloud && this.voice) this.voice.say(answer, reply);
+        else this.input.focus({ preventScroll: true });
+      } catch (err) {
+        this.panel.classList.remove("is-thinking");
+        reply.classList.remove("is-thinking");
+        const body = reply.querySelector(".reply__body");
+        body.replaceChildren(
+          AssistantChat.sentence("Something went wrong. Please try again.")
+        );
+        this.show(said);
+        this.input.focus({ preventScroll: true });
+      } finally {
+        this.panel.classList.remove("is-thinking");
+        this.send.disabled = false;
+      }
     }
 
     async fetch(question) {
