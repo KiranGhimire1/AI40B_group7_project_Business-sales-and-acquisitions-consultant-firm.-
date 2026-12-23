@@ -38,3 +38,23 @@ class PasswordToggleAccessibilityTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RegistrationValidationAccessibilityTest(unittest.TestCase):
+    def test_validation_messages_are_associated_with_registration_fields(self):
+        markup = (TEMPLATES / "register.html").read_text(encoding="utf-8")
+        fields = (
+            "full_name",
+            "email",
+            "role",
+            "password",
+            "confirm_password",
+        )
+
+        for field in fields:
+            with self.subTest(field=field):
+                error_id = f"{field}-error"
+                self.assertIn(f'id="{field}"', markup)
+                self.assertIn('aria-invalid="{{', markup)
+                self.assertIn(f'aria-describedby="{error_id}"', markup)
+                self.assertIn(f'id="{error_id}" role="alert"', markup)
+                self.assertIn(f"errors.get('{field}')", markup)
