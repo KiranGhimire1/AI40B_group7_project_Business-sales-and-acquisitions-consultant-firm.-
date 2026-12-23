@@ -65,12 +65,24 @@ class Application:
                     g.user = None
                     session.pop("user_id", None)
 
+        @app.url_defaults
+        def add_version(endpoint, values):
+            """Puts the time of the last change in the address of our own files (?v=...), so browsers
+            can keep them and still notice when one changes."""
+            if endpoint == "static" and "filename" in values:
+                path = os.path.join(app.static_folder, values["filename"])
+                if os.path.isfile(path):
+                    values["v"] = int(os.path.getmtime(path))
+
         @app.after_request
         def add_security_headers(resp):
             if request.endpoint != "static":
                 # Back button after sign-out must not show a cached private page.
                 resp.headers["Cache-Control"] = "no-store, max-age=0"
                 resp.headers["Pragma"] = "no-cache"
+            elif resp.status_code in (200, 304):
+                a_year, an_hour = 31536000, 3600
+                resp.headers["Cache-Control"] = f"public, max-age={a_year if 'v' in request.args else an_hour}"
             resp.headers["X-Content-Type-Options"] = "nosniff"
             resp.headers["X-Frame-Options"] = "DENY"
             resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
