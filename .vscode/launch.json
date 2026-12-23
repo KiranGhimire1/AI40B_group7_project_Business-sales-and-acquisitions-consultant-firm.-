@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Business Listing app",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/business-listing/app.py",
+      "cwd": "${workspaceFolder}/business-listing",
+      "python": "${workspaceFolder}/business-listing/venv/Scripts/python.exe",
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "pattern": "Running on (http://127\\.0\\.0\\.1:[0-9]+)",
+        "uriFormat": "%s",
+        "action": "openExternally"
+      }
+    }
+  ]
+}

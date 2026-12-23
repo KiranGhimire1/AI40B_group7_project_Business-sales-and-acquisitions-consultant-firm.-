@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from 'partials/_deal_ui.html' import conversations, track, actions with context %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+{% set buyer = current_user.id == deal.buyer_id %}
+<div class="inbox">
+  {{ conversations(deals, deal.id) }}
+  <section class="talk">
+    <header class="talk__head">
+      <a class="back" href="{{ url_for('message.inbox') }}">All messages</a>
+      <h1>{{ deal.other_name(current_user.id) }}</h1>
+      <p><a href="{{ url_for('listing.detail', listing_id=deal.business_id) }}">{{ deal.title }}</a>, asking {{ currency }} {{ '{:,.0f}'.format(deal.price) }}</p>
+      {{ track(deal) }}
+      <div class="row__actions">{{ actions(deal, 'chat') }}</div>
+    </header>
+    <div class="chat" data-chat>
+      {% set ns = namespace(day='') %}
+      {% for m in messages %}
+        {% set day = m.created_at.strftime('%d %b %Y') %}
+        {% if day != ns.day %}<div class="day">{{ day }}</div>{% set ns.day = day %}{% endif %}
+        <div class="bubble {{ 'bubble--mine' if m.sender_id == current_user.id }}">
+          {% if m.body.startswith('Offer: ') %}
+            {% set lines = m.body.split('\n', 1) %}
+            {% set amount = lines[0][7:].replace(currency, '').replace(',', '')|trim|float %}
+            <div class="offer"><span>Offer</span><strong>{{ lines[0][7:] }}</strong>
+              {% if amount and deal.price %}<span>{{ '%.0f'|format(amount / (deal.price|float) * 100) }}% of asking price</span>{% endif %}</div>
+            {% if lines|length > 1 %}<p class="prewrap">{{ lines[1] }}</p>{% endif %}
+          {% else %}<p class="prewrap">{{ m.body }}</p>{% endif %}
+          <small>{{ m.created_at.strftime('%H:%M') }}</small>
+        </div>
+      {% else %}<p class="muted empty">No messages yet. Say hello.</p>{% endfor %}
+    </div>
+    <form class="composer" method="post" action="{{ url_for('message.thread', deal_id=deal.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="chips">
+        {% for q in (['Is the price negotiable?', 'Could you share last year’s revenue and expenses?', 'When can we meet?'] if buyer else ['Thanks for your interest. What would you like to know?', 'I can share the financial records.', 'When would you like to meet?']) %}
+        <button type="button" data-quick="{{ q }}">{{ q }}</button>
+        {% endfor %}
+      </div>
+      {% if deal.is_open %}
+      <details class="offerbox"><summary>Make {{ 'an offer' if buyer else 'a counter-offer' }}</summary>
+        <input type="number" min="1" step="1" data-offer aria-label="Offer amount in {{ currency }}" placeholder="Amount in {{ currency }}">
+        <button type="button" class="btn btn--small btn--outline" data-offer-add="{{ currency }}">Add to message</button>
+      </details>
+      {% endif %}
+      <textarea id="body" name="body" rows="3" maxlength="1000" required aria-label="Your message" placeholder="Write a message. Enter sends, Shift+Enter adds a line."></textarea>
+      <div class="composer__foot"><span class="muted" data-count>0/1000</span><button class="btn btn--primary btn--small">Send</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

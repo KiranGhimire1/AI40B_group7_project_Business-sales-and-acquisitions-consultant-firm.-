@@ -1,7 +1,22 @@
+# <<<<<<< HEAD
+# venv/
+# __pycache__/
+# *.pyc
+# *.db
+# .env
+# bizz-analytics/static/uploads/avatars/*
+# !bizz-analytics/static/uploads/avatars/.gitkeep
+# =======
+# ﻿venv/
+# __pycache__/
+# *.pyc
+# .env
+# *.log
+# >>>>>>> feature/kiran-bizz-analytics
+
+
 venv/
 __pycache__/
 *.pyc
-*.db
 .env
-bizz-analytics/static/uploads/avatars/*
-!bizz-analytics/static/uploads/avatars/.gitkeep
+*.log

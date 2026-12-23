@@ -1,0 +1,211 @@
+from models.base_model import BaseModel
+from utils.formatting import Money
+from utils.validators import Validator
+
+
+class Listing(BaseModel):
+    """A business for sale. Reads come from the MySQL view v_listing_cards (listing + category + seller)."""
+
+    TABLE = "listings"
+    VIEW = "v_listing_cards"
+    STATUSES = {"draft": "Draft", "active": "Active", "under_offer": "Under offer", "sold": "Sold"}
+    SORTS = {
+        "newest": "created_at DESC, id DESC",
+        "price_low": "asking_price ASC, id DESC",
+        "price_high": "asking_price DESC, id DESC",
+        "revenue": "annual_revenue DESC, id DESC",
+        "margin": "ebitda_margin DESC, id DESC",
+        "popular": "views DESC, id DESC",
+    }
+    EDITABLE = ("title", "category_id", "location", "summary", "description", "asking_price",
+                "annual_revenue", "ebitda", "employees", "year_established", "status")
+
+    def __init__(self, record_id=None, seller_id=None, category_id=None, title="", location="",
+                 summary="", description="", asking_price=0.0, annual_revenue=0.0, ebitda=0.0,
+                 employees=0, year_established=None, status="active", views=0, ebitda_margin=None,
+                 created_at=None, updated_at=None, category_name="", seller_name="", seller_email="",
+                 watchers=0):
+        super().__init__(record_id)
+        self._seller_id = seller_id
+        self._category_id = category_id
+        self._title = title
+        self._location = location
+        self._summary = summary
+        self._description = description
+        self._asking_price = asking_price
+        self._annual_revenue = annual_revenue
+        self._ebitda = ebitda
+        self._employees = employees
+        self._year_established = year_established
+        self._status = status
+        self._views = views
+        self._ebitda_margin = ebitda_margin
+        self._created_at = created_at
+        self._updated_at = updated_at
+        self._category_name = category_name
+        self._seller_name = seller_name
+        self._seller_email = seller_email
+        self._watchers = watchers
+
+    # ---------- properties ----------
+    seller_id = property(lambda self: self._seller_id)
+    category_id = property(lambda self: self._category_id)
+    title = property(lambda self: self._title)
+    location = property(lambda self: self._location)
+    summary = property(lambda self: self._summary)
+    description = property(lambda self: self._description or "")
+    asking_price = property(lambda self: self._asking_price)
+    annual_revenue = property(lambda self: self._annual_revenue)
+    ebitda = property(lambda self: self._ebitda)
+    employees = property(lambda self: self._employees)
+    year_established = property(lambda self: self._year_established)
+    status = property(lambda self: self._status)
+    views = property(lambda self: self._views)
+    created_at = property(lambda self: self._created_at)
+    category_name = property(lambda self: self._category_name)
+    seller_name = property(lambda self: self._seller_name)
+    seller_email = property(lambda self: self._seller_email)
+    watchers = property(lambda self: self._watchers)
+
+    @property
+    def status_label(self):
+        return self.STATUSES.get(self._status, self._status)
+
+    @property
+    def ebitda_margin(self):
+        """Comes from the STORED generated column in MySQL."""
+        return self._ebitda_margin
+
+    @property
+    def multiple(self):
+        """Asking price divided by EBITDA (how buyers compare deals)."""
+        return round(self._asking_price / self._ebitda, 1) if self._ebitda and self._ebitda > 0 else None
+
+    @property
+    def years_in_business(self):
+        return (self._created_at.year - self._year_established) if self._year_established and self._created_at else None
+
+    def is_owned_by(self, user):
+        return user is not None and user.id == self._seller_id
+
+    # ---------- behaviour ----------
+    def update(self, data):
+        values = self._clean(data)
+        self._db().execute(
+            "UPDATE listings SET title=%s, category_id=%s, location=%s, summary=%s, description=%s, "
+            "asking_price=%s, annual_revenue=%s, ebitda=%s, employees=%s, year_established=%s, status=%s "
+            "WHERE id=%s AND seller_id=%s",
+            (*values, self._id, self._seller_id),
+        )
+
+    def add_view(self):
+        self._db().execute("UPDATE listings SET views = views + 1 WHERE id = %s", (self._id,))
+        self._views += 1
+
+    def to_dict(self):
+        return {
+            "id": self._id, "title": self._title, "category": self._category_name,
+            "category_id": self._category_id, "location": self._location, "summary": self._summary,
+            "asking_price": self._asking_price, "annual_revenue": self._annual_revenue,
+            "ebitda": self._ebitda, "ebitda_margin": self._ebitda_margin, "multiple": self.multiple,
+            "price_label": Money.short(self._asking_price), "status": self._status,
+            "status_label": self.status_label, "views": self._views, "watchers": self._watchers,
+        }
+
+    # ---------- construction ----------
+    @classmethod
+    def from_row(cls, row):
+        return cls(
+            record_id=row["id"], seller_id=row["seller_id"], category_id=row["category_id"],
+            title=row["title"], location=row["location"], summary=row["summary"],
+            description=row["description"], asking_price=cls._num(row["asking_price"]),
+            annual_revenue=cls._num(row["annual_revenue"]), ebitda=cls._num(row["ebitda"]),
+            employees=row["employees"], year_established=row["year_established"],
+            status=row["status"], views=row["views"],
+            ebitda_margin=cls._num(row["ebitda_margin"], None),
+            created_at=row["created_at"], updated_at=row["updated_at"],
+            category_name=row.get("category_name", ""), seller_name=row.get("seller_name", ""),
+            seller_email=row.get("seller_email", ""), watchers=int(row.get("watchers") or 0),
+        )
+
+    @staticmethod
+    def _clean(data):
+        """Validated form data -> tuple in the EDITABLE column order."""
+        text = lambda k: str(data.get(k, "")).strip()  # noqa: E731
+        return (
+            text("title"), int(data["category_id"]), text("location"), text("summary"),
+            text("description") or None,
+            Validator.to_number(data.get("asking_price")),
+            Validator.to_number(data.get("annual_revenue")),
+            Validator.to_number(data.get("ebitda")),
+            Validator.to_number(data.get("employees"), whole=True),
+            Validator.to_number(data.get("year_established"), whole=True),
+            data.get("status", "active"),
+        )
+
+    @classmethod
+    def create(cls, seller_id, data):
+        new_id, _ = cls._db().execute(
+            "INSERT INTO listings (seller_id, title, category_id, location, summary, description, "
+            "asking_price, annual_revenue, ebitda, employees, year_established, status) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
+            (seller_id, *cls._clean(data)),
+        )
+        return cls.find_by_id(new_id)
+
+    # ---------- lookups (all read from the view) ----------
+    @classmethod
+    def find_by_id(cls, record_id):
+        row = cls._db().fetch_one(f"SELECT * FROM {cls.VIEW} WHERE id = %s", (record_id,))
+        return cls.from_row(row) if row else None
+
+    @classmethod
+    def search(cls, query="", category_id=None, sort="newest", page=1, per_page=9,
+               min_price=None, max_price=None):
+        """Public marketplace search. Returns (listings, total_matches)."""
+        where, params = ["status IN ('active', 'under_offer')"], []
+        if query:
+            where.append("(title LIKE %s OR summary LIKE %s OR location LIKE %s OR category_name LIKE %s)")
+            like = f"%{query}%"
+            params += [like, like, like, like]
+        if category_id:
+            where.append("category_id = %s")
+            params.append(category_id)
+        if min_price is not None:
+            where.append("asking_price >= %s")
+            params.append(min_price)
+        if max_price is not None:
+            where.append("asking_price <= %s")
+            params.append(max_price)
+
+        where_sql = " AND ".join(where)
+        order_sql = cls.SORTS.get(sort, cls.SORTS["newest"])  # whitelist, never user text
+        total = cls._db().fetch_value(f"SELECT COUNT(*) FROM {cls.VIEW} WHERE {where_sql}", params, 0)
+        rows = cls._db().fetch_all(
+            f"SELECT * FROM {cls.VIEW} WHERE {where_sql} ORDER BY {order_sql} LIMIT %s OFFSET %s",
+            (*params, per_page, max(page - 1, 0) * per_page),
+        )
+        return [cls.from_row(r) for r in rows], total
+
+    @classmethod
+    def by_seller(cls, seller_id):
+        rows = cls._db().fetch_all(
+            f"SELECT * FROM {cls.VIEW} WHERE seller_id = %s ORDER BY updated_at DESC", (seller_id,))
+        return [cls.from_row(r) for r in rows]
+
+    @classmethod
+    def similar(cls, listing, limit=3):
+        rows = cls._db().fetch_all(
+            f"SELECT * FROM {cls.VIEW} WHERE category_id = %s AND id <> %s AND status = 'active' "
+            "ORDER BY ABS(asking_price - %s) LIMIT %s",
+            (listing.category_id, listing.id, listing.asking_price, limit),
+        )
+        return [cls.from_row(r) for r in rows]
+
+    @classmethod
+    def marketplace_stats(cls):
+        return cls._db().fetch_one(
+            "SELECT COUNT(*) AS active_listings, COALESCE(SUM(asking_price), 0) AS total_value, "
+            "COUNT(DISTINCT category_id) AS industries "
+            "FROM listings WHERE status = 'active'"
+        )

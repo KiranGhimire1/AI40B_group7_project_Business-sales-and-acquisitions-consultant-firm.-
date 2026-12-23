@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% set public_layout = true %}
+{% block title %}Smarter Business Sales{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero__inner">
+    <div class="hero__text">
+      <h1>Smarter Business Sales.<br>Better Acquisitions.</h1>
+      <p class="hero__lead">A trusted digital platform connecting business owners, buyers, investors and advisors to make buying and selling a business more structured, transparent and efficient.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="{{ url_for('listing.index') }}">Explore Businesses</a>
+        <a class="btn btn--primary" href="{{ url_for('listing.create') if current_user else url_for('auth.register', role='seller') }}">Sell Your Business</a>
+      </div>
+      {% if stats %}
+      <ul class="hero__stats">
+        <li><strong>{{ stats.active_listings }}</strong> active listings</li>
+        <li><strong>{{ stats.total_value|money }}</strong> in asking value</li>
+        <li><strong>{{ stats.industries }}</strong> industries</li>
+      </ul>
+      {% endif %}
+    </div>
+    <div class="hero__media">
+      <img src="{{ image_url('hero') }}" alt="Two business owners shaking hands after a deal">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="services">
+  <div class="wrap">
+    <h2 class="headline">Find. <span class="hl">Evaluate.</span> Connect. <span class="hl">Close.</span></h2>
+    <p class="headline__sub">Buy or sell businesses with tools for business valuation, buyer matching, secure documents and deal tracking.</p>
+    <div class="audience-cards">
+      <article class="audience-card">
+        <img src="{{ image_url('sellers') }}" alt="Business owner reviewing an offer">
+        <h3>For Sellers</h3>
+        <p>List your business, see what it is worth and connect with verified buyers.</p>
+      </article>
+      <article class="audience-card">
+        <img src="{{ image_url('buyers') }}" alt="Buyer researching businesses on a laptop">
+        <h3>For Buyers</h3>
+        <p>Discover businesses that match your goals, budget and industry.</p>
+      </article>
+      <article class="audience-card">
+        <img src="{{ image_url('consultants') }}" alt="Advisors meeting around a table">
+        <h3>For Consultants</h3>
+        <p>Manage clients, deals and valuations efficiently in one place.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if featured %}
+<section class="section section--tint">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="section-title">Featured opportunities</h2>
+      <a class="link-arrow" href="{{ url_for('listing.index') }}">View all listings {{ icon('arrow-right') }}</a>
+    </div>
+    {% with listings=featured, watched=[] %}{% include 'partials/_listing_grid.html' %}{% endwith %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section cta">
+  <div class="wrap">
+    <hr class="cta__rule">
+    <h2>Start Your Next <span class="hl">Business</span> Deal</h2>
+    <p class="cta__sub"><strong>EZ WORKFLOW</strong> — Connecting businesses with opportunities.</p>
+    <a class="btn btn--primary" href="{{ url_for('dashboard.index') if current_user else url_for('auth.register') }}">Get Started {{ icon('arrow-right') }}</a>
+  </div>
+</section>
+
+<section class="section section--tint" id="about">
+  <div class="wrap about">
+    <div>
+      <h2 class="section-title">About Bizznalatics</h2>
+      <p>Bizznalatics helps owners understand what their company is worth, fix what lowers the price, and reach serious buyers. Buyers get clean, comparable numbers for every listing, and advisors run every deal from one dashboard.</p>
+      <ul class="ticks">
+        <li>{{ icon('check') }} Live valuation from your own financials</li>
+        <li>{{ icon('check') }} Industry benchmarks for every metric</li>
+        <li>{{ icon('check') }} Watchlists and direct buyer-seller messages</li>
+      </ul>
+    </div>
+    <form class="panel contact" id="contact" data-ajax-form data-reset-on-success action="{{ url_for('home.contact') }}" novalidate>
+      <div class="panel__title">
+        <span class="tile">{{ icon('mail') }}</span>
+        <div><h2>Contact Us</h2><p>We reply within one business day.</p></div>
+      </div>
+      <div class="field"><label for="c_name">Name</label><input id="c_name" name="name" type="text" required><small class="field__error"></small></div>
+      <div class="field"><label for="c_email">Email</label><input id="c_email" name="email" type="email" required><small class="field__error"></small></div>
+      <div class="field"><label for="c_message">Message</label><textarea id="c_message" name="message" rows="4" required></textarea><small class="field__error"></small></div>
+      <button class="btn btn--primary btn--block" type="submit">Send message</button>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <span>&copy; Bizznalatics. Find. Evaluate. Connect. Close.</span>
+    <nav><a href="{{ url_for('listing.index') }}">Listings</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </div>
+</footer>
+{% endblock %}

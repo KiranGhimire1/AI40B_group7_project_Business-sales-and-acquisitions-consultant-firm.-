@@ -1,0 +1,17 @@
+{% from 'partials/_icons.html' import icon %}
+{% set watched = watched or [] %}
+<article class="listing-card">
+  <div class="listing-card__top">
+    <span class="pill pill--blue">{{ listing.category_name }}</span>
+    {% if listing.status != 'active' %}<span class="pill pill--{{ 'amber' if listing.status == 'under_offer' else 'gray' }}">{{ listing.status_label }}</span>{% endif %}
+    <button type="button" class="watch-btn {{ 'is-on' if listing.id in watched }}" data-watch="{{ listing.id }}"
+            aria-pressed="{{ 'true' if listing.id in watched else 'false' }}" title="Save to watchlist">{{ icon('heart') }}</button>
+  </div>
+  <h3 class="listing-card__title"><a href="{{ url_for('listing.show', listing_id=listing.id) }}">{{ listing.title }}</a></h3>
+  <p class="listing-card__loc">{{ icon('pin') }} {{ listing.location }}</p>
+  <div class="listing-card__stats">
+    <div><span>Revenue</span><strong>{{ listing.annual_revenue|money }}</strong></div>
+    <div><span>EBITDA</span><strong>{{ listing.ebitda|money }}</strong></div>
+    <div><span>Price</span><strong class="is-price">{{ listing.asking_price|money }}</strong></div>
+  </div>
+</article>

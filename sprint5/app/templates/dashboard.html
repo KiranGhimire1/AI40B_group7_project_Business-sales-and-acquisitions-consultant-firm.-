@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102747">
+    <title>Dashboard | BIZZANALATICS</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy:#102747;
+            --navy-deep:#0b1d35;
+            --blue:#2463eb;
+            --blue-dark:#194fc5;
+            --blue-soft:#edf3ff;
+            --ink:#172b45;
+            --muted:#718096;
+            --line:#e6edf5;
+            --surface:#fff;
+            --page:#f5f8fc;
+            --green:#13845f;
+            --amber:#a86b13;
+            --shadow:0 4px 16px rgba(16,39,71,.055);
+        }
+
+        * { box-sizing:border-box; }
+
+        html { scroll-behavior:smooth; }
+
+        body {
+            margin:0;
+            background:var(--page);
+            color:var(--ink);
+            font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+        }
+
+        a { color:inherit; }
+        button,input { font:inherit; }
+
+        .app-shell { min-height:100vh; }
+
+        .sidebar {
+            position:fixed;
+            inset:0 auto 0 0;
+            width:250px;
+            padding:25px 16px 17px;
+            background:linear-gradient(180deg,var(--navy),var(--navy-deep));
+            color:#c5d2e4;
+            display:flex;
+            flex-direction:column;
+            gap:29px;
+            z-index:20;
+            overflow-y:auto;
+        }
+
+        .brand {
+            display:flex;
+            align-items:center;
+            gap:11px;
+            padding:0 9px;
+            text-decoration:none;
+        }
+
+        .brand-mark {
+            width:37px;
+            height:37px;
+            border-radius:10px;
+            background:#fff;
+            color:var(--blue);
+            display:grid;
+            place-items:center;
+            font-weight:900;
+            font-size:18px;
+            box-shadow:0 5px 15px #07162b55;
+        }
+
+        .brand-name {
+            font-size:13px;
+            letter-spacing:.085em;
+            color:#fff;
+            font-weight:800;
+        }
+
+        .brand-sub {
+            display:block;
+            margin-top:2px;
+            font-size:9px;
+            letter-spacing:.17em;
+            color:#9fb3ce;
+        }
+
+        .nav-section-label {
+            padding:0 11px;
+            margin:0 0 9px;
+            font-size:9px;
+            letter-spacing:.16em;
+            color:#8299b8;
+            font-weight:700;
+        }
+
+        .nav-list {
+            display:grid;
+            gap:5px;
+        }
+
+        .nav-link {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:10px 12px;
+            border-radius:8px;
+            text-decoration:none;
+            color:#bdcce0;
+            font-size:12px;
+            font-weight:550;
+            transition:background .15s,color .15s;
+        }
+
+        .nav-link:hover {
+            background:#ffffff12;
+            color:#fff;
+        }
+
+        .nav-link.active {
+            background:var(--blue);
+            color:#fff;
+            box-shadow:0 6px 16px #07162b55;
+        }
+
+        .nav-icon {
+            width:19px;
+            text-align:center;
+            font-size:16px;
+            flex:none;
+        }
+
+        .nav-soon {
+            opacity:.48;
+            cursor:default;
+        }
+
+        .sidebar-user {
+            margin-top:auto;
+            padding:16px 8px 0;
+            border-top:1px solid #ffffff20;
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .avatar {
+            width:35px;
+            height:35px;
+            border-radius:50%;
+            background:#dbeafe;
+            color:#1d4ed8;
+            display:grid;
+            place-items:center;
+            font-weight:800;
+            font-size:12px;
+            flex:none;
+            overflow:hidden;
+        }
+
+        .avatar img {
+            width:100%;
+            height:100%;
+            display:block;
+            object-fit:cover;
+            border-radius:50%;
+        }
+
+        .user-meta {
+            min-width:0;
+            flex:1;
+        }
+
+        .user-meta strong {
+            display:block;
+            color:#fff;
+            font-size:11px;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .user-meta small {
+            display:block;
+            color:#9fb4d0;
+            font-size:9px;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+
+        .logout {
+            border:0;
+            background:transparent;
+            color:#b7c7dc;
+            border-radius:7px;
+            padding:7px;
+            cursor:pointer;
+            font-size:16px;
+        }
+
+        .logout:hover {
+            background:#ffffff16;
+            color:#fff;
+        }
+
+        .main-area {
+            margin-left:250px;
+            min-height:100vh;
+        }
+
+        .topbar {
+            height:70px;
+            background:#fff;
+            border-bottom:1px solid var(--line);
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:0 clamp(18px,3vw,36px);
+            position:sticky;
+            top:0;
+            z-index:10;
+        }
+
+        .topbar-left {
+            display:flex;
+            align-items:center;
+            gap:13px;
+        }
+
+        .breadcrumb {
+            font-size:11px;
+            color:var(--muted);
+        }
+
+        .breadcrumb strong {
+            color:var(--ink);
+            font-weight:700;
+        }
+
+        .topbar-actions {
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .top-link {
+            font-size:11px;
+            color:#60718a;
+            text-decoration:none;
+            padding:8px;
+        }
+
+        .top-link:hover { color:var(--blue); }
+
+        .icon-button {
+            width:34px;
+            height:34px;
+            border:1px solid var(--line);
+            background:#fff;
+            color:#52647c;
+            border-radius:8px;
+            display:grid;
+            place-items:center;
+            cursor:pointer;
+        }
+
+        .mobile-toggle { display:none; }
+
+        .content {
+            max-width:1500px;
+            margin:0 auto;
+            padding:30px clamp(18px,3vw,36px) 44px;
+        }
+
+        .welcome {
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            gap:18px;
+            margin-bottom:23px;
+        }
+
+        .eyebrow {
+            font-size:10px;
+            letter-spacing:.15em;
+            font-weight:800;
+            color:var(--blue);
+        }
+
+        h1 {
+            font-size:27px;
+            letter-spacing:-.045em;
+            color:#142b49;
+            margin:6px 0 4px;
+            line-height:1.2;
+        }
+
+        .welcome p {
+            margin:0;
+            color:var(--muted);
+            font-size:12px;
+        }
+
+        .actions {
+            display:flex;
+            gap:9px;
+            flex-wrap:wrap;
+        }
+
+        .button {
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            padding:10px 14px;
+            border-radius:8px;
+            text-decoration:none;
+            border:1px solid var(--line);
+            font-size:11px;
+            font-weight:750;
+            cursor:pointer;
+            background:#fff;
+            color:var(--navy);
+        }
+
+        .button-primary {
+            background:var(--blue);
+            border-color:var(--blue);
+            color:#fff;
+            box-shadow:0 5px 13px #2463eb24;
+        }
+
+        .button-primary:hover { background:var(--blue-dark); }
+
+        .button-secondary:hover {
+            border-color:#b8c9e2;
+            background:#fbfcff;
+        }
+
+        .alert {
+            padding:15px 17px;
+            border:1px solid #f0d8b4;
+            background:#fff9ef;
+            color:#8b5b17;
+            border-radius:10px;
+        }
+
+        .alert p {
+            margin:5px 0 0;
+            font-size:12px;
+        }
+
+        .flash-list {
+            display:grid;
+            gap:8px;
+            margin-bottom:15px;
+        }
+
+        .flash {
+            padding:10px 13px;
+            border-radius:8px;
+            background:#edf8f2;
+            color:#126d4f;
+            border:1px solid #cfeadd;
+            font-size:12px;
+        }
+
+        .flash.error {
+            background:#fff1f1;
+            color:#a22e2e;
+            border-color:#f3d1d1;
+        }
+
+        .kpis {
+            display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));
+            gap:15px;
+            margin-bottom:17px;
+        }
+
+        .card {
+            background:var(--surface);
+            border:1px solid var(--line);
+            border-radius:12px;
+            box-shadow:var(--shadow);
+        }
+
+        .kpi { padding:18px 19px; }
+
+        .kpi-head {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            color:var(--muted);
+            font-size:11px;
+            font-weight:700;
+        }
+
+        .kpi-icon {
+            width:31px;
+            height:31px;
+            border-radius:9px;
+            background:var(--blue-soft);
+            color:var(--blue);
+            display:grid;
+            place-items:center;
+            font-size:16px;
+        }
+
+        .kpi-value {
+            display:block;
+            color:#152b49;
+            font-size:27px;
+            letter-spacing:-.04em;
+            margin:12px 0 3px;
+            font-weight:800;
+        }
+
+        .kpi small {
+            color:#8996a8;
+            font-size:10px;
+        }
+
+        .dashboard-grid {
+            display:grid;
+            grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);
+            gap:16px;
+        }
+
+        .panel {
+            padding:19px 20px;
+            min-width:0;
+        }
+
+        .panel-head {
+            display:flex;
+            justify-content:space-between;
+            align-items:flex-start;
+            gap:12px;
+            margin-bottom:15px;
+        }
+
+        .panel h2 {
+            font-size:14px;
+            margin:0 0 4px;
+            color:#1a2e49;
+        }
+
+        .panel-sub {
+            font-size:10px;
+            color:var(--muted);
+            margin:0;
+        }
+
+        .text-link {
+            font-size:10px;
+            color:var(--blue);
+            font-weight:750;
+            text-decoration:none;
+            white-space:nowrap;
+        }
+
+        .text-link:hover { text-decoration:underline; }
+
+        .table-wrap { overflow-x:auto; }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            font-size:10px;
+            white-space:nowrap;
+        }
+
+        th {
+            text-align:left;
+            padding:10px 9px;
+            border-bottom:1px solid var(--line);
+            color:#8b98a9;
+            font-size:9px;
+            letter-spacing:.08em;
+        }
+
+        td {
+            padding:13px 9px;
+            border-bottom:1px solid #f0f3f8;
+            color:#627187;
+        }
+
+        tbody tr:last-child td { border-bottom:0; }
+
+        .company {
+            font-weight:750;
+            color:#203550;
+            text-decoration:none;
+        }
+
+        .company:hover { color:var(--blue); }
+
+        .price {
+            font-weight:750;
+            color:#203550;
+        }
+
+        .match-list {
+            display:grid;
+            gap:8px;
+        }
+
+        .match {
+            display:flex;
+            align-items:center;
+            gap:11px;
+            padding:11px 9px;
+            border:1px solid #edf1f6;
+            border-radius:9px;
+            text-decoration:none;
+        }
+
+        .match:hover {
+            border-color:#b9cdfb;
+            background:#f8faff;
+        }
+
+        .match-score {
+            width:42px;
+            height:42px;
+            border-radius:50%;
+            display:grid;
+            place-items:center;
+            background:var(--blue-soft);
+            color:var(--blue);
+            font-size:12px;
+            font-weight:800;
+            flex:none;
+        }
+
+        .match-info {
+            min-width:0;
+            flex:1;
+        }
+
+        .match-info strong {
+            display:block;
+            color:#213650;
+            font-size:11px;
+        }
+
+        .match-info small {
+            display:block;
+            color:#8592a4;
+            font-size:9px;
+            margin-top:3px;
+        }
+
+        .match-arrow { color:var(--blue); }
+
+        .seller-summary {
+            display:flex;
+            align-items:center;
+            gap:14px;
+            padding:17px;
+            background:#f5f8ff;
+            border-radius:10px;
+        }
+
+        .seller-summary strong {
+            font-size:32px;
+            color:#1c4fae;
+        }
+
+        .seller-summary span {
+            font-size:10px;
+            color:#61748d;
+            max-width:180px;
+        }
+
+        .empty {
+            min-height:175px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:center;
+            text-align:center;
+            padding:18px;
+            color:#7d8ba0;
+        }
+
+        .empty-icon {
+            font-size:25px;
+            color:var(--blue);
+            margin-bottom:8px;
+        }
+
+        .empty strong {
+            font-size:12px;
+            color:#263b56;
+        }
+
+        .empty p {
+            max-width:260px;
+            font-size:10px;
+            line-height:1.6;
+            margin:5px 0 12px;
+        }
+
+        .shortcuts {
+            display:grid;
+            gap:9px;
+        }
+
+        .shortcuts a {
+            display:flex;
+            justify-content:space-between;
+            padding:12px 13px;
+            border:1px solid #edf1f6;
+            border-radius:8px;
+            text-decoration:none;
+            color:#243a56;
+            font-size:11px;
+            font-weight:700;
+        }
+
+        .shortcuts a span { color:var(--blue); }
+
+        .footer {
+            text-align:center;
+            color:#9aa6b6;
+            font-size:10px;
+            padding:30px 0 0;
+        }
+
+        @media(max-width:1050px) {
+            .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .dashboard-grid { grid-template-columns:1fr; }
+        }
+
+        @media(max-width:760px) {
+            .sidebar {
+                transform:translateX(-100%);
+                transition:transform .2s ease;
+                box-shadow:10px 0 30px #07162b33;
+            }
+
+            .sidebar.open { transform:translateX(0); }
+            .main-area { margin-left:0; }
+            .mobile-toggle { display:grid; }
+
+            .topbar {
+                height:62px;
+                padding:0 15px;
+            }
+
+            .topbar-actions .top-link { display:none; }
+
+            .content { padding:22px 15px 34px; }
+            .welcome { flex-direction:column; }
+            h1 { font-size:23px; }
+            .actions { width:100%; }
+            .kpis { gap:9px; }
+            .kpi { padding:13px; }
+            .kpi-value { font-size:22px; }
+            .panel { padding:15px; }
+            .panel-head { flex-direction:column; }
+        }
+
+        @media(max-width:430px) {
+            .kpis { grid-template-columns:1fr; }
+            .actions .button { flex:1; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <a class="brand" href="{{ url_for('user.home') }}">
+            <span class="brand-mark">B</span>
+            <span>
+                <span class="brand-name">BIZZANALATICS</span>
+                <span class="brand-sub">BUSINESS ADVISORY</span>
+            </span>
+        </a>
+
+        <section>
+            <p class="nav-section-label">WORKSPACE</p>
+
+            <nav class="nav-list" aria-label="Workspace navigation">
+                <a class="nav-link" href="{{ url_for('user.home') }}">
+                    <span class="nav-icon">⌂</span>Home
+                </a>
+
+                <a class="nav-link active" href="{{ url_for('auth.dashboard') }}" aria-current="page">
+                    <span class="nav-icon">▦</span>Dashboard
+                </a>
+
+                <a class="nav-link" href="{{ url_for('browse.browse') }}">
+                    <span class="nav-icon">▤</span>Business listings
+                </a>
+
+                <a class="nav-link" href="{{ url_for('matching.matches') }}">
+                    <span class="nav-icon">◎</span>Buyer matching
+                </a>
+
+                <span class="nav-link nav-soon" title="Available in a later sprint">
+                    <span class="nav-icon">⇄</span>Deal room
+                </span>
+
+                <span class="nav-link nav-soon" title="Available in a later sprint">
+                    <span class="nav-icon">▣</span>Due diligence
+                </span>
+            </nav>
+        </section>
+
+        <section>
+            <p class="nav-section-label">ACCOUNT</p>
+
+            <nav class="nav-list" aria-label="Account navigation">
+                <a class="nav-link" href="{{ url_for('profile.profile') }}">
+                    <span class="nav-icon">◉</span>Profile
+                </a>
+
+                <a class="nav-link" href="{{ url_for('user.help') }}">
+                    <span class="nav-icon">?</span>Help & support
+                </a>
+
+                <a class="nav-link" href="{{ url_for('user.contact') }}">
+                    <span class="nav-icon">✉</span>Contact us
+                </a>
+            </nav>
+        </section>
+
+        <div class="sidebar-user">
+            <div class="avatar">
+                {% if current_user.get('avatar') %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/avatars/' ~ current_user['avatar']) }}"
+                        alt="Profile photo"
+                    >
+                {% else %}
+                    {{ (current_user['name'].split()|map('first')|join('')|upper)[:2] }}
+                {% endif %}
+            </div>
+
+            <div class="user-meta">
+                <strong>{{ current_user['name']|e }}</strong>
+                <small>{{ current_user['email']|e }}</small>
+            </div>
+
+            <form method="post" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ form_token }}">
+                <button class="logout" type="submit" aria-label="Log out" title="Log out">↪</button>
+            </form>
+        </div>
+
+    </aside>
+
+    <div class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button
+                    class="icon-button mobile-toggle"
+                    id="menuToggle"
+                    type="button"
+                    aria-label="Toggle navigation"
+                    aria-expanded="false"
+                >☰</button>
+
+                <div class="breadcrumb">
+                    Workspace&nbsp; / &nbsp;<strong>Dashboard</strong>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <a class="top-link" href="{{ url_for('user.about') }}">About</a>
+                <a class="top-link" href="{{ url_for('user.help') }}">Help centre</a>
+                <a class="top-link" href="{{ url_for('user.contact') }}">Contact</a>
+
+                <div class="avatar">
+                    {% if current_user.get('avatar') %}
+                        <img
+                            src="{{ url_for('static', filename='uploads/avatars/' ~ current_user['avatar']) }}"
+                            alt="Profile photo"
+                        >
+                    {% else %}
+                        {{ (current_user['name'].split()|map('first')|join('')|upper)[:2] }}
+                    {% endif %}
+                </div>
+            </div>
+
+        </header>
+
+        <main class="content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-list" role="status">
+                        {% for category, message in messages %}
+                            <div class="flash {{ 'error' if category == 'error' else '' }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="welcome">
+                <div>
+                    <span class="eyebrow">EXECUTIVE OVERVIEW</span>
+                    <h1>Welcome back, {{ current_user['name']|e }}</h1>
+                    <p>Your business advisory workspace at a glance.</p>
+                </div>
+
+                <div class="actions">
+                    <a class="button button-secondary" href="{{ url_for('browse.browse') }}">
+                        Explore marketplace <span>↗</span>
+                    </a>
+
+                    <a class="button button-primary" href="{{ url_for('browse.browse') }}">
+                        Browse businesses <span>→</span>
+                    </a>
+                </div>
+            </section>
+
+            {% if db_error %}
+
+                <div class="alert" role="alert">
+                    <strong>Your dashboard is temporarily unavailable.</strong>
+                    <p>
+                        We could not retrieve the latest information from the database.
+                        Please check the MySQL connection and try again.
+                    </p>
+                </div>
+
+            {% else %}
+
+                <section class="kpis" aria-label="Business marketplace summary">
+
+                    <article class="card kpi">
+                        <div class="kpi-head">
+                            Verified businesses
+                            <span class="kpi-icon">▤</span>
+                        </div>
+
+                        <strong class="kpi-value">{{ summary.total }}</strong>
+                        <small>Currently available to browse</small>
+                    </article>
+
+                    <article class="card kpi">
+                        <div class="kpi-head">
+                            Combined asking value
+                            <span class="kpi-icon">◈</span>
+                        </div>
+
+                        <strong class="kpi-value">{{ summary.total_ask }}</strong>
+                        <small>Across verified listings</small>
+                    </article>
+
+                    <article class="card kpi">
+                        <div class="kpi-head">
+                            Average asking price
+                            <span class="kpi-icon">↗</span>
+                        </div>
+
+                        <strong class="kpi-value">{{ summary.average_ask }}</strong>
+                        <small>Per verified business</small>
+                    </article>
+
+                </section>
+
+                <section class="dashboard-grid">
+
+                    <article class="card panel">
+
+                        <div class="panel-head">
+                            <div>
+                                <h2>Latest listings</h2>
+                                <p class="panel-sub">Recently added verified opportunities</p>
+                            </div>
+
+                            <a class="text-link" href="{{ url_for('browse.browse') }}">
+                                View marketplace →
+                            </a>
+                        </div>
+
+                        {% if latest %}
+
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>BUSINESS</th>
+                                            <th>INDUSTRY</th>
+                                            <th>LOCATION</th>
+                                            <th>ASKING PRICE</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% for row in latest %}
+                                            <tr>
+                                                <td>
+                                                    <a
+                                                        class="company"
+                                                        href="{{ url_for('browse.detail', listing_id=row.id) }}"
+                                                    >
+                                                        {{ row.name|e }}
+                                                    </a>
+                                                </td>
+
+                                                <td>{{ row.industry|e }}</td>
+                                                <td>{{ row.location|e }}</td>
+                                                <td class="price">{{ row.ask|e }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty">
+                                <span class="empty-icon">▤</span>
+                                <strong>No verified businesses yet</strong>
+                                <p>Newly approved listings will appear here.</p>
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                    <article class="card panel">
+
+                        {% if current_user['role'] == 'buyer' %}
+
+                            <div class="panel-head">
+                                <div>
+                                    <h2>Your best matches</h2>
+                                    <p class="panel-sub">Based on your saved buyer preferences</p>
+                                </div>
+
+                                <a class="text-link" href="{{ url_for('matching.matches') }}">
+                                    All matches →
+                                </a>
+                            </div>
+
+                            {% if top_matches %}
+
+                                <div class="match-list">
+                                    {% for match in top_matches %}
+
+                                        <a
+                                            class="match"
+                                            href="{{ url_for('browse.detail', listing_id=match.id) }}"
+                                        >
+                                            <span class="match-score">{{ match.score }}%</span>
+
+                                            <span class="match-info">
+                                                <strong>{{ match.name|e }}</strong>
+                                                <small>{{ match.industry|e }} · {{ match.ask|e }}</small>
+                                            </span>
+
+                                            <span class="match-arrow">↗</span>
+                                        </a>
+
+                                    {% endfor %}
+                                </div>
+
+                            {% else %}
+
+                                <div class="empty">
+                                    <span class="empty-icon">◎</span>
+                                    <strong>No buyer matches to show</strong>
+
+                                    <p>
+                                        Set your preferences or check again when more
+                                        verified businesses are listed.
+                                    </p>
+
+                                    <a
+                                        class="button button-primary"
+                                        href="{{ url_for('matching.matches') }}"
+                                    >
+                                        Manage preferences
+                                    </a>
+                                </div>
+
+                            {% endif %}
+
+                        {% elif seller_numbers %}
+
+                            <div class="panel-head">
+                                <div>
+                                    <h2>Interested buyers</h2>
+                                    <p class="panel-sub">
+                                        Potential buyers matched to your portfolio
+                                    </p>
+                                </div>
+
+                                <a class="text-link" href="{{ url_for('matching.matches') }}">
+                                    Open matching →
+                                </a>
+                            </div>
+
+                            <div class="seller-summary">
+                                <strong>{{ seller_numbers.buyers }}</strong>
+                                <span>
+                                    distinct buyer profiles matched to your business listings
+                                </span>
+                            </div>
+
+                            <p class="panel-sub" style="margin-top:13px;line-height:1.7">
+                                Matching results are calculated from saved buyer preferences
+                                and your business records.
+                            </p>
+
+                        {% else %}
+
+                            <div class="panel-head">
+                                <div>
+                                    <h2>Workspace shortcuts</h2>
+                                    <p class="panel-sub">
+                                        Continue with a core platform activity
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="shortcuts">
+                                <a href="{{ url_for('browse.browse') }}">
+                                    Browse businesses <span>→</span>
+                                </a>
+
+                                <a href="{{ url_for('profile.profile') }}">
+                                    Manage your profile <span>→</span>
+                                </a>
+
+                                <a href="{{ url_for('user.help') }}">
+                                    Help and support <span>→</span>
+                                </a>
+                            </div>
+
+                        {% endif %}
+
+                    </article>
+
+                </section>
+
+            {% endif %}
+
+            <footer class="footer">
+                © 2026 BIZZANALATICS · Business sales and acquisitions advisory
+            </footer>
+
+        </main>
+
+    </div>
+</div>
+
+<script>
+    (function () {
+        const sidebar = document.getElementById("sidebar");
+        const toggle = document.getElementById("menuToggle");
+
+        if (sidebar && toggle) {
+
+            toggle.addEventListener("click", function () {
+                const isOpen = sidebar.classList.toggle("open");
+                toggle.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            document.addEventListener("click", function (event) {
+                if (
+                    window.innerWidth <= 760 &&
+                    sidebar.classList.contains("open") &&
+                    !sidebar.contains(event.target) &&
+                    !toggle.contains(event.target)
+                ) {
+                    sidebar.classList.remove("open");
+                    toggle.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            window.addEventListener("resize", function () {
+                if (window.innerWidth > 760) {
+                    sidebar.classList.remove("open");
+                    toggle.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
+    })();
+</script>
+
+</body>
+</html>

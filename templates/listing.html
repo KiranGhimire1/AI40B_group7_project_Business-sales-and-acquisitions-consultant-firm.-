@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ listing.title }}</h1>
+  <p>{{ listing.category }} &middot; {{ listing.location }} &middot; listed by {{ listing.seller_name }}</p>
+</div>
+
+<section class="panel stack">
+  <div class="stat__value">{{ currency }} {{ '{:,.0f}'.format(listing.price) }}</div>
+  {% if not listing.is_active %}<p><span class="pill">Sold</span></p>{% endif %}
+  <p class="prewrap">{{ listing.description }}</p>
+</section>
+
+<section class="panel stack">
+  <div class="field">
+    <label for="share_link">Share link <span class="muted">(anyone with it can view this listing)</span></label>
+    <input id="share_link" type="text" value="{{ share_link }}" readonly>
+  </div>
+  <button class="btn btn--primary" type="button" data-copy="share_link">Copy link</button>
+</section>
+
+{% if not current_user %}
+<p class="panel stack"><a href="{{ url_for('auth.login') }}">Log in</a> or <a href="{{ url_for('auth.register') }}">create an account</a> to contact the seller.</p>
+{% elif listing.seller_id != current_user.id and listing.is_active %}
+<form class="panel stack" method="post" action="{{ url_for('listing.contact', listing_id=listing.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="field">
+    <label for="body">Message the seller</label>
+    <textarea id="body" name="body" rows="3" maxlength="1000" required>Hello, I am interested in this business.</textarea>
+  </div>
+  <button class="btn btn--primary" type="submit">Send and start a deal</button>
+</form>
+{% endif %}
+{% endblock %}
