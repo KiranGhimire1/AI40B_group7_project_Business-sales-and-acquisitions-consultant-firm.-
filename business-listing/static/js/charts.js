@@ -32,7 +32,11 @@
       const next = points.findIndex((p) => p.forecast);
       this.known = next < 0 ? points.length : next;  // how many points have really happened
       this.draw();
-      new ResizeObserver(() => { if (el.clientWidth !== this.width) this.draw(); }).observe(el);
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(() => {
+          if (el.clientWidth !== this.width) this.draw();
+        }).observe(el);
+      }
       el.addEventListener("pointermove", (e) => this.point(e));
       el.addEventListener("pointerleave", () => this.leave());
       drawWhenSeen(el);
