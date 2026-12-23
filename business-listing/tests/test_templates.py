@@ -162,3 +162,45 @@ class AjaxSubmissionSafetyTest(unittest.TestCase):
             "finally {\n        this.isSubmitting = false;",
             script,
         )
+
+
+class ApiResponseSafetyTest(unittest.TestCase):
+    def setUp(self):
+        self.script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+    def test_invalid_json_is_replaced_with_safe_response(self):
+        self.assertIn("data = await res.json();", self.script)
+        self.assertIn("data = null;", self.script)
+        self.assertIn(
+            'message: "Unexpected server response."',
+            self.script,
+        )
+
+    def test_non_object_json_responses_are_rejected(self):
+        self.assertIn(
+            'typeof data !== "object"',
+            self.script,
+        )
+        self.assertIn("Array.isArray(data)", self.script)
+        self.assertIn("!data ||", self.script)
+
+    def test_ajax_forms_handle_http_errors_separately(self):
+        self.assertIn(
+            "const { status, data } = await Api.post",
+            self.script,
+        )
+        self.assertIn(
+            "status < 200 || status >= 300",
+            self.script,
+        )
+        self.assertIn(
+            "The server could not complete your request. Please try again.",
+            self.script,
+        )
+
+    def test_expired_sessions_keep_existing_login_redirect(self):
+        self.assertIn("if (res.status === 401)", self.script)
+        self.assertIn('"/login?next="', self.script)
+        self.assertIn("return { status: 401, data: { ok: false } };", self.script)
