@@ -179,6 +179,79 @@ class Validator:
         cls._number(errors, data, "amount", 1)
         return errors
 
+    # ---------- daily records ----------
+    @classmethod
+    def _day(cls, errors, data, key):
+        """A date like 2026-12-23 that is not in the future."""
+        try:
+            day = date.fromisoformat(cls._text(data, key))
+        except ValueError:
+            errors[key] = "Choose a date."
+            return
+        if not date(2000, 1, 1) <= day <= date.today():
+            errors[key] = "Choose a date that is not in the future."
+
+    @classmethod
+    def _choice(cls, errors, data, key, options):
+        if cls._text(data, key) not in {str(option) for option in options}:
+            errors[key] = "Choose one from the list."
+
+    @classmethod
+    def product(cls, data):
+        errors = {}
+        cls._length(errors, data, "name", 2, 80, "Name the product (2-80 characters).")
+        cls._number(errors, data, "unit_price", 1, 10 ** 9)
+        cls._number(errors, data, "unit_cost", 0, 10 ** 9)
+        cls._number(errors, data, "stock", 0, 10 ** 7, whole=True)
+        cls._number(errors, data, "lead_days", 0, 365, whole=True)
+        return errors
+
+    @classmethod
+    def restock(cls, data, product_ids):
+        errors = {}
+        cls._choice(errors, data, "product_id", product_ids)
+        cls._number(errors, data, "quantity", 1, 10 ** 6, whole=True)
+        return errors
+
+    @classmethod
+    def sale(cls, data, product_ids, channels, payments):
+        errors = cls.restock(data, product_ids)
+        cls._choice(errors, data, "channel", channels)
+        cls._choice(errors, data, "payment_method", payments)
+        cls._day(errors, data, "sold_on")
+        return errors
+
+    @classmethod
+    def ad_spend(cls, data, platforms):
+        errors = {}
+        cls._choice(errors, data, "platform", platforms)
+        cls._day(errors, data, "spent_on")
+        cls._number(errors, data, "amount", 1, 10 ** 9)
+        cls._number(errors, data, "clicks", 0, 10 ** 8, whole=True)
+        return errors
+
+    @classmethod
+    def email_campaign(cls, data):
+        errors = {}
+        cls._length(errors, data, "subject", 2, 120, "Write the subject (2-120 characters).")
+        cls._day(errors, data, "sent_on")
+        limit = cls._number(errors, data, "sent", 1, 10 ** 8, whole=True)
+        for key, larger in (("delivered", "sent"), ("opened", "delivered"), ("clicked", "opened")):
+            count = cls._number(errors, data, key, 0, 10 ** 8, whole=True)
+            if count is not None and limit is not None and count > limit:
+                errors[key] = f"This cannot be more than the number {larger}."
+            limit = count
+        return errors
+
+    @classmethod
+    def store_review(cls, data):
+        errors = {}
+        cls._choice(errors, data, "rating", range(1, 6))
+        cls._day(errors, data, "reviewed_on")
+        if len(cls._text(data, "comment")) > 300:
+            errors["comment"] = "Keep it under 300 characters."
+        return errors
+
     # ---------- converting clean input ----------
     @staticmethod
     def to_number(value, whole=False):
