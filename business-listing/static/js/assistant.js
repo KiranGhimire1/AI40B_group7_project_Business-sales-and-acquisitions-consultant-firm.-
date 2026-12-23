@@ -165,14 +165,24 @@
         (level) => this.button.style.setProperty("--level", level.toFixed(2)),
       );
       this.button.hidden = this.languageButton.hidden = false;
-      this.setLanguage(localStorage.getItem("voice-language") === "ne" ? "ne" : "en");
+      let savedLanguage = "en";
+      try {
+        savedLanguage = localStorage.getItem("voice-language") === "ne" ? "ne" : "en";
+      } catch {
+        // Voice controls remain available when browser storage is blocked.
+      }
+      this.setLanguage(savedLanguage);
       this.button.addEventListener("click", () => (this.listening ? this.recorder.stop() : this.listen()));
       this.languageButton.addEventListener("click", () => this.setLanguage(this.language === "en" ? "ne" : "en"));
     }
 
     setLanguage(language) {
       this.language = language;
-      localStorage.setItem("voice-language", language);
+      try {
+        localStorage.setItem("voice-language", language);
+      } catch {
+        // The selected language still applies for this page session.
+      }
       this.languageButton.textContent = language === "ne" ? "Nepali" : "English";
       this.languageButton.setAttribute("aria-label", `You speak ${this.languageButton.textContent}. Press to change.`);
     }
