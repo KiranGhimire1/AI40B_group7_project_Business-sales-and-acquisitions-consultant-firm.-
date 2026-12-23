@@ -9,34 +9,34 @@
     <p class="auth-card__sub">It takes less than a minute.</p>
     <div class="field {{ 'has-error' if errors.get('full_name') }}">
       <label for="full_name">Full name</label>
-      <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ form.get('full_name', '') }}">
-      <small class="field__error">{{ errors.get('full_name', '') }}</small>
+      <input id="full_name" name="full_name" type="text" autocomplete="name" required aria-invalid="{{ 'true' if errors.get('full_name') else 'false' }}" aria-describedby="full_name-error" value="{{ form.get('full_name', '') }}">
+      <small class="field__error" id="full_name-error" role="alert">{{ errors.get('full_name', '') }}</small>
     </div>
     <div class="field {{ 'has-error' if errors.get('email') }}">
       <label for="email">Email address</label>
-      <input id="email" name="email" type="email" autocomplete="email" required value="{{ form.get('email', '') }}">
-      <small class="field__error">{{ errors.get('email', '') }}</small>
+      <input id="email" name="email" type="email" autocomplete="email" required aria-invalid="{{ 'true' if errors.get('email') else 'false' }}" aria-describedby="email-error" value="{{ form.get('email', '') }}">
+      <small class="field__error" id="email-error" role="alert">{{ errors.get('email', '') }}</small>
     </div>
     <div class="field {{ 'has-error' if errors.get('role') }}">
       <label for="role">I am a</label>
-      <select id="role" name="role">
+      <select id="role" name="role" aria-invalid="{{ 'true' if errors.get('role') else 'false' }}" aria-describedby="role-error">
         {% for key, label in roles.items() %}<option value="{{ key }}" {{ 'selected' if form.get('role') == key }}>{{ label }}</option>{% endfor %}
       </select>
-      <small class="field__error">{{ errors.get('role', '') }}</small>
+      <small class="field__error" id="role-error" role="alert">{{ errors.get('role', '') }}</small>
     </div>
     <div class="field {{ 'has-error' if errors.get('password') }}">
       <label for="password">Password</label>
       <div class="input-group">
-        <input id="password" name="password" type="password" autocomplete="new-password" required data-strength="strength">
-        <button type="button" class="input-group__btn" data-toggle-password="password">Show</button>
+        <input id="password" name="password" type="password" autocomplete="new-password" required aria-invalid="{{ 'true' if errors.get('password') else 'false' }}" aria-describedby="password-error" data-strength="strength">
+        <button type="button" class="input-group__btn" data-toggle-password="password" aria-controls="password" aria-label="Show password">Show</button>
       </div>
       <div class="meter meter--strength" id="strength" aria-hidden="true"><i></i></div>
-      <small class="field__error">{{ errors.get('password', '') }}</small>
+      <small class="field__error" id="password-error" role="alert">{{ errors.get('password', '') }}</small>
     </div>
     <div class="field {{ 'has-error' if errors.get('confirm_password') }}">
       <label for="confirm_password">Confirm password</label>
-      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required>
-      <small class="field__error">{{ errors.get('confirm_password', '') }}</small>
+      <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" required aria-invalid="{{ 'true' if errors.get('confirm_password') else 'false' }}" aria-describedby="confirm_password-error">
+      <small class="field__error" id="confirm_password-error" role="alert">{{ errors.get('confirm_password', '') }}</small>
     </div>
     <button class="btn btn--primary btn--block" type="submit">Create account</button>
     <p class="auth-card__switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>

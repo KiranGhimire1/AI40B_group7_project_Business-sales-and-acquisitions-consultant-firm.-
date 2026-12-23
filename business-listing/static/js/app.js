@@ -152,9 +152,11 @@
     constructor(btn) {
       btn.addEventListener("click", () => {
         const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
         const show = input.type === "password";
         input.type = show ? "text" : "password";
         btn.textContent = show ? "Hide" : "Show";
+        btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
       });
     }
   }
