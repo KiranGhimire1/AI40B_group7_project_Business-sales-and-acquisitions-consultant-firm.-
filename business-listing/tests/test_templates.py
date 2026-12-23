@@ -204,3 +204,22 @@ class ApiResponseSafetyTest(unittest.TestCase):
         self.assertIn("if (res.status === 401)", self.script)
         self.assertIn('"/login?next="', self.script)
         self.assertIn("return { status: 401, data: { ok: false } };", self.script)
+
+class DashboardTipReliabilityTest(unittest.TestCase):
+    def setUp(self):
+        self.script = (
+            TEMPLATES.parent / "static" / "js" / "dashboard.js"
+        ).read_text(encoding="utf-8")
+
+    def test_tip_toggle_prevents_duplicate_requests(self):
+        self.assertIn("if (btn.disabled) return;", self.script)
+
+    def test_tip_button_is_restored_in_finally(self):
+        self.assertIn(
+            "finally {\n        btn.disabled = false;",
+            self.script,
+        )
+
+    def test_tip_toggle_handles_failed_responses(self):
+        self.assertIn("Could not update that fix.", self.script)
+        self.assertIn("Network problem. Please try again.", self.script)

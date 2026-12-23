@@ -320,18 +320,32 @@
 
     async toggleTip(code, btn) {
       const App = window.App;
+
+      if (btn.disabled) return;
+
       btn.disabled = true;
+
       try {
-        const res = await App.Api.post("/api/tips/" + encodeURIComponent(code) + "/toggle", {});
+        const res = await App.Api.post(
+          "/api/tips/" + encodeURIComponent(code) + "/toggle",
+          {}
+        );
+
         if (res.data && res.data.ok) {
           App.Toast.show(res.data.message, "success");
           this.update(res.data.data);
         } else {
-          App.Toast.show((res.data && res.data.message) || "Could not update that fix.", "error");
-          btn.disabled = false;
+          App.Toast.show(
+            (res.data && res.data.message) || "Could not update that fix.",
+            "error"
+          );
         }
       } catch (err) {
-        App.Toast.show("Network problem. Please try again.", "error");
+        App.Toast.show(
+          "Network problem. Please try again.",
+          "error"
+        );
+      } finally {
         btn.disabled = false;
       }
     }
