@@ -1,7 +1,7 @@
 """US-16 Calendar: meeting rules and database access (kept out of the routes)."""
 from datetime import datetime, timezone
 
-from database.db import query_all
+from database.db import execute, insert, now_iso, query_all, query_one
 
 STATUSES = ("scheduled", "rescheduled", "cancelled")
 
@@ -61,3 +61,28 @@ def list_meetings(user, start=None, end=None):
         args.append(fmt_dt(parse_dt(end)))
     sql += " ORDER BY start_at, id"
     return [to_dict(row, user["id"]) for row in query_all(sql, args)]
+
+
+
+
+def parse_range(data):
+    start, end = parse_dt(data.get("start_at")), parse_dt(data.get("end_at"))
+    if end <= start:
+        raise MeetingError("The meeting must end after it starts.")
+    return start, end
+
+
+# ---------------------------------------------------------------- writing
+def _reload(meeting_id, owner_id):
+    return to_dict(query_one("SELECT * FROM meetings WHERE id = ?", (meeting_id,)), owner_id)
+
+
+def create_meeting(owner_id, fields):
+    ts = now_iso()
+    new_id = insert(
+        """INSERT INTO meetings (owner_id, title, description, attendee_email,
+                                 start_at, end_at, status, created_at, updated_at)
+           VALUES (?,?,?,?,?,?, 'scheduled', ?, ?)""",
+        (owner_id, fields["title"], fields["description"], fields["attendee_email"],
+         fmt_dt(fields["start_at"]), fmt_dt(fields["end_at"]), ts, ts))
+    return _reload(new_id, owner_id)

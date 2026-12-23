@@ -108,3 +108,34 @@ def test_list_starts_empty_and_rejects_bad_range(app):
     c = client_for(app, "cal@example.com")
     assert c.get("/api/meetings").get_json() == {"meetings": []}
     assert c.get("/api/meetings?start=nonsense").status_code == 400
+    
+    
+
+
+# ---------------------------------------------------------------- create
+def test_create_then_list(app):
+    c = client_for(app, "cal@example.com")
+    resp = call(c, "post", "/api/meetings", payload(title="Valuation review"))
+    assert resp.status_code == 201
+    made = resp.get_json()["meeting"]
+    assert made["title"] == "Valuation review" and made["status"] == "scheduled"
+    listed = c.get("/api/meetings").get_json()["meetings"]
+    assert [m["id"] for m in listed] == [made["id"]]
+
+
+def test_create_needs_title_and_sensible_times(app):
+    c = client_for(app, "cal@example.com")
+    assert call(c, "post", "/api/meetings", payload(title="  ")).status_code == 400
+    start, end = future()
+    assert call(c, "post", "/api/meetings", payload(start_at=end, end_at=start)).status_code == 400
+    assert call(c, "post", "/api/meetings", payload(start_at="soon")).status_code == 400
+
+
+def test_list_filters_by_date_range(app):
+    c = client_for(app, "cal@example.com")
+    call(c, "post", "/api/meetings", payload(title="Soon"))
+    start, end = future(hours=24 * 30)
+    call(c, "post", "/api/meetings", payload(title="Later", start_at=start, end_at=end))
+    window_start, window_end = future(hours=24 * 29, length=48)
+    found = c.get(f"/api/meetings?start={window_start}&end={window_end}").get_json()["meetings"]
+    assert [m["title"] for m in found] == ["Later"]

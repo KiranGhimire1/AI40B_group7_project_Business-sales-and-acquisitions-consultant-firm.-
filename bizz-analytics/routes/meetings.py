@@ -28,3 +28,22 @@ def api_list():
     except ms.MeetingError as exc:
         return _error(str(exc))
     return jsonify(meetings=rows)
+
+
+
+# ---------------------------------------------------------------- create
+@bp.post("/api/meetings")
+@login_required
+def api_create():
+    data = request.get_json(silent=True) or {}
+    title = str(data.get("title") or "").strip()
+    if not title:
+        return _error("A title is required.")
+    try:
+        start, end = ms.parse_range(data)
+    except ms.MeetingError as exc:
+        return _error(str(exc))
+    fields = {"title": title, "description": str(data.get("description") or ""),
+              "attendee_email": str(data.get("attendee_email") or ""),
+              "start_at": start, "end_at": end}
+    return jsonify(meeting=ms.create_meeting(g.user["id"], fields)), 201
