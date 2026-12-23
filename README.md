@@ -17,10 +17,23 @@ The rest of this page describes the team's earlier work in the main folder.
 
 ---
 
-<!-- <<<<<<< HEAD
-# AI40B_group7_project_Business-sales-and-acquisitions-consultant-firm.-
-=======
-# Bizz Analytics - Sprint 1 (US-03 Profile Management, US-30 Logout)
+## What is in each folder
+
+| Folder | What it is |
+|---|---|
+| [`business-listing`](business-listing) | **The final app** |
+| [`bizz-analytics`](bizz-analytics) | Calendar and meetings, secure documents, listings, admin |
+| [`bizz-analytics-mvc`](bizz-analytics-mvc) | Consultants, reviews, support tickets, watchlist, valuation, analytics |
+| [`sprint4`](sprint4) | Due diligence, buyer matching, quality tests |
+| [`sprint5`](sprint5) | Sprint 5 work |
+| main folder | Search, deals and messaging |
+
+Every app keeps to its own folder. **Please put new work in the folder of its app**, not in a second `app` folder,
+so that branches do not clash again.
+
+---
+
+# Main folder: Bizz Analytics
 
 Python + Flask, **MVC**, **OOP**, and **plain MySQL 8.0** (MySQL Workbench 8.0 CE).
 No ORM, no SQLite.
@@ -91,21 +104,3 @@ Open http://127.0.0.1:5000, click **Create an account**, then sign in.
 | `Unknown database 'bizz_analytics'` | Run `schema.sql` in Workbench first |
 | `Access denied for user 'root'` | Wrong password in `config.py` |
 | `ModuleNotFoundError: mysql` | Activate the venv and run `pip install -r requirements.txt` |
->>>>>>> feature/kiran-bizz-analytics -->
-
-# Bizz Analytics
-
-Business sales and acquisitions consultant firm project.
-
-## Features
-- User authentication
-- Profile management
-- Business listings
-- Deals tracking
-- Messaging
-
-## How to run
-1. Create MySQL database using `database/schema.sql`
-2. Set password in `config.py`
-3. `pip install -r requirements.txt`
-4. `python app.py`
