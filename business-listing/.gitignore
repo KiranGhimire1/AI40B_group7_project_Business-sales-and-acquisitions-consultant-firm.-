@@ -8,3 +8,6 @@ __pycache__/
 .vscode/
 .secret_key
 ai_models/chronos-bolt-tiny/
+ai_models/all-MiniLM-L6-v2/
+ai_models/hear-*/
+ai_models/speak-*/

@@ -2,7 +2,7 @@
 import math
 from functools import lru_cache
 
-from ai_models.download import MODEL_FILE
+from ai_models.download import FORECAST_FILE
 
 
 class DemandForecaster:
@@ -29,6 +29,11 @@ class DemandForecaster:
         growth = recent / before if before else 1.0
         return level * min(max(growth, self.LOWEST), self.HIGHEST) ** 0.5 / 7
 
+    def weeks_ahead(self, weekly, count):
+        """The next weeks as {"low", "middle", "high"}. Simple maths gives one figure and no range."""
+        week = self.per_day(weekly) * 7
+        return [{"low": week, "middle": week, "high": week}] * count
+
 
 class ChronosForecaster(DemandForecaster):
     """Predicts with the Hugging Face model. Uses the simple maths above for products with little history."""
@@ -38,6 +43,7 @@ class ChronosForecaster(DemandForecaster):
     WEEKS_AHEAD = 6    # about as far as an order has to last
 
     def __init__(self, model):
+        self.__model = model
         self.__predict = lru_cache(maxsize=2000)(lambda weeks: model.predict(weeks)[:, :self.WEEKS_AHEAD].mean())
 
     def per_day(self, weekly_units):
@@ -47,13 +53,19 @@ class ChronosForecaster(DemandForecaster):
             return super().per_day(weekly_units)
         return max(float(self.__predict(weeks)), 0.0) / 7
 
+    def weeks_ahead(self, weekly, count):
+        if len(weekly) < self.FEWEST_WEEKS:
+            return super().weeks_ahead(weekly, count)
+        table = self.__model.predict(weekly)[:, :count].clip(min=0)  # rows go from cautious to hopeful
+        return [{"low": float(week[0]), "middle": float(week.mean()), "high": float(week[-1])} for week in table.T]
+
 
 @lru_cache(maxsize=1)
 def best_forecaster():
     """The AI model when its file and numpy are on this computer, otherwise the simple maths."""
     try:
         from services.chronos_model import ChronosModel
-        return ChronosForecaster(ChronosModel(MODEL_FILE))
+        return ChronosForecaster(ChronosModel(FORECAST_FILE))
     except (ImportError, OSError):
         return DemandForecaster()
 

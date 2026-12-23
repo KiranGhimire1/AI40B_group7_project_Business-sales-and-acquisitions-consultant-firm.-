@@ -4,10 +4,9 @@ The model reads a list of past numbers and predicts the next 64. It works on thi
 graphics card, and sends nothing anywhere. The steps follow the model's published code:
 https://github.com/amazon-science/chronos-forecasting
 """
-import json
-import struct
-
 import numpy as np
+
+from services.model_file import read_tables
 
 
 class ChronosModel:
@@ -21,18 +20,7 @@ class ChronosModel:
     BUCKETS, FARTHEST = 32, 128
 
     def __init__(self, path):
-        self.__weights = self.__read(path)
-
-    @staticmethod
-    def __read(path):
-        """A .safetensors file is a length, a JSON list of tables, then the numbers. It cannot hold code."""
-        data = path.read_bytes()
-        size = struct.unpack("<Q", data[:8])[0]
-        tables = json.loads(data[8:8 + size])
-        tables.pop("__metadata__", None)
-        return {name: np.frombuffer(data, "<f4", offset=8 + size + t["data_offsets"][0],
-                                    count=int(np.prod(t["shape"]))).reshape(t["shape"])
-                for name, t in tables.items()}
+        self.__weights = read_tables(path)
 
     # ---------- the parts of the network ----------
     def __norm(self, x, name):
