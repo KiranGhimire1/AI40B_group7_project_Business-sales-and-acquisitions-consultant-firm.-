@@ -4,11 +4,11 @@
   "use strict";
 
   const THINKING = 2600;  // the shortest time the thinking animation runs, in milliseconds
-  const REMEMBERED = 4;   // earlier questions sent along, so "and khalti?" makes sense
+  const REMEMBERED = 4;   // earlier questions and answers sent along, so "and khalti?" makes sense
   const NEPALI = /[\u0900-\u097f]/;
   const STEPS = {
-    en: ["Reading your question", "Looking through your sales", "Working out the answer"],
-    ne: ["प्रश्न पढ्दैछु", "तपाईंको बिक्री हेर्दैछु", "जवाफ निकाल्दैछु"],
+    en: ["Reading your message", "Thinking it through", "Writing the answer"],
+    ne: ["तपाईंको कुरा पढ्दैछु", "सोच्दैछु", "जवाफ लेख्दैछु"],
   };
 
   const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
@@ -71,7 +71,7 @@
       try {
         const { data } = await window.App.Api.post("/api/ask", { question, history });
         if (!data.ok) return { text: data.message || "Something went wrong. Please try again." };
-        this.history.push(question);
+        this.history.push([question, data.answer.text]);
         return data.answer;
       } catch (err) {
         return { text: "I could not reach the app. Check that it is running and try again." };

@@ -124,15 +124,19 @@ class DownloadTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             model = Model(Path(folder), "someone/model", "1", lambda _name: True)
             reply = unittest.mock.MagicMock()
-            reply.__enter__.return_value.read.return_value = data
+            reply.__enter__.return_value.read.side_effect = io.BytesIO(data).read
             with patch("urllib.request.urlopen", return_value=reply):
-                model.fetch((name, len(data), fingerprint or hashlib.sha256(data).hexdigest()))
+                try:
+                    model.fetch((name, len(data), fingerprint or hashlib.sha256(data).hexdigest()))
+                finally:
+                    self.left = [file.name for file in Path(folder).iterdir() if file.name != name]
             return (Path(folder) / name).read_bytes()
 
     def test_keeps_only_the_published_file(self):
         self.assertEqual(self.fetch(b"right"), b"right")
         with self.assertRaises(OSError):
             self.fetch(b"changed", fingerprint="0" * 64)
+        self.assertEqual(self.left, [], "nothing is left behind")
 
     def test_stays_inside_its_folder(self):
         with self.assertRaises(OSError):

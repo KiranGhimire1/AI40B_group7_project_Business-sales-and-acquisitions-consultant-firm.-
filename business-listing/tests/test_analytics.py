@@ -2,18 +2,20 @@
 import json
 import unittest
 from datetime import date, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy
 
 from app import create_app
+from controllers.overview_controller import OverviewController
 from database.setup import FOLDER, DatabaseSetup
 from models import Product, StoreReview
-from ai_models.download import FORECAST_FILE
+from ai_models.download import FORECAST_FILE, MEANING_FILE
 from ai_models.training_questions import ENGLISH, NEPALI, ROMAN
 from services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
 from services.assistant import Question
 from services.chronos_model import ChronosModel
+from services.conversation import Conversation, conversation
 from services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
 from services.stock_advisor import best_forecaster
 from services.topic_classifier import TopicClassifier
@@ -149,7 +151,7 @@ class AssistantTest(ReportCase):
     def setUp(self):
         super().setUp()
         self.assistant = Assistant(self.report)
-        self.words_only = Assistant(self.report, TopicClassifier)  # as on a computer without the downloads
+        self.words_only = Assistant(self.report, TopicClassifier, lambda: None)  # as on a computer without the downloads
 
     def test_understands_different_wordings(self):
         for text, topic in {
@@ -212,10 +214,62 @@ class AssistantTest(ReportCase):
         self.assertIn("a profit of Rs 5,900", answer["text"])
         self.assertIn({"label": "Profit", "value": "Rs 2,500"}, self.words_only.ask("profit from esewa")["facts"])
 
+    def test_profit_for_each_product(self):
+        rows = self.report.product_profits()
+        self.assertAlmostEqual(sum(r["profit"] for r in rows), self.report.profit)  # the adverts are shared out completely
+        self.assertEqual([r["profit"] for r in rows], sorted(r["profit"] for r in rows))
+        for text in ("can you show me how much loss we made from ads on any specific products?", "which products are losing money",
+                     "profit for each product", "विज्ञापनबाट कुन सामानमा घाटा भयो"):
+            self.assertEqual(self.words_only.topic_of(text), "ProductProfit", text)
+        self.assertIn("estimate", self.words_only.ask("which products lost money on ads")["text"])
+
+    def test_small_talk_goes_to_the_conversation(self):
+        talk = Mock()
+        talk.reply.return_value = "Not much, you?"
+        assistant = Assistant(self.report, TopicClassifier, lambda: talk, "Asha")
+        self.assertEqual(assistant.ask("yoyo what up", ["profit"], ["Rs 5,900"])["text"], "Not much, you?")
+        talk.reply.assert_called_once_with("yoyo what up", [("profit", "Rs 5,900")], "Asha")
+        self.assertIn("Rs 5,900", assistant.ask("What are my profits?")["text"])  # figures never come from the conversation
+        self.assertEqual(talk.reply.call_count, 1)
+        self.assertEqual(assistant.ask("and khalti?", ["profit from esewa", "haha nice"])["facts"][0]["value"], "Rs 400")
+        talk.reply.return_value = None
+        self.assertIn("look up in your sales", assistant.ask("yoyo what up")["text"])
+
+    @unittest.skipUnless(MEANING_FILE.exists(), "the model is not downloaded")
+    def test_tells_everyday_questions_from_business_ones(self):
+        for text in ("what should I do about a rude customer?", "suggest a good movie", "I'm stressed about money"):
+            self.assertIsNone(self.assistant.topic_of(text), text)
+
+    def test_without_the_conversation_it_says_what_it_can_do(self):
+        self.assertIn("only answer questions about your business", self.words_only.ask("yoyo what up")["text"])
+        self.assertIn("सन्चै", self.words_only.ask("के छ खबर")["text"])
+        self.assertIn("सन्चै", self.words_only.ask("k cha khabar")["text"])
+
     def test_periods(self):
         for text, days in {"profit": 30, "profit today": 1, "last week": 7, "last 90 days": 90, "in 2 weeks": 14,
                            "this year": 365, "last 5 years": 365}.items():
             self.assertEqual(Question(text, Assistant.KNOWN_WORDS).days, days, text)
+
+
+class ConversationTest(unittest.TestCase):
+    def test_finds_amounts_of_money(self):
+        self.assertEqual(Conversation.amounts("You made Rs 5,900. That is 2 lakh, or रु १०."), {"5900", "2", "10"})
+        self.assertEqual(Conversation.amounts("Everest is 8,849 metres high."), set())
+
+    def test_tidies_a_reply(self):
+        self.assertEqual(Conversation.tidy("**Hello** there! \U0001F600\nHow are you? I was"), "Hello there! How are you?")
+
+    def test_only_fitting_history_is_used(self):
+        tidy = OverviewController._OverviewController__earlier
+        self.assertEqual(tidy([["a", "b"], "x", ["a"], ["a", 1], ["a" * 400, "b"]]), [])
+        self.assertEqual(tidy([["a", "b" * 900]]), [("a", "b" * Assistant.LONGEST_REPLY)])
+        self.assertEqual(tidy("no list"), [])
+
+    @unittest.skipUnless(Conversation.is_ready(), "the model is not downloaded")
+    def test_the_real_model_talks(self):
+        talk = conversation()
+        self.assertTrue(talk.reply("Hello, how are you?"))
+        self.assertIn("Paris", talk.reply("What is the capital of France?"))
 
 
 class NepaliTest(unittest.TestCase):

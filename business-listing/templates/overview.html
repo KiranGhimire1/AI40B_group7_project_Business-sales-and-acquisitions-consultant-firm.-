@@ -19,7 +19,7 @@
     </template>
     <form class="ask__form" id="ask-form" autocomplete="off">
       <label class="sr-only" for="question">Ask about your business</label>
-      <input id="question" name="question" type="text" maxlength="{{ max_length }}" placeholder="Ask about profit, payments, stock, ads or emails" required autofocus>
+      <input id="question" name="question" type="text" maxlength="{{ max_length }}" placeholder="Ask about your business, or just chat" required autofocus>
       {% if can_listen %}
       <button class="ask__language" id="ask-language" type="button" title="Language you speak in" hidden>English</button>
       <button class="ask__mic" id="ask-mic" type="button" data-worklet="{{ url_for('static', filename='js/microphone.js') }}" aria-label="Ask by voice" aria-pressed="false" hidden>{{ icon('mic') }}</button>

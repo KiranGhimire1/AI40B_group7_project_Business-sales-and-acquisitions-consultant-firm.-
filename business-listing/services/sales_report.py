@@ -196,6 +196,22 @@ class SalesReport:
         rows = [{"key": key, "name": Sale.CHANNELS[key], **self.__ad_figures((key,))} for key in Sale.AD_CHANNELS]
         return sorted((r for r in rows if r["spend"]), key=lambda r: -r["roas"])
 
+    def product_profits(self, channels=None):
+        """What each product earned after its goods and its share of the adverts, the biggest loss first.
+        channels: only the sales from these. Advert spending is recorded for a platform, not for a product, so a
+        product carries the part of a platform's cost that matches its part of the sales there: an estimate.
+        A platform that sold nothing is shared out by all the sales counted here."""
+        rows = []
+        platforms = [p for p in self.ad_platforms if channels is None or p["key"] in channels]
+        everything = self.total(channels=channels)["revenue"]
+        for product in self.products:
+            sales = self.total(product_ids=(product.id,), channels=channels)
+            if sales["units"]:
+                adverts = sum(p["spend"] * self.total(product_ids=(product.id,), channels=(p["key"],))["revenue"] / p["revenue"]
+                              if p["revenue"] else p["spend"] * sales["revenue"] / everything for p in platforms)
+                rows.append({"product": product, **sales, "adverts": adverts, "profit": sales["profit"] - adverts})
+        return sorted(rows, key=lambda r: r["profit"])
+
     # ---------- profit ----------
     @cached_property
     def __ad_spend_before(self):

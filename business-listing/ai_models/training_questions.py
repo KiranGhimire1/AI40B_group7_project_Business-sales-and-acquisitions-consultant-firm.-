@@ -1,5 +1,5 @@
 """Questions we wrote to train the assistant: topic -> English, Nepali, and Nepali in English letters.
-"Other" is everything it should politely refuse. Run  python -m ai_models.train  after changing this file."""
+"Other" is everyday conversation: everything that is not about the figures. Run  python -m ai_models.train  after changing this file."""
 
 
 def lines(text):
@@ -50,9 +50,16 @@ ENGLISH = {name: lines(text) for name, text in {
         |what is behind the rise|what changed since last month|reason for the loss|why did sales go down|what pulled profit down|what went wrong|explain the difference from last month""",
     "Advice": """how can I make more profit|what should I do next|give me advice to improve my business|how do I grow my income|how can the business improve|tips for my shop|what would you do if you were me|ideas to earn more
         |suggest something|what should I focus on|how do I sell more|recommend the next step|help me increase sales|what is the best move now|how do I fix my business""",
+    "ProductProfit": """which products are losing money|how much loss did we make from ads on specific products|profit for each product|which items made a loss|are any products losing money on ads
+        |profit per product after adverts|show me the loss by product|which product did the ads lose money on|did any item cost more than it earned|break the profit down by product|which goods are not profitable
+        |ad losses on each item|which products are not worth advertising|profit by product this month|what products am I making a loss on|loss on individual products from facebook ads""",
     "Other": """what is the weather today|who won the match|tell me a joke|how do I cook rice|what is the capital of japan|write a poem|sing a song|what time is it|who are you|translate this to hindi|how far is the moon
         |who is the president|best movie to watch|how do I lose weight|what is the meaning of life|write python code|how old is the universe|recommend a book|how do I get to the airport|solve this maths problem
-        |play music|open youtube|how do I tie a tie|what is my name|book a flight|news today|how to make tea|define photosynthesis|tell me a story|what is two plus two""",
+        |play music|open youtube|how do I tie a tie|what is my name|book a flight|news today|how to make tea|define photosynthesis|tell me a story|what is two plus two|yo what is up|how are you|how is it going|how was your day|good morning|good night|I am bored|I am tired today|I feel sad|you are funny
+        |what can you do|are you a robot|who made you|do you like football|nice to meet you|let us just talk|can we chat|tell me something interesting|what should I eat for dinner|I had a long day|that is great|ok cool|haha|I love you
+        |write a birthday message for my mother|give me a name for my dog|how do I stay motivated|what do you think about nepal|tell me about mount everest|help me write a message to my friend|what is artificial intelligence
+        |how do I learn to code|explain gravity|what is your favourite colour|where should I go on holiday|write a caption for my photo|how do I talk to a difficult employee|what does entrepreneur mean|what should I do about a rude customer|how do I calm down an angry customer|how should I ask my boss for leave|what should I say in an interview
+        |my friend is angry with me what should I do|how do I hire good staff|give me tips for public speaking|I am stressed about money|I am worried about the future|money makes me anxious|I had a fight with a customer today|suggest a movie|recommend a good book""",
 }.items()}
 
 NEPALI = {name: lines(text) for name, text in {
@@ -93,10 +100,13 @@ NEPALI = {name: lines(text) for name, text in {
         |कम बिक्री हुनुको कारण के हो|आम्दानी किन घटेको""",
     "Advice": """नाफा कसरी बढाउने|मैले अब के गर्नुपर्छ|सल्लाह दिनुहोस्|व्यापार कसरी सुधार्ने|धेरै पैसा कसरी कमाउने|बिक्री कसरी बढाउने|मलाई सुझाव दिनुहोस्|अबको राम्रो कदम के हो
         |आम्दानी बढाउन के गर्ने|व्यापार बढाउन के गर्नुपर्छ|पसल राम्रो बनाउन के गरूँ""",
+    "ProductProfit": """कुन सामानमा घाटा भयो|कुन कुन सामानले घाटा दियो|हरेक सामानको नाफा कति छ|विज्ञापनबाट कुन सामानमा घाटा भयो|सामान अनुसार नाफा देखाऊ|कुनै सामानमा घाटा छ कि|कुन सामान बेचेर घाटा लाग्यो
+        |विज्ञापन गरेको कुन सामानले नाफा दिएन|प्रत्येक सामानको नाफा नोक्सान|सामान अनुसार घाटा कति|कुन वस्तुमा नोक्सान भयो|फेसबुक विज्ञापनले कुन सामानमा घाटा गरायो""",
     "Other": """आज मौसम कस्तो छ|नेपालको राजधानी कहाँ हो|एउटा गीत गाऊ|मलाई कथा सुनाऊ|भात कसरी पकाउने|कति बज्यो|तिम्रो नाम के हो|आज कुन दिन हो|फुटबल कसले जित्यो|प्रधानमन्त्री को हो|काठमाडौं कसरी जाने|चुट्किला सुनाऊ
         |सगरमाथा कति अग्लो छ|राम्रो फिल्म कुन हो|टाउको दुख्यो के गरौं|चिया कसरी बनाउने|आज समाचार के छ|मेरो साथी कहाँ छ
         |घाम लाग्छ|हिउँ पर्ने हो|बाहिर जाडो छ|नेपालमा कति प्रदेश छन्|संसारमा कति देश छन्|नेपालको जनसंख्या कति हो|सबैभन्दा लामो नदी कुन हो|सबैभन्दा ठूलो देश कुन हो|मलाई अंग्रेजी सिकाऊ|दुई र दुई कति हुन्छ|मेरो उमेर कति हो|तिमी को हौ|बस कति बजे आउँछ|दसैं कहिले हो|राम्रो होटल कहाँ छ|मोबाइल कसरी बनाउने|कुकुरले किन भुक्छ|गाडी कसरी चलाउने|आज छुट्टी छ|बिरामी भएँ के खाऊँ
-        |मौसम कस्तो छ|भोलिको मौसम कस्तो हुन्छ|पानी पर्दैछ""",
+        |मौसम कस्तो छ|भोलिको मौसम कस्तो हुन्छ|पानी पर्दैछ|के छ खबर|सन्चै हुनुहुन्छ|तपाईंलाई कस्तो छ|शुभ प्रभात|शुभ रात्री|मलाई अल्छी लाग्यो|आज धेरै थाकें|केही रमाइलो कुरा गरौं|तिमीलाई कसले बनायो|तिमी के के गर्न सक्छौ
+        |बेलुका के खाऊँ|मलाई केही राम्रो कुरा भन|साथीलाई जन्मदिनको सन्देश लेखिदेऊ|नेपालको बारेमा केही भन|सगरमाथाको बारेमा भन|कुरा गरौं न|ल ठीक छ|कस्तो रमाइलो""",
 }.items()}
 
 ROMAN = {name: lines(text) for name, text in {
@@ -119,5 +129,6 @@ ROMAN = {name: lines(text) for name, text in {
     "Forecast": "arko mahina kati bikri hola|aaune hapta kati bikri huncha|bhavishya ma bikri kasto hola|arko mahina ko anuman",
     "Why": "nafa kina ghatyo|bikri kina badhyo|kina kam bhayo|nafa ghatnu ko karan ke ho",
     "Advice": "nafa kasari badhaune|aba ke garnu parcha|sallah dinus|byapar kasari sudharne|bikri kasari badhaune|sujhab dinus",
-    "Other": "aaja mausam kasto cha|euta geet gau|malai katha sunau|kati bajyo|timro naam ke ho|bhat kasari pakaune|football kasle jityo|momo kasari banaune",
+    "ProductProfit": "kun saman ma ghata bhayo|kun saman le ghata diyo|saman anusar nafa dekhau|bigyapan bata kun saman ma ghata bhayo",
+    "Other": "k cha khabar|sanchai hunuhuncha|timi lai kasle banayo|malai alchi lagyo|aaja mausam kasto cha|euta geet gau|malai katha sunau|kati bajyo|timro naam ke ho|bhat kasari pakaune|football kasle jityo|momo kasari banaune",
 }.items()}
