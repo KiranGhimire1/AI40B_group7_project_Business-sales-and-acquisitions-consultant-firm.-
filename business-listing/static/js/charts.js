@@ -9,6 +9,11 @@
 
   // Charts draw themselves once they are on the screen (.is-seen in dashboard.css).
   function drawWhenSeen(el) {
+    if (typeof IntersectionObserver !== "function") {
+      el.classList.add("is-seen");
+      return;
+    }
+
     new IntersectionObserver((entries, observer) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       el.classList.add("is-seen");
