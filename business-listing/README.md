@@ -121,7 +121,16 @@ How one request to `/` moves through the MVC layers:
 3. `templates/landing.html` (view) loops over those objects to make the page.
 4. `static/js/landing/` adds behaviour: `i18n.js` (languages) and `main.js` (everything else).
 5. `static/js/backdrop.js` draws the background and the glass cards, here and on every page of the app. `Flight` moves the camera: it starts close on the summit, flies backwards down the valley and lands on a meadow by the river. The pictures are in `static/img/scene/`.
-6. `static/js/elephant.js` walks the elephant from the Rs 1,000 note through that meadow.
+6. `static/js/elephant.js` walks the elephant from the Rs 1,000 note through that meadow. `elephant-steps.webp` says how far each part of its body moves between two pictures, so the walk stays smooth.
+7. `static/js/power.js` picks one of three graphics levels, so the site also runs on weak computers:
+
+   | Level | For | What it does |
+   |---|---|---|
+   | full | a good graphics card | the whole moving scene behind glass cards |
+   | medium | small laptops and phones | the same scene with smaller pictures and simpler sums |
+   | light | no graphics card, 2 GB of memory or 2 cores | plain pictures that only move while you scroll, flat cards |
+
+   The site measures its own speed and goes down a level if the computer cannot keep up. To choose one yourself, add `?graphics=light` (or `medium`, `full`, `auto`) to any address.
 
 - **Prices:** set `PLAN_PRICES` in `config.py`.
 - **Text:** English is in `landing.html` and `landing_content.py`. Nepali is in `i18n.js` under the same key.

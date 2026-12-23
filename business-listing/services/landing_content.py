@@ -131,6 +131,6 @@ class LandingContent:
         """{name: path inside static/} for the photos that have been added so far."""
         found = {}
         for name in self.PHOTO_NAMES:
-            if os.path.exists(os.path.join(self.__static_folder, self.PHOTO_FOLDER, f"{name}.jpg")):
-                found[name] = f"img/landing/{name}.jpg"
+            if os.path.exists(os.path.join(self.__static_folder, self.PHOTO_FOLDER, f"{name}.webp")):
+                found[name] = f"img/landing/{name}.webp"
         return found

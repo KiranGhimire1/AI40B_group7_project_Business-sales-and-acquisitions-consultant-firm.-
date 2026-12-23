@@ -5,7 +5,6 @@
   "use strict";
 
   const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const PICTURES = document.getElementById("backdrop").dataset;     // kept here, as the canvas goes away without WebGL
 
   /* Draws any moment of the walk, also the ones between two pictures. A second picture says how far
      every part of the body moves from one step to the next, so a leg halfway between two steps is
@@ -110,13 +109,17 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
       8.6, 8.5, 8.4, 8.4, 8.3, 8.3, 8.1, 8.0, 8.0, 7.9, 8.2, 8.5, 8.7, 9.1, 9.4, 9.9, 10.3, 10.5, 10.6, 10.2, 9.7];
     static WALKED = Elephant.STRIDE.reduce((sums, step) => [...sums, sums[sums.length - 1] + step], [0]);
 
-    constructor(sheet, moves) {
+    /** Without `moves` it walks in plain steps, which needs no graphics card. */
+    constructor(sheet, moves = null) {
       this.sheet = sheet;
       this.canvas = document.createElement("canvas");
-      this.canvas.width = Elephant.WIDTH;
-      this.canvas.height = Elephant.HEIGHT;
+      this.canvas.width = moves ? Elephant.WIDTH : Elephant.WIDTH * 2 / 3;
+      this.canvas.height = moves ? Elephant.HEIGHT : Elephant.HEIGHT * 2 / 3;
       this.pen = this.canvas.getContext("2d");
+      this.pen.scale(this.canvas.width / Elephant.WIDTH, this.canvas.height / Elephant.HEIGHT);
       this.steps = 0;
+      if (!moves) return;
+      addEventListener("graphicschange", () => { if (window.Power.level === "light") this.body = null; });
       try {
         this.body = new Body(sheet, moves);
       } catch (error) {
@@ -124,7 +127,7 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
       }
     }
 
-    /** Loads the elephant with the addresses written on the backdrop canvas. */
+    /** Loads the elephant in the size this computer can take. */
     static async load() {
       const picture = (address) => new Promise((done, fail) => {
         const image = new Image();
@@ -132,7 +135,8 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
         image.onerror = () => fail(new Error("the elephant did not load"));
         image.src = address;
       });
-      return new Elephant(...await Promise.all([picture(PICTURES.elephant), picture(PICTURES.elephantSteps)]));
+      const names = window.Power.level === "light" ? ["elephant"] : ["elephant", "elephantSteps"];
+      return new Elephant(...await Promise.all(names.map((name) => picture(window.Power.picture(name)))));
     }
 
     walk(seconds) { this.steps += seconds * Elephant.STEPS_PER_SECOND; }
@@ -140,19 +144,21 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
     /** Distance walked, for an elephant drawn `width` wide. */
     distance(width) {
       const { STEPS, STRIDE, WALKED, WIDTH } = Elephant, now = Math.floor(this.steps), step = now % STEPS;
-      const walked = Math.floor(now / STEPS) * WALKED[STEPS] + WALKED[step] + STRIDE[step] * (this.steps - now);
+      const walked = Math.floor(now / STEPS) * WALKED[STEPS] + WALKED[step] + (this.body ? STRIDE[step] * (this.steps - now) : 0);
       return walked * width / WIDTH;
     }
 
     draw() {
-      const { pen } = this, { WIDTH, HEIGHT, STEPS, IN_A_ROW } = Elephant;
+      const { pen, sheet } = this, { WIDTH, HEIGHT, STEPS, IN_A_ROW } = Elephant, step = Math.floor(this.steps);
+      if (!this.body && step === this.drawn) return this.canvas;
+      this.drawn = step;
       pen.clearRect(0, 0, WIDTH, HEIGHT);
       this.shadow();
       if (this.body) {
-        pen.drawImage(this.body.draw(this.steps), 0, 0);
+        pen.drawImage(this.body.draw(this.steps), 0, 0, WIDTH, HEIGHT);
       } else {
-        const n = Math.floor(this.steps) % STEPS;
-        pen.drawImage(this.sheet, (n % IN_A_ROW) * WIDTH, Math.floor(n / IN_A_ROW) * HEIGHT, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT);
+        const n = step % STEPS, w = sheet.width / IN_A_ROW, h = sheet.height / Math.ceil(STEPS / IN_A_ROW);
+        pen.drawImage(sheet, (n % IN_A_ROW) * w, Math.floor(n / IN_A_ROW) * h, w, h, 0, 0, WIDTH, HEIGHT);
       }
       return this.canvas;
     }
@@ -249,7 +255,7 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
       this.elephant.draw();
       this.place.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
       if (CALM) return;
-      this.liftLetters(x + this.size * 0.55);
+      if (window.Power.level !== "light") this.liftLetters(x + this.size * 0.55);
       requestAnimationFrame((next) => this.frame(next));
     }
 
