@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="analytics-page"
+         id="analyticsPage"
+         data-api-url="{{ url_for('analytics.analytics_data') }}">
+
+    <header class="analytics-header">
+        <div>
+            <span class="analytics-eyebrow">BIZZ ANALYTICS / US-19</span>
+            <h1>Performance Analytics</h1>
+            <p>Understand listing engagement and inquiry performance.</p>
+        </div>
+        <span class="analytics-live">
+            <span class="analytics-live-dot"></span>
+            Live data
+        </span>
+    </header>
+
+    <section class="analytics-filters">
+        <form id="analyticsFilterForm">
+            <div class="analytics-filter-field">
+                <label for="startDate">Start date</label>
+                <input type="date" id="startDate" name="start_date"
+                       value="{{ analytics.filters.start_date }}">
+            </div>
+
+            <div class="analytics-filter-field">
+                <label for="endDate">End date</label>
+                <input type="date" id="endDate" name="end_date"
+                       value="{{ analytics.filters.end_date }}">
+            </div>
+
+            <div class="analytics-filter-field">
+                <label for="listingFilter">Listing</label>
+                <select id="listingFilter" name="listing_id">
+                    <option value="">All listings</option>
+                    {% for listing in analytics.available_listings %}
+                    <option value="{{ listing.id }}"
+                        {% if analytics.filters.listing_id == listing.id %}selected{% endif %}>
+                        {{ listing.business_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% if user['role'] == 'admin' %}
+            <div class="analytics-filter-field">
+                <label for="consultantFilter">Consultant</label>
+                <select id="consultantFilter" name="consultant_id">
+                    <option value="">All consultants</option>
+                    {% for consultant in analytics.available_consultants %}
+                    <option value="{{ consultant.id }}"
+                        {% if analytics.filters.consultant_id == consultant.id %}selected{% endif %}>
+                        {{ consultant.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="analytics-filter-actions">
+                <button type="submit" class="analytics-button">
+                    Apply filters
+                </button>
+                <button type="reset" id="resetAnalytics"
+                        class="analytics-reset-button">
+                    Reset
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <p id="analyticsMessage" class="analytics-message"
+       role="status" aria-live="polite"></p>
+
+    <section class="analytics-metrics" aria-label="Performance summary">
+        <article class="analytics-metric-card">
+            <span class="analytics-metric-label">Listing views</span>
+            <strong id="totalViews">
+                {{ "{:,}".format(analytics.summary.total_views) }}
+            </strong>
+            <span class="analytics-metric-description">
+                Recorded listing views
+            </span>
+        </article>
+
+        <article class="analytics-metric-card">
+            <span class="analytics-metric-label">Inquiries</span>
+            <strong id="totalInquiries">
+                {{ "{:,}".format(analytics.summary.total_inquiries) }}
+            </strong>
+            <span class="analytics-metric-description">
+                Genuine buyer inquiries
+            </span>
+        </article>
+
+        <article class="analytics-metric-card">
+            <span class="analytics-metric-label">Inquiry-to-view rate</span>
+            <strong id="conversionRate">
+                {{ analytics.summary.conversion_rate }}%
+            </strong>
+            <span class="analytics-metric-description">
+                Inquiries per 100 recorded views
+            </span>
+        </article>
+    </section>
+
+    <section class="analytics-chart-grid">
+        <article class="analytics-card analytics-chart-card">
+            <div class="analytics-card-heading">
+                <div>
+                    <h2>Activity over time</h2>
+                    <p>Listing views and inquiries by date</p>
+                </div>
+            </div>
+            <div class="analytics-chart-container">
+                <canvas id="activityChart"
+                        aria-label="Daily listing views and inquiries"
+                        role="img"></canvas>
+            </div>
+        </article>
+
+        <article class="analytics-card analytics-chart-card">
+            <div class="analytics-card-heading">
+                <div>
+                    <h2>Listing performance</h2>
+                    <p>Views compared with inquiries</p>
+                </div>
+            </div>
+            <div class="analytics-chart-container">
+                <canvas id="listingChart"
+                        aria-label="Listing views and inquiries comparison"
+                        role="img"></canvas>
+            </div>
+        </article>
+    </section>
+
+    <section class="analytics-card analytics-table-card">
+        <div class="analytics-card-heading">
+            <div>
+                <h2>Listing breakdown</h2>
+                <p>Performance for each listing in the selected period</p>
+            </div>
+            <span id="listingCount" class="analytics-count">
+                {{ analytics.listings|length }} listings
+            </span>
+        </div>
+
+        <div class="analytics-table-wrap">
+            <table class="analytics-table">
+                <thead>
+                    <tr>
+                        <th>Business listing</th>
+                        <th>Views</th>
+                        <th>Inquiries</th>
+                        <th>Inquiry-to-view rate</th>
+                    </tr>
+                </thead>
+                <tbody id="listingTableBody">
+                    {% for listing in analytics.listings %}
+                    <tr>
+                        <td>{{ listing.business_name }}</td>
+                        <td>{{ "{:,}".format(listing.views) }}</td>
+                        <td>{{ "{:,}".format(listing.inquiries) }}</td>
+                        <td>{{ listing.conversion_rate }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="analytics-empty">
+                            No listing activity is available for this period.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer class="analytics-footer">
+        <span>Analytics are based on recorded database activity.</span>
+        <span id="lastUpdated">Waiting for first refresh</span>
+    </footer>
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

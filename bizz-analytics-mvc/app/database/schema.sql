@@ -237,3 +237,71 @@ CREATE INDEX IF NOT EXISTS idx_deals_buyer ON deals(buyer_id);
 CREATE INDEX IF NOT EXISTS idx_deals_seller ON deals(seller_id);
 CREATE INDEX IF NOT EXISTS idx_deals_consultant ON deals(consultant_id);
 CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
+
+-- Sprint 5: US-19 Analytics and marketplace activity
+
+CREATE TABLE IF NOT EXISTS listings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    consultant_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    business_name TEXT NOT NULL,
+    industry TEXT NOT NULL,
+    location TEXT NOT NULL,
+    asking_price REAL NOT NULL CHECK (asking_price > 0),
+    annual_revenue REAL NOT NULL DEFAULT 0 CHECK (annual_revenue >= 0),
+    annual_profit REAL NOT NULL DEFAULT 0,
+    assets REAL NOT NULL DEFAULT 0 CHECK (assets >= 0),
+    description TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'draft', 'published')),
+    verification_status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (verification_status IN ('pending', 'approved', 'rejected')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_listings_user
+ON listings(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_listings_consultant
+ON listings(consultant_id);
+
+CREATE INDEX IF NOT EXISTS idx_listings_public
+ON listings(status, verification_status);
+
+-- Record individual listing page views.
+CREATE TABLE IF NOT EXISTS listing_views (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL
+        REFERENCES listings(id) ON DELETE CASCADE,
+    viewer_id INTEGER
+        REFERENCES users(id) ON DELETE SET NULL,
+    viewed_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_listing_views_listing_date
+ON listing_views(listing_id, viewed_at);
+
+CREATE INDEX IF NOT EXISTS idx_listing_views_viewer_date
+ON listing_views(viewer_id, viewed_at);
+
+-- Record genuine inquiries submitted by buyers.
+CREATE TABLE IF NOT EXISTS listing_inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    listing_id INTEGER NOT NULL
+        REFERENCES listings(id) ON DELETE CASCADE,
+    buyer_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+    message TEXT NOT NULL
+        CHECK (LENGTH(TRIM(message)) > 0),
+    status TEXT NOT NULL DEFAULT 'New'
+        CHECK (status IN ('New', 'Contacted', 'Converted', 'Closed')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_listing_inquiries_listing_date
+ON listing_inquiries(listing_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_listing_inquiries_buyer_date
+ON listing_inquiries(buyer_id, created_at);

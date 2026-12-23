@@ -3,10 +3,11 @@
 {% set items = [
   ('home','Home', url_for('pages.placeholder', name='home')),
   ('dashboard','Dashboard', url_for('pages.placeholder', name='dashboard')),
-  ('listings','Listings', url_for('pages.placeholder', name='listings')),
+  ('listings','Listings', url_for('listings.listing_directory')),
   ('watchlist','Watchlist', url_for('pages.placeholder', name='watchlist')),
   ('consultants','Consultants', url_for('consultants.directory')),
   ('dealroom','Deal Room', url_for('pages.placeholder', name='dealroom')),
+  ('analytics','Analytics', url_for('analytics.analytics_page')),
   ('reports','Reports', url_for('pages.placeholder', name='reports')),
   ('help','Help Center', url_for('support.help_center')),
   ('profile','Profile', url_for('profile.profile_page')),
@@ -20,10 +21,12 @@
 
   <nav class="sidebar__nav">
     {% for key, label, href in items %}
+      {% if key != 'analytics' or (user and user['role'] in ('seller', 'consultant', 'admin')) %}
       <a href="{{ href }}" class="sidebar__link {% if active == key %}is-active{% endif %}"
          {% if active == key %}aria-current="page"{% endif %}>
         {{ icon(key, 18) }}<span>{{ label }}</span>
       </a>
+      {% endif %}
     {% endfor %}
   </nav>
 

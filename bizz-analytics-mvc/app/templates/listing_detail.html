@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.business_name }}{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/listings.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="listing-detail">
+    <a class="listing-back" href="{{ url_for('listings.listing_directory') }}">
+        &larr; Back to listings
+    </a>
+
+    <article class="listing-detail__card">
+        <span class="listing-card__industry">
+            {{ listing.industry or "Business" }}
+        </span>
+
+        <h1>{{ listing.business_name }}</h1>
+
+        <p class="listing-location">
+            {{ listing.location or "Location not specified" }}
+        </p>
+
+        <div class="listing-detail__price">
+            <span>Asking price</span>
+            <strong>NPR {{ "{:,.0f}".format(listing.asking_price|float) }}</strong>
+        </div>
+
+        <div class="listing-detail__metrics">
+            <div>
+                <span>Annual revenue</span>
+                <strong>NPR {{ "{:,.0f}".format(listing.annual_revenue|float) }}</strong>
+            </div>
+            <div>
+                <span>Annual profit</span>
+                <strong>NPR {{ "{:,.0f}".format(listing.annual_profit|float) }}</strong>
+            </div>
+        </div>
+
+        <div class="listing-detail__description">
+            <h2>About this business</h2>
+            <p>{{ listing.description or "No description provided." }}</p>
+        </div>
+
+        {% if user and user['role'] == 'buyer' %}
+            <div class="listing-inquiry">
+                <h2>Interested in this business?</h2>
+                <p>Send an inquiry to express your interest.</p>
+
+                <form method="POST"
+                      action="{{ url_for('listings.submit_listing_inquiry', listing_id=listing.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <label for="message">Your message</label>
+                    <textarea id="message"
+                              name="message"
+                              rows="5"
+                              maxlength="2000"
+                              required
+                              placeholder="I am interested in learning more about this business..."></textarea>
+
+                    <button type="submit">Send inquiry</button>
+                </form>
+            </div>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
