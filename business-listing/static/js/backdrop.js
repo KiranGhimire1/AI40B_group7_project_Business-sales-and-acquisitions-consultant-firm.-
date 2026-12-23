@@ -4,13 +4,16 @@
    Backdrop films that from three pictures and draws it on the page. Wherever a card is, it bends,
    blurs and lights the picture the way thick polished glass would.
    GlassCards tells it where the cards are and glides them in as the page scrolls.
-   Without WebGL 2 the cards fall back to plain frosted panels (see style.css). */
+   power.js says how much of this the computer can take. On weak computers LightScene moves plain
+   pictures instead, the cards are flat dark panels, and nothing at all is drawn while the page rests. */
 (function () {
   "use strict";
 
   const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TOUCH = matchMedia("(pointer: coarse)").matches;
   const MAX_CARDS = 28;
+
+  const clamp = (x) => Math.min(1, Math.max(0, x));
 
   const VERTEX = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
@@ -32,11 +35,12 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   return textureLod(grain, (i + f * f * (3. - 2. * f) + .5) / 256., 0.).r;       // random dots, prepared once
 }
-float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 7.1; a *= .5; } return s; }
+float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < WAVES; i++) { s += a * noise(p); p = p * 2.03 + 7.1; a *= .5; } return s * .9375 / (1. - 2. * a); }
 
 // The picture with its fine detail brought out.
 vec3 crisp(sampler2D s, vec2 at, vec2 dx, vec2 dy) {
   vec3 c = textureGrad(s, at, dx, dy).rgb;
+  if (EASY) return c;
   return c + (c - textureGrad(s, at, dx * 3.2, dy * 3.2).rgb) * .42;
 }
 // Water and mist drift one way for ever: two copies take turns, so there is never a jump.
@@ -129,7 +133,7 @@ void main() {
   // Mist rushes towards the horizon while the page scrolls, which is what makes it feel like flying.
   float hidden = 4. * arrive * (1. - arrive);
   vec2 m0 = vec2(x, p.y - .30);
-  for (int i = 0; i < 3; i++) {
+  for (int i = 0; i < (EASY ? 2 : 3); i++) {
     if (i > 0 && fast + hidden < .02) break;                                     // one thin layer is enough while the camera rests
     float k = float(i), far = exp(scroll * (1.6 + k * 1.5));
     vec2 m = m0 * far * vec2(1.3, 3.8) / (1. + k * .35) + vec2(-t * (.030 + k * .020), k * 7.3 + .2 * sin(t * .09 + k));
@@ -192,7 +196,8 @@ void main() {
     vec2 side = w.x > 0. && w.y > 0. ? normalize(w) * sign(q) : (w.x > w.y ? vec2(sign(q.x), 0.) : vec2(0., sign(q.y)));
     float rim = 1. - clamp(-d / 26., 0., 1.), curve = rim * rim * rim;
     vec2 bend = -side * curve * 62. - q * .035;                      // light bends most at the rounded rim
-    vec3 g = vec3(soft(p + bend * 1.14).r, soft(p + bend).g, soft(p + bend * .86).b);  // and splits into colour
+    vec3 g = soft(p + bend);
+    if (!EASY) g = vec3(soft(p + bend * 1.14).r, g.g, soft(p + bend * .86).b);         // and splits into colour
     g = mix(g, vec3(.020, .062, .075), .67 - .25 * curve);
 
     vec2 to = light - p; float facing = max(dot(side, normalize(to)), 0.);
@@ -276,9 +281,7 @@ void main() {
       this.canvas = canvas;
       const gl = this.gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "high-performance" });
       if (!gl) throw new Error("WebGL 2 is not available");
-      this.scene = this.program(SCENE, ["valley", "peak", "river", "movement", "beast", "grain",
-        "land", "bank", "walker", "res", "lean", "t", "scroll", "fast", "arrive", "shape"]);
-      this.glass = this.program(GLASS, ["scene", "size", "light", "ratio", "count", "box", "look"]);
+      this.prepare();
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
@@ -292,6 +295,27 @@ void main() {
       this.boxes = new Float32Array(MAX_CARDS * 4);
       this.looks = new Float32Array(MAX_CARDS * 2);
       this.resize();
+    }
+
+    /** Writes the two drawing programs. The easy ones look nearly the same for about half the work. */
+    prepare() {
+      this.easy = window.Power.level !== "full";
+      this.scene = this.program(SCENE, ["valley", "peak", "river", "movement", "beast", "grain",
+        "land", "bank", "walker", "res", "lean", "t", "scroll", "fast", "arrive", "shape"]);
+      this.glass = this.program(GLASS, ["scene", "size", "light", "ratio", "count", "box", "look"]);
+    }
+
+    simplify() {
+      [this.scene, this.glass].forEach(({ program }) => this.gl.deleteProgram(program));
+      this.prepare();
+      this.resize();
+    }
+
+    /** Gives all graphics memory back. */
+    close() {
+      const release = this.gl.getExtension("WEBGL_lose_context");
+      if (release) release.loseContext();
+      this.canvas.remove();
     }
 
     static PICTURES = ["valley", "peak", "river", "movement", "beast"];   // texture 1, 2, 3...
@@ -338,6 +362,8 @@ void main() {
 
     program(fragment, names) {
       const gl = this.gl, program = gl.createProgram();
+      const level = `#define EASY ${this.easy}\n#define WAVES ${this.easy ? 2 : 4}\n`;
+      fragment = fragment.replace("precision highp", `${level}precision highp`);
       [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, source]) => {
         const shader = gl.createShader(type);
         gl.shaderSource(shader, source);
@@ -354,10 +380,10 @@ void main() {
       const gl = this.gl;
       this.width = document.documentElement.clientWidth;   // without the scrollbar
       this.height = innerHeight;
-      this.ratio = Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2) * this.quality;
+      this.ratio = (this.easy ? 0.85 : Math.min(devicePixelRatio || 1, TOUCH ? 1.5 : 2)) * this.quality;
       this.canvas.width = Math.round(this.width * this.ratio);
       this.canvas.height = Math.round(this.height * this.ratio);
-      const scale = Math.min(1, (TOUCH ? 1400 : 2560) / Math.max(this.canvas.width, this.canvas.height));
+      const scale = Math.min(1, (this.easy ? 1280 : TOUCH ? 1400 : 2560) / Math.max(this.canvas.width, this.canvas.height));
       this.sceneWidth = Math.max(2, Math.round(this.canvas.width * scale));
       this.sceneHeight = Math.max(2, Math.round(this.canvas.height * scale));
       gl.bindTexture(gl.TEXTURE_2D, this.texture);
@@ -417,19 +443,101 @@ void main() {
       gl.uniform2fv(at.look, this.looks);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+  }
 
-    // If a computer struggles, draw a slightly softer picture instead of stuttering.
-    keepSmooth(ms) {
-      if (ms > 90) return;                             // a pause (loading, another tab), not a slow computer
-      this.total = (this.total || 0) + ms;
-      this.frames = (this.frames || 0) + 1;
-      if (this.frames < 90) return;
-      const average = this.total / this.frames;
-      this.total = this.frames = 0;
-      if (average > 25 && this.quality > 0.7) {
-        this.quality *= 0.85;
-        this.resize();
+  // ---------- the light scene ----------
+  /* The same flight for computers without a good graphics card. The browser only has to move and
+     stretch three pictures, and it does not have to do even that while the page rests. */
+  class LightScene {
+    static PEAK = { x: 0.5202, y: 0.055, w: 0.4798, h: 0.09 };   // where the summit close-up sits inside the valley picture
+    static ORDER = ["valley", "peak", "river"];
+
+    constructor() {
+      this.light = true;
+      this.place = document.createElement("div");
+      this.place.id = "scenery";
+      this.place.setAttribute("aria-hidden", "true");
+      document.body.prepend(this.place);
+      this.pictures = {};
+      this.resize();
+    }
+
+    show(name, picture) {
+      if (!LightScene.ORDER.includes(name)) return;
+      picture.alt = "";
+      this.pictures[name] = picture;
+      this.place.append(...LightScene.ORDER.map((n) => this.pictures[n]).filter(Boolean));
+      this.drawn = null;
+    }
+
+    resize() {
+      this.width = document.documentElement.clientWidth;
+      this.height = innerHeight;
+      this.flight = new Flight(this.width / this.height);
+      this.drawn = null;
+    }
+
+    /** Puts a picture on the screen. view: the part of it that fills the screen. inside: a smaller part of the scene. */
+    put(name, view, opacity, inside = { x: 0, y: 0, w: 1, h: 1 }) {
+      const picture = this.pictures[name];
+      if (!picture) return;
+      picture.style.visibility = opacity > 0.004 ? "visible" : "hidden";
+      if (opacity <= 0.004) return;
+      const wide = this.width / view.w, tall = this.height / view.h;
+      const left = (inside.x - view.x + view.w / 2) * wide, top = (inside.y - view.y) * tall;
+      picture.style.opacity = opacity.toFixed(3);
+      picture.style.transform = `translate3d(${left.toFixed(2)}px, ${top.toFixed(2)}px, 0) ` +
+        `scale(${(wide * inside.w / picture.naturalWidth).toFixed(5)}, ${(tall * inside.h / picture.naturalHeight).toFixed(5)})`;
+    }
+
+    draw(seconds, scroll, cards, light, lean, walker) {
+      const place = this.landed ? scroll : Math.min(scroll, Flight.LANDING);
+      if (place !== this.drawn) {
+        this.drawn = place;
+        const { land, bank, arrive } = this.flight.look(place);
+        this.put("valley", land, arrive < 1 ? 1 : 0);
+        this.put("peak", land, arrive < 1 ? clamp((1 - land.w) * 4) : 0, LightScene.PEAK);
+        this.put("river", bank, arrive);
       }
+      this.placeWalker(walker);
+    }
+
+    placeWalker(walker) {
+      if (!walker) {
+        if (this.walker) this.walker.style.visibility = "hidden";
+        return;
+      }
+      const { picture, box: [left, top, width] } = walker;
+      if (this.walker !== picture) this.place.append(this.walker = picture);
+      picture.style.visibility = "visible";
+      picture.style.width = `${(width * this.width).toFixed(1)}px`;
+      picture.style.transform = `translate3d(${(left * this.width).toFixed(1)}px, ${(top * this.height).toFixed(1)}px, 0)`;
+    }
+  }
+
+  /* Watches the time between two pictures. A single slow moment (loading, another program) does not
+     count: the computer has to be too slow for two rounds in a row. */
+  class Pace {
+    static SLOW = { full: 30, medium: 45 };            // milliseconds for one picture
+
+    constructor() { this.restart(); }
+
+    restart() {
+      this.quietUntil = performance.now() + 1500;      // starting up is always slow
+      this.rounds = 0;
+      this.times = [];
+    }
+
+    /** Notes one time and says whether this level is too much for the computer. */
+    tooSlow(ms) {
+      if (performance.now() < this.quietUntil || ms > 2000) return false;
+      this.times.push(ms);
+      const total = this.times.reduce((sum, time) => sum + time, 0);
+      if (this.times.length < 45 && (total < 1500 || this.times.length < 4)) return false;
+      const middle = this.times.sort((a, b) => a - b)[this.times.length >> 1];
+      this.times = [];
+      this.rounds = middle > Pace.SLOW[window.Power.level] ? this.rounds + 1 : 0;
+      return this.rounds > 1;
     }
   }
 
@@ -438,10 +546,10 @@ void main() {
       ".filter-bar, .auth-card, .audience__item, .audience-card, .empty, .sidebar, " +
       ".fig, .rail, .big, .rows article, .q, .facts, .phone, .folds article, .ledger, .plans article, .methods";
 
-    constructor() {
+    constructor(changed) {
       this.states = new WeakMap();
       this.find();
-      new MutationObserver(() => this.find(true)).observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(() => { this.find(true); changed(); }).observe(document.body, { childList: true, subtree: true });
     }
 
     find(later = false) {
@@ -459,6 +567,7 @@ void main() {
       const places = this.cards.map((el) => el.getBoundingClientRect());
       const visible = [];
       let turn = 0;
+      this.moving = false;
       this.cards.forEach((el, i) => {
         const s = this.states.get(el), r = places[i], shift = s.shift || 0;
         const y = r.top - shift;
@@ -468,6 +577,7 @@ void main() {
           if (s.shown && s.seen < 1) {
             if (s.wait > 0) s.wait -= ms;
             else s.seen = Math.min(1, s.seen + ms / 850);
+            this.moving = true;
           }
           const eased = 1 - Math.pow(1 - s.seen, 4);
           s.shift = s.seen < 1 ? 64 * (1 - eased) : 0;
@@ -489,27 +599,83 @@ void main() {
 
   class Stage {
     constructor(canvas) {
-      this.backdrop = new Backdrop(canvas);
-      this.cards = new GlassCards();
+      this.canvas = canvas;
+      this.cards = new GlassCards(() => this.request());
       this.light = { x: innerWidth * 0.25, y: -80 };
       this.pointer = null;
       this.lean = { x: 0, y: 0 };                      // the view leans a little with the mouse
       this.scroll = 0;
-      document.documentElement.classList.add("has-glass");
+      this.pace = new Pace();
+      this.choosePainter();
       addEventListener("resize", () => { this.backdrop.resize(); this.request(); });
       addEventListener("scroll", () => this.request(), { passive: true });
       addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") this.pointer = e; }, { passive: true });
-      document.addEventListener("visibilitychange", () => this.request());
-      canvas.addEventListener("webglcontextlost", () => {
-        this.stopped = true;
-        document.documentElement.classList.remove("has-glass");
-        canvas.remove();
-      });
+      document.addEventListener("visibilitychange", () => { this.last = 0; this.pace.restart(); this.request(); });
+      new ResizeObserver(() => this.request()).observe(document.body);
+    }
+
+    /** The graphics card if the computer has a good one, plain pictures if not. */
+    choosePainter() {
+      if (window.Power.level !== "light") {
+        try {
+          this.backdrop = new Backdrop(this.canvas);
+          this.canvas.addEventListener("webglcontextlost", () => { if (!this.backdrop.light) this.goLight(); });
+          return;
+        } catch (error) {
+          console.warn("Light scene used:", error.message);
+        }
+      }
+      this.goLight();
+    }
+
+    goLight() {
+      while (window.Power.level !== "light") window.Power.lower();
+      document.documentElement.classList.remove("has-glass");
+      const old = this.backdrop;
+      this.backdrop = new LightScene();
+      if (old) {
+        old.close();
+        this.fill();
+      } else this.canvas.remove();
+    }
+
+    /** Loads the pictures: first what the top of the page needs, then the place where the flight ends. */
+    async fill() {
+      const { backdrop } = this, bring = (names) => Promise.all(names.map(async (name) => {
+        const picture = await load(name);
+        if (backdrop === this.backdrop) backdrop.show(name, picture);
+      }));
+      await bring(["valley", "peak"]);
+      if (backdrop !== this.backdrop) return;
+      (backdrop.place || this.canvas).classList.add("ready");
+      document.documentElement.classList.add("scene-ready");
+      document.documentElement.classList.toggle("has-glass", !backdrop.light);
+      this.request();
+      await bring(backdrop.light ? ["river"] : ["river", "movement"]);
+      backdrop.landed = true;
+      this.pace.restart();
       this.request();
     }
 
-    request() {
-      if (this.waiting || this.stopped || document.hidden) return;
+    slowDown() {
+      if (window.Power.level === "full") {
+        window.Power.lower();
+        this.backdrop.simplify();
+      } else if (this.backdrop.quality === 1) {
+        this.backdrop.quality = 0.7;                   // a softer picture is the last step before the light scene
+        this.backdrop.resize();
+      } else this.goLight();
+      this.pace.restart();
+    }
+
+    /** Asks for the next picture. With a wait, the computer rests until then; a scroll still gets through at once. */
+    request(wait = 0) {
+      clearTimeout(this.timer);
+      if (wait > 10) {
+        this.timer = setTimeout(() => this.request(), wait - 8);
+        return;
+      }
+      if (this.waiting || document.hidden) return;
       this.waiting = true;
       requestAnimationFrame((now) => this.frame(now));
     }
@@ -533,15 +699,25 @@ void main() {
       return { picture: this.elephant.draw(), box: [left, 0.93 - tall * Elephant.FEET + rise, width, tall] };
     }
 
+    /** How long the scene may wait for its next picture. Clouds need fewer pictures than scrolling. */
+    rest(scrolled) {
+      if (Math.abs(scrolled - this.scroll) > 0.0002 || this.cards.moving) return 0;
+      if (this.walking) return 20;
+      return this.backdrop.easy ? 40 : 30;
+    }
+
     frame(now) {
       this.waiting = false;
-      if (this.stopped) return;
-      const ms = Math.min(now - (this.last || now - 16), 200), ease = 1 - Math.exp(-ms / 160), glide = 1 - Math.exp(-ms / 260);
-      if (this.last) this.backdrop.keepSmooth(now - this.last);
-      this.last = now;
+      const { backdrop } = this;
       const room = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
-      const scrolled = Math.min(Math.max(scrollY / room, 0), 1);
-      this.scroll = CALM ? scrolled : this.scroll + (scrolled - this.scroll) * glide;
+      const scrolled = clamp(scrollY / room), rest = this.rest(scrolled), gap = now - this.last;
+      if (this.last && !backdrop.light) {
+        if (gap < rest - 9) { this.request(rest - gap); return; }
+        if (this.pace.tooSlow(rest ? gap - rest + 6 : gap)) this.slowDown();
+      }
+      const ms = this.last ? Math.min(gap, 200) : 16, ease = 1 - Math.exp(-ms / 160), glide = 1 - Math.exp(-ms / 260);
+      this.last = now;
+      this.scroll = CALM || Math.abs(scrolled - this.scroll) < 0.0002 ? scrolled : this.scroll + (scrolled - this.scroll) * glide;
       // the light drifts by itself, follows the mouse, and slides as the page scrolls
       const seconds = CALM ? 0 : now / 1000;
       const x = this.pointer ? this.pointer.clientX : innerWidth * (0.35 + 0.25 * Math.sin(seconds * 0.23) + 0.35 * this.scroll);
@@ -552,8 +728,12 @@ void main() {
       if (this.pointer && !CALM) {
         this.lean.x += (this.pointer.clientX / innerWidth - 0.5 - this.lean.x) * ease * 0.35;
       }
-      this.backdrop.draw(seconds, this.scroll, this.cards.step(ms), this.light, this.lean, this.walkElephant(ms / 1000));
-      if (!CALM) this.request();
+      const cards = this.cards.step(ms), walker = this.walkElephant(ms / 1000);
+      this.walking = Boolean(walker) && !CALM;
+      this.backdrop.draw(seconds, this.scroll, cards, this.light, this.lean, walker);
+      const resting = CALM || this.backdrop.light;     // these only draw when something moves
+      if (!resting || this.cards.moving || this.walking || this.scroll !== scrolled) this.request(this.backdrop.light ? 0 : this.rest(scrolled));
+      else this.last = 0;
     }
   }
 
@@ -563,22 +743,10 @@ void main() {
     const picture = new Image();
     picture.onload = () => done(picture);
     picture.onerror = () => fail(new Error(`${name} did not load`));
-    picture.src = canvas.dataset[name];
+    picture.src = window.Power.picture(name);
   });
   if (canvas) {
-    Promise.all([load("valley"), load("peak")]).then(([valley, peak]) => {
-      const stage = window.stage = new Stage(canvas);
-      stage.backdrop.show("valley", valley);
-      stage.backdrop.show("peak", peak);
-      canvas.classList.add("ready");
-      return Promise.all([load("river"), load("movement")]).then(([river, movement]) => {
-        stage.backdrop.show("river", river);
-        stage.backdrop.show("movement", movement);
-        stage.backdrop.landed = true;
-      });
-    }).catch((err) => {
-      console.warn("Still background used:", err.message);
-      if (!window.stage) canvas.remove();
-    });
+    window.stage = new Stage(canvas);
+    window.stage.fill().catch((err) => console.warn("Plain background used:", err.message));
   }
 })();

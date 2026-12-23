@@ -145,3 +145,6 @@
   .val-hero__value { font-size: 40px; }
   .dash-grid, .tips-grid, .mini-stats, .biz-grid, .biz-grid--2 { grid-template-columns: 1fr; }
 }
+
+/* A glow without blur for weaker computers. */
+.graphics-light .chart .glow { filter: none; animation: none; opacity: .22; }

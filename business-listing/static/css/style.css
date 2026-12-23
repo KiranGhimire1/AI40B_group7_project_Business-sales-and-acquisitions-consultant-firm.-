@@ -11,9 +11,12 @@
 .has-glass { --card: rgba(6, 22, 26, .22); --shadow: none; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; min-height: 100vh; background: #4a6386 url("../img/scene/peak.webp") 40% 40% / cover fixed; color: var(--text); font-family: var(--font); font-size: 15.5px; -webkit-font-smoothing: antialiased; line-height: 1.55; }
+body { margin: 0; min-height: 100vh; background: #4a6386; color: var(--text); font-family: var(--font); font-size: 15.5px; -webkit-font-smoothing: antialiased; line-height: 1.55; }
 #backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity .9s; }
 #backdrop.ready { opacity: 1; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: url("../img/scene/first-look.webp") center / cover; } .scene-ready body::before { display: none; }
+#scenery { position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; opacity: 0; transition: opacity .9s; } #scenery.ready { opacity: 1; }
+#scenery > * { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 img { max-width: 100%; display: block; }
 a { color: var(--accent); text-decoration: none; }
@@ -254,3 +257,8 @@ option { background: var(--deep); color: var(--ink); }
 
 /* The hidden attribute must win over display rules set by classes. */
 [hidden] { display: none !important; }
+
+/* ---------- weaker computers (static/js/power.js) ---------- */
+/* Blurring what is behind a bar has to be done again for every picture, so only strong computers do it. */
+:is(.graphics-medium, .graphics-light) :is(.nav) { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8, 28, 33, .90); }
+.graphics-light { --soften: none; }
