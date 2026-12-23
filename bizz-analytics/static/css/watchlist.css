@@ -1,0 +1,475 @@
+
+/* =========================================
+   BIZZ ANALYTICS - WATCHLIST
+   Theme inspired by Sahil's Dashboard
+========================================= */
+
+.watchlist-page {
+    --wl-ink: #281d17;
+    --wl-brown: #b77d57;
+    --wl-brown-dark: #915b3c;
+    --wl-sand: #dfc2af;
+    --wl-sand-light: #f0dfd2;
+    --wl-cream: #faf7f3;
+    --wl-paper: #ffffff;
+    --wl-muted: #88796f;
+    --wl-line: #e5d5c9;
+    --wl-green: #438d68;
+    --wl-red: #b85b57;
+
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 0 40px;
+    color: var(--wl-ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.watchlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.watchlist-eyebrow {
+    color: var(--wl-brown-dark);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin: 0 0 10px;
+}
+
+.watchlist-header h1 {
+    color: var(--wl-ink);
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    margin: 0 0 9px;
+}
+
+.watchlist-subtitle {
+    color: var(--wl-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.watchlist-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 28px;
+}
+
+.watchlist-stat {
+    position: relative;
+    overflow: hidden;
+    background: var(--wl-paper);
+    border: 1px solid var(--wl-line);
+    border-radius: 13px;
+    padding: 21px 22px;
+    box-shadow: 0 3px 12px rgba(40, 29, 23, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.watchlist-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(40, 29, 23, 0.07);
+}
+
+.watchlist-stat::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--wl-brown);
+}
+
+.watchlist-stat p {
+    color: var(--wl-muted);
+    font-size: 12px;
+    font-weight: 600;
+    margin: 0 0 13px;
+}
+
+.watchlist-stat strong {
+    display: block;
+    color: var(--wl-ink);
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1;
+}
+
+/* =========================================
+   SEARCH AND FILTER
+========================================= */
+
+.watchlist-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    margin-bottom: 29px;
+    background: var(--wl-cream);
+    border: 1px solid var(--wl-line);
+    border-radius: 12px;
+}
+
+.watchlist-toolbar input,
+.watchlist-toolbar select {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--wl-line);
+    border-radius: 8px;
+    background: var(--wl-paper);
+    color: var(--wl-ink);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.watchlist-toolbar input {
+    flex: 1;
+    min-width: 0;
+}
+
+.watchlist-toolbar select {
+    min-width: 190px;
+    cursor: pointer;
+}
+
+.watchlist-toolbar input::placeholder {
+    color: #aa9a8f;
+}
+
+.watchlist-toolbar input:focus,
+.watchlist-toolbar select:focus {
+    border-color: var(--wl-brown);
+    box-shadow: 0 0 0 3px rgba(183, 125, 87, 0.13);
+}
+
+/* =========================================
+   DEAL LIST HEADER
+========================================= */
+
+.watchlist-list-section h2 {
+    color: var(--wl-ink);
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0 0 7px;
+}
+
+#resultsCount {
+    color: var(--wl-muted);
+    font-size: 12px;
+    margin: 0 0 17px;
+}
+
+/* =========================================
+   DEAL CARDS
+========================================= */
+
+.deal-list {
+    display: grid;
+    gap: 13px;
+}
+
+.deal-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 21px 23px;
+    background: var(--wl-paper);
+    border: 1px solid var(--wl-line);
+    border-radius: 12px;
+    box-shadow: 0 2px 9px rgba(40, 29, 23, 0.025);
+    transition: border-color 0.2s ease,
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.deal-card:hover {
+    border-color: var(--wl-sand);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(40, 29, 23, 0.06);
+}
+
+.deal-card h3 {
+    color: var(--wl-ink);
+    font-size: 16px;
+    font-weight: 750;
+    margin: 0 0 9px;
+}
+
+.deal-card p {
+    color: var(--wl-muted);
+    font-size: 12px;
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+/* Deal stage badge */
+
+.deal-stage {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 10px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: var(--wl-sand-light);
+    color: var(--wl-brown-dark);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+}
+
+/* =========================================
+   CARD ACTIONS
+========================================= */
+
+.deal-actions {
+    flex-shrink: 0;
+}
+
+.deal-actions button,
+#clearFilters,
+#closeDialog {
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 10px 15px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.deal-actions button {
+    background: var(--wl-brown);
+    color: #ffffff;
+}
+
+.deal-actions button:hover {
+    background: var(--wl-brown-dark);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+#emptyState {
+    text-align: center;
+    padding: 45px 20px;
+    background: var(--wl-cream);
+    border: 1px dashed var(--wl-sand);
+    border-radius: 13px;
+}
+
+#emptyState h3 {
+    color: var(--wl-ink);
+    margin: 0 0 9px;
+}
+
+#emptyState p {
+    color: var(--wl-muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+#clearFilters {
+    background: var(--wl-sand-light);
+    color: var(--wl-brown-dark);
+}
+
+#clearFilters:hover {
+    background: var(--wl-sand);
+}
+
+/* =========================================
+   DEAL DETAILS DIALOG
+========================================= */
+
+.deal-dialog {
+    width: min(500px, calc(100% - 32px));
+    max-width: 500px;
+    border: 1px solid var(--wl-line);
+    border-radius: 15px;
+    padding: 27px;
+    color: var(--wl-ink);
+    background: var(--wl-paper);
+    box-shadow: 0 22px 60px rgba(40, 29, 23, 0.2);
+}
+
+.deal-dialog::backdrop {
+    background: rgba(40, 29, 23, 0.48);
+    backdrop-filter: blur(3px);
+}
+
+.deal-dialog h2 {
+    font-size: 21px;
+    margin: 12px 0 20px;
+}
+
+.deal-dialog p {
+    color: var(--wl-muted);
+    font-size: 13px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--wl-line);
+}
+
+#closeDialog {
+    float: right;
+    background: var(--wl-sand-light);
+    color: var(--wl-brown-dark);
+}
+
+#closeDialog:hover {
+    background: var(--wl-sand);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+    .watchlist-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .watchlist-page {
+        padding-top: 5px;
+    }
+
+    .watchlist-header {
+        align-items: flex-start;
+    }
+
+    .watchlist-stats {
+        gap: 11px;
+    }
+
+    .watchlist-stat {
+        padding: 17px;
+    }
+
+    .watchlist-stat strong {
+        font-size: 25px;
+    }
+
+    .watchlist-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .watchlist-toolbar select {
+        width: 100%;
+    }
+
+    .deal-card {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .deal-actions {
+        width: 100%;
+    }
+
+    .deal-actions button {
+        width: 100%;
+    }
+}
+
+/* ADD DEAL FORM */
+
+#showAddDeal {
+    background: #b77d57;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#showAddDeal:hover {
+    background: #915b3c;
+}
+
+.add-deal-section {
+    background: #ffffff;
+    border: 1px solid #e5d5c9;
+    border-radius: 13px;
+    padding: 24px;
+    margin-bottom: 25px;
+}
+
+.add-deal-section[hidden] {
+    display: none;
+}
+
+.add-deal-section h2 {
+    margin: 0 0 20px;
+    color: #281d17;
+}
+
+#addDealForm {
+    display: grid;
+    gap: 10px;
+}
+
+#addDealForm label {
+    font-size: 13px;
+    font-weight: 650;
+    color: #281d17;
+}
+
+#addDealForm input,
+#addDealForm select,
+#addDealForm textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    border: 1px solid #e5d5c9;
+    border-radius: 7px;
+    font: inherit;
+    margin-bottom: 8px;
+}
+
+.add-deal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.add-deal-actions button {
+    padding: 11px 18px;
+    border: none;
+    border-radius: 7px;
+    background: #b77d57;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.add-deal-actions button:last-child {
+    background: #f0dfd2;
+    color: #915b3c;
+}

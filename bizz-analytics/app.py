@@ -6,7 +6,7 @@ from flask import Flask, g, render_template, request
 
 from config import Config
 from database import db
-from routes import register_blueprints
+from routes import documents, register_blueprints
 
 
 def create_app(config_overrides=None):
@@ -17,6 +17,8 @@ def create_app(config_overrides=None):
 
     db.init_app(app)
     register_blueprints(app)
+    documents.init_documents(app)          # US-12 Secure Documents
+    app.register_blueprint(documents.bp)
 
     @app.context_processor
     def inject_globals():
@@ -45,4 +47,6 @@ def create_app(config_overrides=None):
 
 
 if __name__ == "__main__":
-    create_app().run(debug=True)
+    # HTTPS so documents are encrypted in transit (US-12). Use:  python app.py --http  for plain HTTP.
+    import sys
+    create_app().run(debug=True, ssl_context=None if "--http" in sys.argv else "adhoc")

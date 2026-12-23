@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit listing' if listing else 'New listing' }}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% macro err(name) %}{% if errors.get(name) %}<span class="field__error is-visible">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+
+{% block content %}
+<section class="mk-page mk-page--narrow">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">{{ 'ADMIN' if by_admin else 'SELLER WORKSPACE' }}</p>
+      <h1>{{ 'Edit listing' if listing else 'Submit a business listing' }}</h1>
+      <p class="mk-sub">{% if by_admin %}Editing as admin. Saving keeps the listing's current review status.{% else %}New and edited listings are reviewed by an admin before buyers can see them.{% endif %}</p>
+    </div>
+  </header>
+
+  <form class="mk-form" method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="mk-form__grid">
+      <div class="field {{ 'has-error' if errors.get('business_name') }}">
+        <label for="business_name">Business name *</label>
+        <input id="business_name" name="business_name" maxlength="120" required value="{{ v.get('business_name', '') }}">
+        {{ err('business_name') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('industry') }}">
+        <label for="industry">Industry *</label>
+        <div class="select-wrap">
+          <select id="industry" name="industry" required>
+            <option value="">Choose…</option>
+            {% for name in industries %}<option value="{{ name }}" {% if v.get('industry') == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+        </div>
+        {{ err('industry') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('location') }}">
+        <label for="location">Location *</label>
+        <input id="location" name="location" maxlength="100" placeholder="City, Country" required value="{{ v.get('location', '') }}">
+        {{ err('location') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('asking_price') }}">
+        <label for="asking_price">Asking price (NPR) *</label>
+        <input id="asking_price" name="asking_price" type="number" min="1" step="0.01" required value="{{ v.get('asking_price', '') }}">
+        {{ err('asking_price') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('annual_revenue') }}">
+        <label for="annual_revenue">Annual revenue (NPR)</label>
+        <input id="annual_revenue" name="annual_revenue" type="number" min="0" step="0.01" value="{{ v.get('annual_revenue', '') }}">
+        {{ err('annual_revenue') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('annual_profit') }}">
+        <label for="annual_profit">Annual profit (NPR)</label>
+        <input id="annual_profit" name="annual_profit" type="number" step="0.01" value="{{ v.get('annual_profit', '') }}">
+        <span class="field__hint">Enter a negative number if the business made a loss.</span>
+        {{ err('annual_profit') }}
+      </div>
+      <div class="field {{ 'has-error' if errors.get('assets') }}">
+        <label for="assets">Business assets (NPR)</label>
+        <input id="assets" name="assets" type="number" min="0" step="0.01" value="{{ v.get('assets', '') }}">
+        {{ err('assets') }}
+      </div>
+      <div class="field mk-form__full {{ 'has-error' if errors.get('description') }}">
+        <label for="description">Business summary *</label>
+        <textarea id="description" name="description" rows="5" maxlength="2000" required>{{ v.get('description', '') }}</textarea>
+        {{ err('description') }}
+      </div>
+    </div>
+    <div class="mk-form__actions">
+      <a class="btn btn--ghost" href="{{ back_url }}">Cancel</a>
+      <button class="btn btn--primary" type="submit">{{ 'Save changes' if by_admin else ('Save and resubmit' if listing else 'Submit for verification') }}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+-- Bizz Analytics: tables needed for US-03 (Profile) and US-30 (Logout).
+-- `users` follows the ERD (User_ID, Name, Email, Password_Hash, Role) plus profile fields.
+
+CREATE TABLE IF NOT EXISTS users (
+    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+    name                  TEXT    NOT NULL,
+    email                 TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash         TEXT    NOT NULL,
+    role                  TEXT    NOT NULL CHECK (role IN ('seller','buyer','consultant','admin')),
+    email_verified        INTEGER NOT NULL DEFAULT 0,
+
+    -- profile details (US-03)
+    company               TEXT    DEFAULT '',
+    phone                 TEXT    DEFAULT '',
+    location              TEXT    DEFAULT '',
+    industry              TEXT    DEFAULT '',
+    bio                   TEXT    DEFAULT '',
+    avatar                TEXT    DEFAULT '',
+
+    -- email change waiting for verification
+    pending_email         TEXT,
+    pending_email_token   TEXT,
+    pending_email_expires TEXT,
+
+    -- account preferences (Settings screen)
+    notify_offers         INTEGER NOT NULL DEFAULT 1,
+    notify_deals          INTEGER NOT NULL DEFAULT 1,
+    notify_marketing      INTEGER NOT NULL DEFAULT 0,
+
+    created_at            TEXT    NOT NULL,
+    updated_at            TEXT    NOT NULL
+);
+
+-- Server-side sessions. Only a SHA-256 hash of the token is stored.
+-- Deleting the row = the token is invalidated (US-30).
+CREATE TABLE IF NOT EXISTS sessions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    token_hash  TEXT    NOT NULL UNIQUE,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    csrf_token  TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL,
+    expires_at  TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);

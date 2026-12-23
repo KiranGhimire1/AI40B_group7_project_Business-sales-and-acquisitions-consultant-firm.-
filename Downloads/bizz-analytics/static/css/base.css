@@ -1,0 +1,119 @@
+/* ==========================================================================
+   base.css - design tokens (from the Figma), reset, buttons, forms, toasts
+   ========================================================================== */
+:root {
+  --tan-900: #3b2a20;      /* headings / body text */
+  --tan-700: #6f5646;      /* secondary text */
+  --tan-500: #8c7a6e;      /* muted text */
+  --brand: #9c6444;        /* sidebar, logo (white text passes AA) */
+  --brand-dark: #85523a;   /* active sidebar item */
+  --accent: #a8602f;       /* primary buttons */
+  --accent-dark: #8f4f24;
+  --soft: #ecd9ca;         /* soft pill buttons */
+  --card: #f7f0e9;         /* card background */
+  --panel: #fbf7f3;        /* panel background */
+  --field: #f1e8de;        /* input background */
+  --line: #e4d6c9;
+  --white: #fff;
+  --ok: #2f7d4f;   --ok-bg: #e5f3ea;
+  --err: #b3261e;  --err-bg: #fbe9e7;
+  --info: #7a5b12; --info-bg: #fbf1d9;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--tan-900); background: var(--white); line-height: 1.5; }
+h1, h2, p { margin: 0; }
+a { color: var(--accent); }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.icon { flex: none; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 20px; border: 1px solid transparent; border-radius: 999px;
+  font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: none;
+  transition: background-color .15s, border-color .15s, opacity .15s;
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn--sm { padding: 7px 14px; font-size: .85rem; }
+.btn--block { width: 100%; }
+.btn--primary { background: var(--accent); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--accent-dark); }
+.btn--soft { background: var(--soft); color: var(--tan-900); }
+.btn--soft:hover { background: #e3cbb8; }
+.btn--ghost { background: transparent; border-color: var(--line); color: var(--tan-900); }
+.btn--ghost:hover:not(:disabled) { background: var(--card); border-color: #d4bfae; }
+.btn--dark { background: #111; color: #fff; padding: 12px 20px; }
+.btn--dark:hover { background: #2b2b2b; }
+.btn--outline { background: #fff; border-color: #d9d9d9; color: #333; font-weight: 500; font-size: .85rem; }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px;
+  border: 0; border-radius: 10px; background: transparent; cursor: pointer; color: inherit;
+}
+.icon-btn:hover { background: rgba(0,0,0,.06); }
+.icon-btn--light:hover { background: rgba(255,255,255,.18); }
+
+/* ---------- forms ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: .85rem; font-weight: 600; color: var(--tan-700); }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 11px 14px; background: var(--field);
+  border: 1.5px solid transparent; border-radius: var(--radius-sm);
+  transition: border-color .15s, background-color .15s;
+}
+.field textarea { resize: vertical; min-height: 84px; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: #dcc8b8; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); background: #fff; }
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--err); background: #fff; }
+.field__hint { font-size: .78rem; color: var(--tan-500); }
+.field__error { font-size: .8rem; color: var(--err); font-weight: 600; min-height: 0; }
+.field__error:empty:not(.is-visible) { display: none; }
+
+.select-wrap { position: relative; }
+.select-wrap select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; }
+.select-wrap::after {
+  content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
+  border-right: 2px solid var(--tan-500); border-bottom: 2px solid var(--tan-500);
+  transform: translateY(-70%) rotate(45deg); pointer-events: none;
+}
+
+/* ---------- banners ---------- */
+.banner { padding: 10px 14px; border-radius: var(--radius-sm); font-size: .9rem; font-weight: 600; margin-bottom: 16px; }
+.banner--success { background: var(--ok-bg); color: var(--ok); }
+.banner--error { background: var(--err-bg); color: var(--err); }
+.banner--info { background: var(--info-bg); color: var(--info); }
+
+/* ---------- toasts ---------- */
+.toasts { position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 100;
+          display: flex; flex-direction: column; gap: 10px; width: min(92vw, 460px); pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 16px; border-radius: var(--radius-sm); background: #fff; color: var(--tan-900);
+  border-left: 5px solid var(--ok); box-shadow: 0 8px 24px rgba(59,42,32,.18);
+  font-size: .92rem; font-weight: 600; animation: toast-in .22s ease-out;
+}
+.toast--error { border-left-color: var(--err); }
+.toast--info { border-left-color: #c28a1a; }
+.toast__close { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 1.1rem; line-height: 1; color: var(--tan-500); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- avatar ---------- */
+.avatar { display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex: none;
+          background: #d99a6c; color: #fff; font-weight: 700; letter-spacing: .02em; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--sm { width: 36px; height: 36px; font-size: .8rem; }
+.avatar--md { width: 48px; height: 48px; font-size: 1rem; }
+.avatar--lg { width: 64px; height: 64px; font-size: 1.3rem; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace.css') }}">{% endblock %}
+
+{% macro bar(label, n, total) %}
+  <div class="mk-bar">
+    <span class="mk-bar__label">{{ label }}</span>
+    <span class="mk-bar__track"><span class="mk-bar__fill" style="width: {{ ((n / total * 100) if total else 0)|round(1) }}%"></span></span>
+    <strong>{{ n }}</strong>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<section class="mk-page">
+  <header class="mk-header">
+    <div>
+      <p class="mk-eyebrow">ADMIN ONLY</p>
+      <h1>Admin dashboard</h1>
+      <p class="mk-sub">Oversee users, listings and activity across the platform.</p>
+    </div>
+  </header>
+  {% include 'partials/_admin_tabs.html' %}
+
+  <div class="mk-stats mk-stats--6">
+    <article><span>Total users</span><strong>{{ users['total'] }}</strong><small>{{ users['active'] }} active · {{ users['deactivated'] }} deactivated</small></article>
+    <article><span>Live listings</span><strong>{{ listings['live'] }}</strong><small>{{ listings['total'] }} listings in total</small></article>
+    <article><span>Awaiting review</span><strong>{{ listings['pending'] }}</strong><small>need an admin decision</small></article>
+    <article><span>Watchlist deals</span><strong>{{ totals['deals'] }}</strong><small>tracked by buyers</small></article>
+    <article><span>Valuations run</span><strong>{{ totals['valuations'] }}</strong><small>saved on the platform</small></article>
+    <article><span>Rejected listings</span><strong>{{ listings['rejected'] }}</strong><small>{{ listings['approved'] }} approved</small></article>
+  </div>
+
+  <div class="mk-two">
+    <div class="mk-panel">
+      <h2 class="mk-h2">Users by role</h2>
+      {{ bar('Buyers', users['buyers'], users['total']) }}
+      {{ bar('Sellers', users['sellers'], users['total']) }}
+      {{ bar('Consultants', users['consultants'], users['total']) }}
+      {{ bar('Admins', users['admins'], users['total']) }}
+      <a class="mk-link" href="{{ url_for('admin.users_page') }}">Manage users →</a>
+    </div>
+    <div class="mk-panel">
+      <h2 class="mk-h2">Listings by review status</h2>
+      {{ bar('Awaiting review', listings['pending'], listings['total']) }}
+      {{ bar('Approved', listings['approved'], listings['total']) }}
+      {{ bar('Rejected', listings['rejected'], listings['total']) }}
+      <a class="mk-link" href="{{ url_for('admin.listings_page') }}">Manage listings →</a>
+    </div>
+  </div>
+
+  <h2 class="mk-h2">Verification queue</h2>
+  <p class="mk-muted mk-h2-sub">Approve a listing to publish it for buyers.</p>
+  <div class="mk-table-wrap">
+    <table class="mk-table">
+      <thead><tr><th>Business</th><th>Owner</th><th>Industry / location</th><th>Asking price</th><th>Submitted</th><th>Decision</th></tr></thead>
+      <tbody>
+      {% for item in pending %}
+        <tr>
+          <td><a class="mk-strong" href="{{ url_for('listings.detail', listing_id=item['id']) }}">{{ item['business_name'] }}</a>
+              <small>{{ item['description'][:90] }}{% if item['description']|length > 90 %}…{% endif %}</small></td>
+          <td>{{ item['owner_name'] }}<small>{{ item['owner_role']|title }}</small></td>
+          <td>{{ item['industry'] }}<small>{{ item['location'] }}</small></td>
+          <td>{{ item['asking_price']|money }}</td>
+          <td>{{ item['created_at'][:10] }}</td>
+          <td>
+            <div class="mk-actions">
+              {% for decision, label, cls in (('approved', 'Approve', 'btn--primary'), ('rejected', 'Reject', 'btn--ghost')) %}
+              <form method="post" action="{{ url_for('admin.verify', listing_id=item['id']) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="decision" value="{{ decision }}">
+                <button class="btn btn--sm {{ cls }}" type="submit">{{ label }}</button>
+              </form>
+              {% endfor %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="mk-empty-cell">No listings are waiting for verification.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="mk-h2">Recent platform activity</h2>
+  <p class="mk-muted mk-h2-sub">Latest sign-ups, listings, valuations and watchlist additions (times in UTC).</p>
+  <ul class="mk-feed">
+    {% for item in feed %}
+      <li>
+        <span class="mk-dot mk-dot--{{ item['kind'] }}"></span>
+        <span><strong>{{ item['actor'] }}</strong> {{ item['what'] }}</span>
+        <time>{{ item['at'][:16]|replace('T', ' ') }}</time>
+      </li>
+    {% else %}
+      <li class="mk-muted">No activity yet.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
