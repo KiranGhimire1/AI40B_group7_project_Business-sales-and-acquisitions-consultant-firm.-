@@ -233,3 +233,23 @@ def test_attendee_email_is_lowercased(app):
     c = client_for(app, "cal@example.com")
     made = call(c, "post", "/api/meetings", payload(attendee_email=" Guest@Example.COM ")).get_json()["meeting"]
     assert made["attendee_email"] == "guest@example.com"
+    
+    
+
+
+# ---------------------------------------------------------------- who can see what
+def test_users_only_see_their_own_meetings(app):
+    owner = client_for(app, "owner@example.com")
+    stranger = client_for(app, "stranger@example.com")
+    call(owner, "post", "/api/meetings", payload())
+    assert stranger.get("/api/meetings").get_json()["meetings"] == []
+
+
+def test_invited_user_sees_meeting_but_cannot_edit(app):
+    owner = client_for(app, "owner@example.com")
+    guest = client_for(app, "guest@example.com")
+    mid = call(owner, "post", "/api/meetings", payload(attendee_email="Guest@example.com")).get_json()["meeting"]["id"]
+    seen = guest.get("/api/meetings").get_json()["meetings"]
+    assert [m["id"] for m in seen] == [mid] and seen[0]["can_edit"] is False
+    assert owner.get("/api/meetings").get_json()["meetings"][0]["can_edit"] is True
+    assert call(guest, "post", f"/api/meetings/{mid}/cancel").status_code == 404
