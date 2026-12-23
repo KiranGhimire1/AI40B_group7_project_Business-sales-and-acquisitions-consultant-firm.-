@@ -5,6 +5,7 @@ from datetime import date
 
 from models import Sale
 from services.chart import Chart
+from services.question import Question
 from services.stock_advisor import StockAdvisor, best_forecaster
 from utils.formatting import Money
 
@@ -45,7 +46,7 @@ class Topic(ABC):
 class ProfitTopic(Topic):
     any_part = True
     words = {"profit": 5, "profits": 5, "profitable": 5, "earn": 4, "earned": 4, "earning": 4, "earnings": 4,
-             "margin": 5, "margins": 5, "net": 2, "make": 1, "made": 1, "making": 1, "money": 1, "loss": 4,
+             "margin": 5, "margins": 5, "net": 2, "make": 1, "made": 1, "making": 1, "money": 1, "loss": 4, "losing money": 4, "lose money": 4, "lost money": 4,
              "did i make": 2, "nafa": 5, "naafa": 5, "munafa": 5}
     next_questions = ("What did I spend?", "Which payment method earns the most?", "What are my profits this year?")
 
@@ -178,7 +179,7 @@ class AdsTopic(Topic):
     words = {"roas": 8, "ad": 3, "ads": 3, "advert": 3, "adverts": 3, "advertising": 3, "advertisement": 3,
              "marketing": 3, "facebook": 2, "google": 2, "tiktok": 2, "platform": 5, "platforms": 5, "campaign": 2, "campaigns": 2, "working": 2,
              "success": 2, "successful": 2, "return": 2}
-    next_questions = ("What did I spend on ads?", "How much came from Facebook?", "What is my email delivery rate?")
+    next_questions = ("What did I spend on ads?", "Which products are losing money?", "How much came from Facebook?")
 
     def answer(self, question, report):
         ads, rows = report.ads, report.ad_platforms
@@ -280,6 +281,57 @@ class BestSellersTopic(Topic):
     def chart(self, question, report):
         return Chart.bars("Selling most", [(r["product"].name, r["units"], f"{r['units']:,} sold")
                                            for r in report.product_sales[:5]])
+
+
+class ProductProfitTopic(Topic):
+    """Which products make or lose money, for all sales or only those from adverts."""
+    any_part = True
+    PRODUCT = {"product", "products", "item", "items"}
+    MONEY = {"profit", "profits", "loss", "losses", "lose", "losing", "lost", "margin", "profitable"}
+    words = {"each product": 7, "every product": 7, "per product": 9, "by product": 9, "specific product": 7, "specific products": 7,
+             "losing money": 4, "lose money": 4, "lost money": 4, "loss": 1}
+    next_questions = ("Are my ads working?", "Which products sell the most?", "How can I make more profit?")
+
+    def score(self, question):
+        points = super().score(question)
+        adverts = bool(set(question.filters.get("channels", ())) & set(Sale.AD_CHANNELS))
+        about_money = bool(self.MONEY & question.words)
+        if (self.PRODUCT & question.words or question.products) and about_money and (adverts or not {"profit", "profits"} & question.words):
+            points += 14  # "which products lose money", "profit on printers from ads"
+        return points if self.PRODUCT & question.words or question.products else 0
+
+    @staticmethod
+    def rows(question, report):
+        wanted = {p.id for p in question.products}
+        return [r for r in report.product_profits(question.filters.get("channels")) if not wanted or r["product"].id in wanted]
+
+    def answer(self, question, report):
+        rows = self.rows(question, report)
+        channels = question.filters.get("channels", ())
+        source = f" from {Question.CHANNEL_TEXT[channels[0]]}" if len(channels) == 1 else " from adverts" if channels else ""
+        if not rows:
+            return f"{report.period_name} there were no sales{source} to work this out from.", []
+        losses, worst, best = [r for r in rows if r["profit"] < 0], rows[0], rows[-1]
+        if losses:
+            loss = f"{worst['product'].name} lost {Money.short(-worst['profit'])} on sales{source}"
+            text = (f"{report.period_name} {loss}." + (" The other products made money." if len(rows) > 1 else "") if len(losses) == 1 else
+                    f"{report.period_name} {len(losses)} products lost money. {loss}, the most of all.")
+        elif len(rows) == 1:
+            text = f"{report.period_name} {worst['product'].name} made {Money.short(worst['profit'])} on sales{source}, so there was no loss."
+        else:
+            text = (f"{report.period_name} no product lost money on sales{source}. {worst['product'].name} made the least, "
+                    f"{Money.short(worst['profit'])}, and {best['product'].name} the most, {Money.short(best['profit'])}.")
+        if any(r["adverts"] for r in rows):
+            text += (" The goods and the adverts are taken off. Advert costs are recorded for each platform, not for each product, "
+                     "so I shared them out by sales. Treat this as an estimate.")
+        else:
+            text += " The cost of the goods is taken off."
+        return text, [(r["product"].name, Money.short(r["profit"])) for r in rows] if len(rows) > 1 else [
+            ("Sales", Money.short(worst["revenue"])), ("Adverts", Money.short(worst["adverts"])), ("Profit", Money.short(worst["profit"]))]
+
+    def chart(self, question, report):
+        rows = self.rows(question, report)
+        return Chart.bars("Profit for each product", [(r["product"].name, r["profit"], Money.short(r["profit"])) for r in rows]) if len(rows) > 1 else None
 
 
 class SlowSellersTopic(Topic):

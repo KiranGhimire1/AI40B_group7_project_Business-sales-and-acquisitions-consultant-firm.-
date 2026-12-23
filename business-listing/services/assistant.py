@@ -4,16 +4,17 @@
    turned into the English ones first (NepaliReader).
 2. TopicClassifier, which we trained, says which topic the question is about. Strong words count as well.
 3. The Topic works out the answer and the chart from SalesReport, and NepaliAnswers puts it in Nepali.
-The AI only helps to understand the question. It never writes a figure, so nothing can be made up, and nothing
-leaves this computer.
+4. Anything else is small talk. Conversation, a small language model, answers it without seeing any sales.
+The figures of the business never come from an AI model, so nothing can be made up, and nothing leaves this computer.
 """
 import re
 
-from services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
+from services.conversation import conversation
+from services.nepali import NepaliAnswers, NepaliReader, NepaliSmallTalk, NepaliWriter
 from services.question import Question
 from services.topic_classifier import topic_classifier
 from services.topics import (AdsTopic, AdviceTopic, BestSellersTopic, ChannelsTopic, CompareTopic, CostTopic, EmailTopic,
-                             ForecastTopic, GrowthTopic, PaymentsTopic, ProfitTopic, ReduceTopic, RestockTopic,
+                             ForecastTopic, GrowthTopic, PaymentsTopic, ProductProfitTopic, ProfitTopic, ReduceTopic, RestockTopic,
                              RevenueTopic, ReviewsTopic, SlowSellersTopic, StockTopic, TrendTopic, UnitsTopic, WhyTopic)
 from utils.formatting import Money
 
@@ -22,24 +23,30 @@ class Assistant:
     """Picks the topic that fits a question best and lets it answer (polymorphism)."""
 
     TOPICS = (ProfitTopic(), RevenueTopic(), UnitsTopic(), CostTopic(), PaymentsTopic(), ChannelsTopic(), AdsTopic(),
-              EmailTopic(), ReviewsTopic(), StockTopic(), BestSellersTopic(), SlowSellersTopic(), RestockTopic(),
+              EmailTopic(), ReviewsTopic(), StockTopic(), BestSellersTopic(), SlowSellersTopic(), ProductProfitTopic(), RestockTopic(),
               ReduceTopic(), GrowthTopic(), TrendTopic(), CompareTopic(), ForecastTopic(), WhyTopic(), AdviceTopic())
     STARTERS = ("What are my profits?", "What should I restock?", "Compare eSewa and Khalti", "What will I sell next month?")
     GREETINGS = {"hi", "hello", "hey", "namaste", "नमस्ते", "नमस्कार"}
     THANKS = {"thanks", "thank", "dhanyabad", "धन्यवाद"}
     FOLLOWING = ("and ", "what about", "how about", "also ", "same for", "but ", "ani ", "अनि ", "र ")
+    JUST_TALK = "Just chatting. I can get facts wrong, so check anything important."
+    CHATTING = 0.45  # how sure the classifier must be that a message is just talk
     STRONG_WORDS = 3        # points from words that are enough on their own
     LIKELY = 0.25           # below this chance the classifier is only guessing
     CLASSIFIER_POINTS = 12  # for a chance of 100%, next to 3 to 8 for a strong word
     MAX_LENGTH = 300
+    LONGEST_REPLY = 700     # characters of an earlier answer it looks back on
     MEMORY = 4              # earlier questions it takes into account
 
     KNOWN_WORDS = {word for topic in TOPICS for phrase in topic.words for word in phrase.split()}.union(
         *Question.CHANNELS.values(), *Question.PAYMENTS.values(), Question.PERIODS, Question.MONTHS, Question.METRICS["units"])
 
-    def __init__(self, report, classifier=topic_classifier):
+    def __init__(self, report, classifier=topic_classifier, talk=conversation, name="the owner"):
+        """talk: gives the Conversation, or None on a computer without it. name: who is asking."""
         self.__report = report
         self.__classifier = classifier()
+        self.__talk = talk
+        self.__name = name
 
     @staticmethod
     def warm_up():
@@ -54,6 +61,9 @@ class Assistant:
         words = {t: t.score(question) if language == "en" or isinstance(t, CompareTopic) else 0 for t in self.TOPICS}
         if language == "en" and question.filters and max(words.values()) < self.STRONG_WORDS and text.lower().startswith(self.FOLLOWING):
             return None  # "what about printers?" names a part, not a topic
+        corrected = self.__classifier.likely(question.text, language)  # the same message without typing mistakes
+        if not question.filters and (chance.get("Other", 0) + corrected.get("Other", 0)) / 2 >= self.CHATTING:
+            return None  # "what should I do about a rude customer?" has strong words, but is not about the figures
         topic = max(self.TOPICS, key=lambda t: words[t] + self.CLASSIFIER_POINTS * chance.get(t.name(), 0))
         if words[topic] >= self.STRONG_WORDS:
             return topic
@@ -82,28 +92,44 @@ class Assistant:
         return topic.name() if topic else None
 
     # ---------- answering ----------
-    def ask(self, text, history=()):
-        """history: the questions asked just before this one, oldest first."""
+    def __small_talk(self, text, language, earlier):
+        words = set(re.findall(r"[^\s?.,!।]+", text.lower()))
+        short = len(words) <= 2
+        if language == "ne":
+            return (NepaliAnswers.HELLO if short and words & self.GREETINGS else
+                    NepaliAnswers.WELCOME if words & self.THANKS else NepaliSmallTalk.reply(text) or (
+                        NepaliSmallTalk.OTHER if self.__talk() else NepaliAnswers.ONLY_BUSINESS))
+        talk = self.__talk()
+        if talk:
+            return talk.reply(text, earlier, self.__name) or (
+                "I only give figures that I can look up in your sales. Ask for one directly, for example: What are my profits?")
+        if words & self.GREETINGS:
+            return "Hello! Ask me anything about your business."
+        if words & self.THANKS:
+            return "You are welcome. Anything else you want to know?"
+        return ("I can only answer questions about your business: profit, sales, payments, adverts, emails, "
+                "store reviews, products and stock. Try one of these.")
+
+    def ask(self, text, history=(), replies=()):
+        """history: the questions asked just before this one, oldest first. replies: what was answered to each."""
         nepali = NepaliReader.is_nepali(text)
         language = "ne" if nepali else "en"
-        if not self.__report.has_data:
-            return self.__reply(language, NepaliAnswers.NO_SALES if nepali else
-                                "I cannot see any sales yet. Add your products and sales on the Sales & Stock page, then ask me again.")
         understood = None
         for asked in (*history[-self.MEMORY:], text):
-            understood = self.__read(asked, understood)
+            read = self.__read(asked, understood)
+            if read[1] or asked is text:  # small talk in between does not make it forget what was asked
+                understood = read
         question, topic, _ = understood
         words = set(re.findall(r"[^\s?.,!।]+", text.lower()))
         if topic is None or len(words) <= 2 and words & (self.GREETINGS | self.THANKS):
-            if words & self.GREETINGS:
-                sentence = NepaliAnswers.HELLO if nepali else "Hello! Ask me anything about your business."
-            elif words & self.THANKS:
-                sentence = NepaliAnswers.WELCOME if nepali else "You are welcome. Anything else you want to know?"
-            else:
-                sentence = NepaliAnswers.ONLY_BUSINESS if nepali else (
-                    "I can only answer questions about your business: profit, sales, payments, adverts, emails, "
-                    "store reviews, products and stock. Try one of these.")
-            return self.__reply(language, sentence, follow_ups=self.STARTERS)
+            roman = None if nepali else NepaliSmallTalk.from_roman(text)
+            if roman:
+                return self.__reply("ne", NepaliSmallTalk.reply(roman), follow_ups=self.STARTERS)
+            return self.__reply(language, self.__small_talk(text, language, list(zip(history, replies))[-self.MEMORY:]),
+                                follow_ups=self.STARTERS, dates=self.JUST_TALK if language == "en" and self.__talk() else "")
+        if not self.__report.has_data:
+            return self.__reply(language, NepaliAnswers.NO_SALES if nepali else
+                                "I cannot see any sales yet. Add your products and sales on the Sales & Stock page, then ask me again.")
         report = self.__report
         if topic.right_now:
             pass  # stock, forecasts and advice always start from the latest figures

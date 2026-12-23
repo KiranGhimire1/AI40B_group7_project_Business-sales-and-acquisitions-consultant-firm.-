@@ -92,7 +92,7 @@ class NepaliWriter:
     # Labels and short texts beside the figures and charts, the longest first
     LABELS = sorted({
         **NAMES, "Profit before adverts": "विज्ञापनअघिको नाफा", "Profit on these goods": "यी सामानको नाफा", "Profit margin": "नाफाको दर",
-        "Profit": "नाफा", "Sales from adverts": "विज्ञापनबाट बिक्री", "Sales from emails": "इमेलबाट बिक्री",
+        "Profit for each product": "हरेक सामानको नाफा", "Profit": "नाफा", "Sales from adverts": "विज्ञापनबाट बिक्री", "Sales from emails": "इमेलबाट बिक्री",
         "Sales for each rupee of adverts": "विज्ञापनको एक रुपैयाँबाट बिक्री", "Sales by payment method": "भुक्तानी अनुसार बिक्री",
         "Sales by source": "स्रोत अनुसार बिक्री", "Sales over time": "समयसँगै बिक्री",
         "Sales each week, and what comes next": "हरेक हप्ताको बिक्री र अबको अनुमान", "Share of all sales": "कुल बिक्रीको हिस्सा",
@@ -114,7 +114,7 @@ class NepaliWriter:
         "What did I spend?": "मेरो खर्च कति भयो?", "What did I spend on ads?": "विज्ञापनमा कति खर्च भयो?",
         "Which payment method earns the most?": "कुन भुक्तानी माध्यम धेरै चल्छ?", "How did customers pay?": "ग्राहकले कसरी पैसा तिरे?",
         "Where do my sales come from?": "बिक्री कहाँबाट आउँछ?", "Which products sell the most?": "कुन सामान धेरै बिक्यो?",
-        "Which products sell the least?": "कुन सामान कम बिक्यो?", "How much stock is left?": "कति सामान बाँकी छ?",
+        "Which products are losing money?": "कुन सामानमा घाटा भयो?", "Which products sell the least?": "कुन सामान कम बिक्यो?", "How much stock is left?": "कति सामान बाँकी छ?",
         "Are my ads working?": "मेरो विज्ञापनले काम गरिरहेको छ?", "How much came from eSewa?": "इसेवाबाट कति पैसा आयो?",
         "How much cash did I receive?": "नगद कति आयो?", "How much came from emails?": "इमेलबाट कति आम्दानी भयो?",
         "How much came from Facebook?": "फेसबुकबाट कति पैसा आयो?", "What is my email delivery rate?": "इमेल पुग्ने दर कति छ?",
@@ -300,6 +300,25 @@ class NepaliAnswers(NepaliWriter):
         return (f"{self.period(r)} सबैभन्दा धेरै {first['product'].name} बिक्यो, {first['units']:,} वटा। "
                 f"सबैभन्दा धेरै नाफा {earner['product'].name} ले दियो, {_rs(earner['profit'])}।")
 
+    def _ProductProfit(self, q, r):
+        rows = r.product_profits(q.filters.get("channels"))
+        wanted = {p.id for p in q.products}
+        rows = [row for row in rows if not wanted or row["product"].id in wanted]
+        if not rows:
+            return "यो अवधिमा हिसाब गर्न पुग्ने बिक्री छैन।"
+        channels = q.filters.get("channels", ())
+        source = "" if not channels else "विज्ञापनबाट भएको बिक्रीमा " if len(channels) > 1 else f"{self.NAMES[Sale.CHANNELS[channels[0]]]}बाट भएको बिक्रीमा "
+        losses, worst, best = [row for row in rows if row["profit"] < 0], rows[0], rows[-1]
+        if losses:
+            text = (f"{self.period(r)} {source}{len(losses)} वटा सामानमा घाटा भयो। सबैभन्दा धेरै घाटा {worst['product'].name} मा भयो, "
+                    f"{_rs(-worst['profit'])}।")
+        else:
+            text = (f"{self.period(r)} {source}कुनै सामानमा घाटा भएन। सबैभन्दा कम नाफा {worst['product'].name} ले दियो, {_rs(worst['profit'])}, "
+                    f"र सबैभन्दा धेरै {best['product'].name} ले, {_rs(best['profit'])}।")
+        if any(row["adverts"] for row in rows):
+            text += " विज्ञापनको खर्च सामान अनुसार राखिएको छैन, त्यसैले बिक्रीको हिसाबले बाँडेको हुँ। यो अनुमान मात्र हो।"
+        return text
+
     def _SlowSellers(self, q, r):
         if not r.product_sales:
             return "पहिला आफ्ना सामान थप्नुहोस्।"
@@ -359,6 +378,39 @@ class NepaliAnswers(NepaliWriter):
     def _Advice(self, q, r):
         return ("तपाईंकै आँकडा हेर्दा यी कदमले सबैभन्दा धेरै मद्दत गर्छन्।" if self.__facts
                 else "अहिले केही सुधार्नु पर्दैन। स्टक, विज्ञापन र इमेल सबै ठीक छन्।")
+
+
+class NepaliSmallTalk:
+    """Everyday Nepali replies that we wrote ourselves: the first line with one of its words in the message fits.
+    reply() gives None when nothing does."""
+
+    LINES = (
+        (("चुट्किला", "हँसाऊ", "हँसाउ"), "एक जना ग्राहकले सोधे: यो छाता कति दिन टिक्छ? पसलेले भने: पानीबाट जोगाए जिन्दगीभर!"),
+        (("कसले बनायो", "को हौ", "को हो तिमी", "तिम्रो नाम", "तपाईंको नाम"), "म Bizznalatics को सहायक हुँ। म एआई हुँ, मान्छे होइन। तपाईंको व्यापारको हिसाब हेर्न मद्दत गर्छु।"),
+        (("के के गर्न", "के गर्न सक्छौ", "के गर्न सक्नुहुन्छ"), "म तपाईंको नाफा, बिक्री, स्टक, विज्ञापन र इमेलबारे जवाफ दिन्छु, चार्ट देखाउँछु र सुझाव दिन्छु।"),
+        (("खबर", "सन्चै", "कस्तो छ", "कस्तो हुनुहुन्छ", "हालचाल"), "म सन्चै छु, सोध्नुभएकोमा धन्यवाद! तपाईंलाई कस्तो छ? व्यापार कस्तो चल्दैछ, सँगै हेरौं?"),
+        (("शुभ प्रभात",), "शुभ प्रभात! आजको दिन राम्रो जाओस्। हिजोको बिक्री हेरौं?"),
+        (("शुभ रात्री", "शुभ रात्रि"), "शुभ रात्री! राम्रोसँग आराम गर्नुहोस्।"),
+        (("थाक", "थकाइ", "दिक्क", "दुःखी", "अल्छी"), "आज धेरै भएछ जस्तो छ। एकछिन आराम गर्नुहोस्, एक कप चिया खानुहोस्। हिसाब म हेर्छु।"),
+        (("रमाइलो", "राम्रो", "ठीक छ", "वाह"), "खुसी लाग्यो! अरू केही हेरौं?"))
+    # The same things typed in English letters: what they start with, and the word above that they stand for.
+    ROMAN = ((r"k (?:cha|chha)|(?:k|ke) (?:cha |chha )?khabar|khabar|sanchai|kasto (?:cha|chha)|hal ?khabar", "खबर"), (r"thak\w+|alchi|dikka", "थाक"),
+             (r"chutkila", "चुट्किला"), (r"subha? (?:prabhat|bihani)", "शुभ प्रभात"), (r"subha? ratri", "शुभ रात्री"))
+    WEATHER = ("मौसम", "पानी पर्", "समाचार")
+    LIVE = "म इन्टरनेट हेर्न सक्दिनँ, त्यसैले मौसम र समाचार थाहा हुँदैन। तर तपाईंको व्यापारको हिसाब भने तुरुन्तै भन्न सक्छु।"
+    OTHER = ("नेपालीमा म अहिले व्यापार र सामान्य कुराकानी मात्र बुझ्छु। अरू विषयमा अंग्रेजीमा सोध्नुभयो भने कुरा गर्न सक्छु। "
+             "व्यापारबारे भने नेपालीमै सोध्नुहोस्।")
+
+    @classmethod
+    def from_roman(cls, text):
+        """The Nepali word for "k cha khabar" and the like, or None."""
+        return next((word for pattern, word in cls.ROMAN if re.search(rf"\b(?:{pattern})\b", text.lower())), None)
+
+    @classmethod
+    def reply(cls, text):
+        if any(word in text for word in cls.WEATHER):
+            return cls.LIVE
+        return next((line for words, line in cls.LINES if any(word in text for word in words)), None)
 
 
 def _advice(question, report, action):
