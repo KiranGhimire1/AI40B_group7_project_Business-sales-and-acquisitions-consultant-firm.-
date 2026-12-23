@@ -96,3 +96,11 @@ def reschedule_meeting(meeting_id, owner_id, start, end):
                WHERE id = ? AND owner_id = ?""",
             (fmt_dt(start), fmt_dt(end), now_iso(), meeting_id, owner_id))
     return _reload(meeting_id, owner_id)
+
+
+
+
+def cancel_meeting(meeting_id, owner_id):
+    execute("UPDATE meetings SET status = 'cancelled', updated_at = ? WHERE id = ? AND owner_id = ?",
+            (now_iso(), meeting_id, owner_id))
+    return _reload(meeting_id, owner_id)

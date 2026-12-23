@@ -167,3 +167,30 @@ def test_nobody_else_can_reschedule(app):
     mid = call(owner, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
     start, end = future(hours=96)
     assert call(other, "patch", f"/api/meetings/{mid}", {"start_at": start, "end_at": end}).status_code == 404
+    
+    
+
+
+# ---------------------------------------------------------------- cancel
+def test_cancel_marks_meeting_cancelled(app):
+    c = client_for(app, "cal@example.com")
+    mid = call(c, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
+    resp = call(c, "post", f"/api/meetings/{mid}/cancel")
+    assert resp.status_code == 200 and resp.get_json()["meeting"]["status"] == "cancelled"
+    # kept on the calendar so the history is not lost
+    assert c.get("/api/meetings").get_json()["meetings"][0]["status"] == "cancelled"
+
+
+def test_cancelled_meeting_cannot_be_rescheduled(app):
+    c = client_for(app, "cal@example.com")
+    mid = call(c, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
+    call(c, "post", f"/api/meetings/{mid}/cancel")
+    start, end = future(hours=96)
+    assert call(c, "patch", f"/api/meetings/{mid}", {"start_at": start, "end_at": end}).status_code == 409
+
+
+def test_nobody_else_can_cancel(app):
+    owner = client_for(app, "owner@example.com")
+    other = client_for(app, "other@example.com")
+    mid = call(owner, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
+    assert call(other, "post", f"/api/meetings/{mid}/cancel").status_code == 404
