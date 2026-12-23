@@ -30,6 +30,9 @@ class DatabaseSetup:
     def run(self):
         message = self.__set_up_core()
         tables = self.__tables()
+        if "listings" in tables and self.__count("listings", "title = 'Golden Crust Bakery' AND location = 'Boston, MA'"):
+            self.__run_file("move_demo_to_nepal.sql")
+            message += " Demo businesses moved to Nepal."
         if {"users", "businesses", "industry_benchmarks"} <= tables and "products" not in tables:
             self.__run_file("analytics.sql")
             self.__run_file("analytics_seed.sql")
