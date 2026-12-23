@@ -194,3 +194,42 @@ def test_nobody_else_can_cancel(app):
     other = client_for(app, "other@example.com")
     mid = call(owner, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
     assert call(other, "post", f"/api/meetings/{mid}/cancel").status_code == 404
+    
+    
+
+
+# ---------------------------------------------------------------- validation
+def test_cannot_schedule_in_the_past(app):
+    c = client_for(app, "cal@example.com")
+    resp = call(c, "post", "/api/meetings", payload(start_at="2020-01-01T09:00:00Z", end_at="2020-01-01T10:00:00Z"))
+    assert resp.status_code == 400 and "past" in resp.get_json()["error"]
+
+
+def test_cannot_reschedule_into_the_past(app):
+    c = client_for(app, "cal@example.com")
+    mid = call(c, "post", "/api/meetings", payload()).get_json()["meeting"]["id"]
+    resp = call(c, "patch", f"/api/meetings/{mid}",
+                {"start_at": "2020-01-01T09:00:00Z", "end_at": "2020-01-01T10:00:00Z"})
+    assert resp.status_code == 400
+
+
+@pytest.mark.parametrize("changes", [
+    {"title": "x" * 121},
+    {"description": "x" * 1001},
+    {"attendee_email": "not-an-email"},
+])
+def test_field_limits(app, changes):
+    c = client_for(app, "cal@example.com")
+    assert call(c, "post", "/api/meetings", payload(**changes)).status_code == 400
+
+
+def test_meeting_cannot_be_longer_than_a_day(app):
+    c = client_for(app, "cal@example.com")
+    start, end = future(length=30)
+    assert call(c, "post", "/api/meetings", payload(start_at=start, end_at=end)).status_code == 400
+
+
+def test_attendee_email_is_lowercased(app):
+    c = client_for(app, "cal@example.com")
+    made = call(c, "post", "/api/meetings", payload(attendee_email=" Guest@Example.COM ")).get_json()["meeting"]
+    assert made["attendee_email"] == "guest@example.com"
