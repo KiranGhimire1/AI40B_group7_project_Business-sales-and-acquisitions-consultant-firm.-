@@ -42,7 +42,8 @@ class DashboardController(BaseController):
         if report is None or not report.has_data:
             return None
         advisor = StockAdvisor(report.products, report.weekly_units())
-        return {"report": report, "periods": self.PERIODS, "stock_advice": advisor.advice()}
+        return {"report": report, "periods": self.PERIODS, "stock_advice": advisor.advice(),
+                "advice_method": advisor.method}
 
     @staticmethod
     def _side_stats(user):

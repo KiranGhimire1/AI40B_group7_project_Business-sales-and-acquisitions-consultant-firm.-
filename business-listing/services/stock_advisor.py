@@ -1,5 +1,8 @@
 """Says which products to order more of, which to order less of, and how many."""
 import math
+from functools import lru_cache
+
+from ai_models.download import MODEL_FILE
 
 
 class DemandForecaster:
@@ -7,8 +10,10 @@ class DemandForecaster:
 
     Recent weeks count more than old ones (each week back counts 15% less). The growth of the last
     8 weeks over the 8 before is then carried forward, limited so one odd month cannot run away.
-    Give StockAdvisor another object with a per_day() method to try a different way of predicting.
     """
+
+    NAME = "Predicted from the last 26 weeks of sales"
+    WEEKS = 26
 
     KEEP = 0.85
     LOWEST, HIGHEST = 0.8, 1.25
@@ -17,11 +22,40 @@ class DemandForecaster:
         """Expected units a day. weekly_units is oldest first."""
         if not weekly_units:
             return 0.0
+        weekly_units = weekly_units[-self.WEEKS:]
         weights = [self.KEEP ** ago for ago in range(len(weekly_units) - 1, -1, -1)]
         level = sum(u * w for u, w in zip(weekly_units, weights)) / sum(weights)
         recent, before = sum(weekly_units[-8:]), sum(weekly_units[-16:-8])
         growth = recent / before if before else 1.0
         return level * min(max(growth, self.LOWEST), self.HIGHEST) ** 0.5 / 7
+
+
+class ChronosForecaster(DemandForecaster):
+    """Predicts with the Hugging Face model. Uses the simple maths above for products with little history."""
+
+    NAME = "Predicted by an AI model from Hugging Face (Chronos-Bolt), using up to 2 years of sales"
+    FEWEST_WEEKS = 12
+    WEEKS_AHEAD = 6    # about as far as an order has to last
+
+    def __init__(self, model):
+        self.__predict = lru_cache(maxsize=2000)(lambda weeks: model.predict(weeks)[:, :self.WEEKS_AHEAD].mean())
+
+    def per_day(self, weekly_units):
+        first_sale = next((i for i, units in enumerate(weekly_units) if units), len(weekly_units))
+        weeks = tuple(weekly_units[first_sale:])  # weeks before the product existed say nothing
+        if len(weeks) < self.FEWEST_WEEKS:
+            return super().per_day(weekly_units)
+        return max(float(self.__predict(weeks)), 0.0) / 7
+
+
+@lru_cache(maxsize=1)
+def best_forecaster():
+    """The AI model when its file and numpy are on this computer, otherwise the simple maths."""
+    try:
+        from services.chronos_model import ChronosModel
+        return ChronosForecaster(ChronosModel(MODEL_FILE))
+    except (ImportError, OSError):
+        return DemandForecaster()
 
 
 class StockAdvisor:
@@ -34,7 +68,11 @@ class StockAdvisor:
     def __init__(self, products, weekly_units, forecaster=None):
         self.__products = products
         self.__weekly_units = weekly_units
-        self.__forecaster = forecaster or DemandForecaster()
+        self.__forecaster = forecaster or best_forecaster()
+
+    @property
+    def method(self):
+        return self.__forecaster.NAME
 
     def __advise(self, product):
         a_day = self.__forecaster.per_day(self.__weekly_units.get(product.id, []))

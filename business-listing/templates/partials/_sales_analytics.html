@@ -93,7 +93,7 @@
 
 <section class="advice">
   <h2 class="section-title">Stock advice</h2>
-  <p class="section-sub">Worked out from 26 weeks of sales, how fast each product sells now, and how long the supplier takes.</p>
+  <p class="section-sub">{{ sales.advice_method }}. Supplier delivery times are counted too.</p>
   <div class="insights">
     {% for action, title, none_text in (('increase', 'Order more', 'Nothing to order. Every product lasts until a new delivery could arrive.'), ('reduce', 'Order less', 'No product has too much stock.')) %}
     <div class="chart-card">

@@ -232,5 +232,5 @@ class SalesReport:
     def stock_value(self):
         return sum(p.stock_value for p in self.products)
 
-    def weekly_units(self, weeks=26):
+    def weekly_units(self, weeks=104):
         return Sale.weekly_units(self.__business_id, self.end, weeks)

@@ -3,11 +3,16 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
 
+import numpy
+
 from app import create_app
 from database.setup import FOLDER, DatabaseSetup
 from models import Product, StoreReview
-from services import Assistant, DemandForecaster, SalesReport, StockAdvisor
+from ai_models.download import MODEL_FILE
+from services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
 from services.assistant import Question
+from services.chronos_model import ChronosModel
+from services.stock_advisor import best_forecaster
 from utils.validators import Validator
 
 TODAY = date(2026, 12, 23)
@@ -82,7 +87,7 @@ class SalesReportTest(ReportCase):
 
 class StockAdvisorTest(ReportCase):
     def test_advice(self):
-        advice = {a["product"].name: a for a in StockAdvisor(PRODUCTS, self.report.weekly_units()).advice()}
+        advice = {a["product"].name: a for a in StockAdvisor(PRODUCTS, self.report.weekly_units(), DemandForecaster()).advice()}
         self.assertEqual(advice["POS Terminal"]["action"], "increase")
         self.assertEqual(advice["POS Terminal"]["quantity"], 92)  # 2 a day for 14 + 30 + 7 days, minus 10
         self.assertEqual(advice["Cash Drawer"]["action"], "reduce")
@@ -95,6 +100,45 @@ class StockAdvisorTest(ReportCase):
         self.assertEqual(forecast([]), 0.0)
         self.assertGreater(forecast([7] * 18 + [14] * 8), 1.5)
         self.assertLess(forecast([0] * 25 + [700]), 25)
+
+
+class FakeModel:
+    """Stands in for the AI model: 9 forecasts of 10 units a week, and it counts how often it is asked."""
+    asked = 0
+
+    def predict(self, weeks):
+        self.asked += 1
+        return numpy.full((9, 64), 10.0)
+
+
+class ChronosForecasterTest(unittest.TestCase):
+    def test_uses_the_model_once_per_history(self):
+        model = FakeModel()
+        forecaster = ChronosForecaster(model)
+        self.assertAlmostEqual(forecaster.per_day([3] * 20), 10 / 7)
+        forecaster.per_day([3] * 20)
+        self.assertEqual(model.asked, 1)
+
+    def test_new_products_use_the_simple_maths(self):
+        model = FakeModel()
+        weeks = [0] * 95 + [7] * 9
+        self.assertEqual(ChronosForecaster(model).per_day(weeks), DemandForecaster().per_day(weeks))
+        self.assertEqual(ChronosForecaster(model).per_day([]), 0.0)
+        self.assertEqual(model.asked, 0)
+
+    def test_without_the_file_the_simple_maths_is_used(self):
+        best_forecaster.cache_clear()
+        self.addCleanup(best_forecaster.cache_clear)
+        with patch("services.stock_advisor.MODEL_FILE", MODEL_FILE.parent / "missing"):
+            self.assertIs(type(best_forecaster()), DemandForecaster)
+
+    @unittest.skipUnless(MODEL_FILE.exists(), "the model is not downloaded")
+    def test_the_real_model_continues_a_pattern(self):
+        days = numpy.arange(364)
+        wave = 20 + 10 * numpy.sin(2 * numpy.pi * days / 7)
+        forecast = ChronosModel(MODEL_FILE).predict(wave[:300])
+        self.assertEqual(forecast.shape, (9, 64))
+        self.assertLess(numpy.abs(forecast[4] - wave[300:]).mean(), 1)
 
 
 class AssistantTest(ReportCase):

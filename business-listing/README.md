@@ -37,13 +37,15 @@ models/       (M)       BaseModel (abstract) -> User, Listing, Category, Busines
                         Product, Sale, AdSpend, EmailCampaign, StoreReview
 services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter;
                         LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
-                        QrPayment, BankTransfer; SalesReport; StockAdvisor, DemandForecaster;
+                        QrPayment, BankTransfer; SalesReport; StockAdvisor, DemandForecaster -> ChronosForecaster; ChronosModel;
                         Assistant, Question, Topic (abstract) -> 15 topic subclasses
 controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile,
                         Overview, Records
 templates/    (V)       Jinja HTML pages + partials
 static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
 utils/                  Validator, PasswordHasher, Money (rupees)
+ai_models/
+  download.py           Fetches the Hugging Face forecasting model once and checks it is the genuine file
 tests/                  Automatic tests: python -m unittest
 ```
 
@@ -125,7 +127,9 @@ with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove 
 - **Assistant** (`services/assistant.py`): `Question` finds the topic, the days, and the product, sales channel or payment method in what the owner typed, and corrects small spelling mistakes. The `Topic` that fits best answers. It follows written rules, it is not a language model. Every figure comes from `SalesReport`, so an answer always matches the dashboard. Nothing leaves the computer.
 - **Profit** is sales minus the cost of the goods sold and the adverts. Rent and wages are not recorded.
 - **Ad success** is the share of ad weeks (one platform, one week) whose sales left more profit than the adverts cost.
-- **Stock advice** (`services/stock_advisor.py`): `DemandForecaster` predicts sales from the last 26 weeks. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` accepts any object with a `per_day()` method, so another way of predicting can be plugged in.
+- **Stock advice** (`services/stock_advisor.py`): `ChronosForecaster` predicts sales with the Hugging Face model below, `DemandForecaster` with simple maths. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` calls `per_day()` on either one the same way.
+- **AI model** (`services/chronos_model.py`): `amazon/chronos-bolt-tiny` from Hugging Face (Apache 2.0). It was trained by Amazon, we did not train it. Our code runs it with numpy on this computer, and no sales data is sent anywhere. The 34.6 MB file is too big for Git, so get it once with `venv\Scripts\python.exe -m ai_models.download`. Without it, or for a product with under 12 weeks of sales, the simple maths is used.
+- **Is it better?** On 120 past forecasts of 37 days (10 demo products, 12 dates) its total error was 7.3%, against 9.5% for the simple maths. The demo sales are invented, so real shops will differ.
 - **Already have the database?** `run.bat` adds the new tables and keeps your data.
 
 ## Landing page
