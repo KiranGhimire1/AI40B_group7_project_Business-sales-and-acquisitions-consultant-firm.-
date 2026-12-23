@@ -86,7 +86,8 @@ class Application:
             resp.headers["X-Content-Type-Options"] = "nosniff"
             resp.headers["X-Frame-Options"] = "DENY"
             resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-            resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+            microphone = "(self)" if request.endpoint == "overview.index" else "()"  # only Home listens
+            resp.headers["Permissions-Policy"] = f"camera=(), microphone={microphone}, geolocation=()"
             resp.headers["Content-Security-Policy"] = self._content_policy()
             return resp
 
