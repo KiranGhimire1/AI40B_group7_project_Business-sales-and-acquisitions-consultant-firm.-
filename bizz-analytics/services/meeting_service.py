@@ -43,3 +43,21 @@ def to_dict(row, viewer_id=None):
         "end_at": row["end_at"],
         "status": row["status"],
     }
+    
+
+
+# ---------------------------------------------------------------- reading
+def list_meetings(user, start=None, end=None):
+    """Meetings that overlap [start, end), soonest first."""
+    sql = "SELECT * FROM meetings WHERE "
+    args = []
+    sql += "owner_id = ?"
+    args.append(user["id"])
+    if start:
+        sql += " AND end_at > ?"
+        args.append(fmt_dt(parse_dt(start)))
+    if end:
+        sql += " AND start_at < ?"
+        args.append(fmt_dt(parse_dt(end)))
+    sql += " ORDER BY start_at, id"
+    return [to_dict(row, user["id"]) for row in query_all(sql, args)]

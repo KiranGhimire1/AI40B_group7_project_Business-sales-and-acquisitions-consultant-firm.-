@@ -94,3 +94,17 @@ def test_parse_dt_converts_offsets_and_assumes_utc():
 def test_parse_dt_rejects_bad_values(bad):
     with pytest.raises(ms.MeetingError):
         ms.parse_dt(bad)
+        
+        
+
+
+# ---------------------------------------------------------------- list
+def test_list_requires_login(app):
+    resp = app.test_client().get("/api/meetings")
+    assert resp.status_code == 401
+
+
+def test_list_starts_empty_and_rejects_bad_range(app):
+    c = client_for(app, "cal@example.com")
+    assert c.get("/api/meetings").get_json() == {"meetings": []}
+    assert c.get("/api/meetings?start=nonsense").status_code == 400
