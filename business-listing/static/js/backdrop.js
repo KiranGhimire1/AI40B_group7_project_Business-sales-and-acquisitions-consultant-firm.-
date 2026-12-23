@@ -520,7 +520,7 @@ void main() {
       if (!this.elephant) {
         if (!this.calling) {
           this.calling = true;
-          window.Elephant.load(document.getElementById("backdrop").dataset.elephant)
+          window.Elephant.load()
             .then((elephant) => { this.elephant = elephant; this.request(); }, (err) => console.warn(err.message));
         }
         return null;
