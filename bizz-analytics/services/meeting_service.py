@@ -63,7 +63,8 @@ def list_meetings(user, start=None, end=None):
     return [to_dict(row, user["id"]) for row in query_all(sql, args)]
 
 
-
+def get_owned(meeting_id, owner_id):
+    return query_one("SELECT * FROM meetings WHERE id = ? AND owner_id = ?", (meeting_id, owner_id))
 
 def parse_range(data):
     start, end = parse_dt(data.get("start_at")), parse_dt(data.get("end_at"))
@@ -86,3 +87,20 @@ def create_meeting(owner_id, fields):
         (owner_id, fields["title"], fields["description"], fields["attendee_email"],
          fmt_dt(fields["start_at"]), fmt_dt(fields["end_at"]), ts, ts))
     return _reload(new_id, owner_id)
+
+
+
+
+def reschedule_meeting(meeting_id, owner_id, start, end):
+    execute("""UPDATE meetings SET start_at = ?, end_at = ?, status = 'rescheduled', updated_at = ?
+               WHERE id = ? AND owner_id = ?""",
+            (fmt_dt(start), fmt_dt(end), now_iso(), meeting_id, owner_id))
+    return _reload(meeting_id, owner_id)
+
+
+
+
+def cancel_meeting(meeting_id, owner_id):
+    execute("UPDATE meetings SET status = 'cancelled', updated_at = ? WHERE id = ? AND owner_id = ?",
+            (now_iso(), meeting_id, owner_id))
+    return _reload(meeting_id, owner_id)
