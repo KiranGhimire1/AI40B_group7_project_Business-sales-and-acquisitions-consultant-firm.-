@@ -58,3 +58,35 @@ class RegistrationValidationAccessibilityTest(unittest.TestCase):
                 self.assertIn(f'aria-describedby="{error_id}"', markup)
                 self.assertIn(f'id="{error_id}" role="alert"', markup)
                 self.assertIn(f"errors.get('{field}')", markup)
+
+
+class AjaxValidationAccessibilityTest(unittest.TestCase):
+    def test_ajax_validation_updates_accessible_error_states(self):
+        script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn(
+            'input.setAttribute("aria-invalid", "true")',
+            script,
+        )
+        self.assertIn(
+            'input.setAttribute("aria-invalid", "false")',
+            script,
+        )
+        self.assertIn(
+            'input.setAttribute(',
+            script,
+        )
+        self.assertIn(
+            '"aria-describedby"',
+            script,
+        )
+        self.assertIn(
+            'box.id = `${fieldId}-error`',
+            script,
+        )
+        self.assertIn(
+            'box.textContent = message',
+            script,
+        )
