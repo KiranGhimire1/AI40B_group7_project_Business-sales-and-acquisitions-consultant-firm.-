@@ -90,3 +90,44 @@ class AjaxValidationAccessibilityTest(unittest.TestCase):
             'box.textContent = message',
             script,
         )
+
+class ToastAccessibilityTest(unittest.TestCase):
+    def test_toasts_have_accessible_roles_and_dismiss_controls(self):
+        script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn(
+            'type === "error" ? "alert" : "status"',
+            script,
+        )
+        self.assertIn(
+            'setAttribute("aria-atomic", "true")',
+            script,
+        )
+        self.assertIn(
+            'setAttribute("aria-label", "Dismiss notification")',
+            script,
+        )
+        self.assertIn(
+            'dismiss.addEventListener("click"',
+            script,
+        )
+
+    def test_toasts_pause_dismissal_while_hovered_or_focused(self):
+        script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn('addEventListener("mouseenter", pause)', script)
+        self.assertIn('addEventListener("mouseleave", resume)', script)
+        self.assertIn('addEventListener("focusin", pause)', script)
+        self.assertIn('addEventListener("focusout"', script)
+
+    def test_toast_styles_support_keyboard_focus_and_reduced_motion(self):
+        css = (
+            TEMPLATES.parent / "static" / "css" / "style.css"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn(".toast__dismiss:focus-visible", css)
+        self.assertIn("@media (prefers-reduced-motion: reduce)", css)

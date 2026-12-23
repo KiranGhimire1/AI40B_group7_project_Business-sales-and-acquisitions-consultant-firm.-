@@ -18,19 +18,69 @@
 
       const el = document.createElement("div");
       el.className = `toast toast--${type}`;
-      el.setAttribute("role", "status");
+      el.setAttribute("role", type === "error" ? "alert" : "status");
       el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
-      el.textContent = message;
+      el.setAttribute("aria-atomic", "true");
 
+      const text = document.createElement("span");
+      text.className = "toast__message";
+      text.textContent = message;
+
+      const dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "toast__dismiss";
+      dismiss.setAttribute("aria-label", "Dismiss notification");
+      dismiss.textContent = "?";
+      dismiss.addEventListener("click", () => Toast.remove(el));
+
+      el.append(text, dismiss);
       container.appendChild(el);
       Toast.dismissLater(el);
     }
 
+    static remove(el) {
+      if (!el || el.dataset.removing === "true") return;
+
+      el.dataset.removing = "true";
+      el.classList.add("is-leaving");
+
+      setTimeout(() => el.remove(), 320);
+    }
+
     static dismissLater(el, delay = 4000) {
-      setTimeout(() => {
-        el.classList.add("is-leaving");
-        setTimeout(() => el.remove(), 320);
-      }, delay);
+      let remaining = delay;
+      let startedAt = Date.now();
+      let timer = null;
+      let paused = false;
+
+      const pause = () => {
+        if (paused || el.dataset.removing === "true") return;
+
+        paused = true;
+        clearTimeout(timer);
+        remaining = Math.max(0, remaining - (Date.now() - startedAt));
+      };
+
+      const resume = () => {
+        if (!paused || el.dataset.removing === "true") return;
+
+        paused = false;
+        startedAt = Date.now();
+
+        timer = setTimeout(() => Toast.remove(el), remaining);
+      };
+
+      el.addEventListener("mouseenter", pause);
+      el.addEventListener("mouseleave", resume);
+      el.addEventListener("focusin", pause);
+
+      el.addEventListener("focusout", (event) => {
+        if (!el.contains(event.relatedTarget)) {
+          resume();
+        }
+      });
+
+      timer = setTimeout(() => Toast.remove(el), remaining);
     }
   }
 
