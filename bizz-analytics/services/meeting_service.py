@@ -52,6 +52,8 @@ def to_dict(row, viewer_id=None):
         "start_at": row["start_at"],
         "end_at": row["end_at"],
         "status": row["status"],
+        "can_edit": row["owner_id"] == viewer_id,
+
     }
     
 
@@ -61,8 +63,9 @@ def list_meetings(user, start=None, end=None):
     """Meetings that overlap [start, end), soonest first."""
     sql = "SELECT * FROM meetings WHERE "
     args = []
-    sql += "owner_id = ?"
-    args.append(user["id"])
+    
+    sql += "(owner_id = ? OR (attendee_email != '' AND lower(attendee_email) = lower(?)))"
+    args += [user["id"], user["email"]]
     if start:
         sql += " AND end_at > ?"
         args.append(fmt_dt(parse_dt(start)))
