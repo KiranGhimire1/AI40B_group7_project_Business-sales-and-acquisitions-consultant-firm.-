@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from 'macros.html' import icon, progress_bar %}
+{% block title %}{{ business.name }}: Due Diligence{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('diligence.index') }}">&larr; All checklists</a>
+
+<div class="dd" id="dd" data-csrf="{{ form_token }}" data-active="{{ active }}">
+    <header class="dd-head">
+        <div>
+            <span class="tag">{{ business.industry }}</span>
+            <h1>{{ business.name }}</h1>
+            <p class="loc">{{ icon('pin', 11) }} {{ business.location }} &middot; Asking {{ business.ask }} &middot;
+                <a class="link" href="{{ url_for('browse.detail', listing_id=business.id) }}">View business</a></p>
+        </div>
+        <span class="status-pill {{ 'status-pill--done' if checklist.status == 'Completed' else '' }}" id="dd-status">{{ checklist.status }}</span>
+    </header>
+
+    {# ---------------- progress and filters ---------------- #}
+    <section class="card dd-progress" aria-label="Progress">
+        <div class="dd-progress__top">
+            <div><strong class="dd-percent"><span data-overall-percent>{{ summary.percent }}</span>%</strong>
+                <span class="muted">of the tasks verified (<span data-overall-done>{{ summary.completed }}</span> of <span data-overall-counted>{{ summary.counted }}</span>; Not Applicable tasks are not counted)</span></div>
+        </div>
+        <div class="bar-track bar-track--lg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ summary.percent }}" id="dd-overall"><span style="width: {{ summary.percent }}%"></span></div>
+        <div class="dd-tabs" role="group" aria-label="Show tasks">
+            <button type="button" class="dd-tab" data-filter="all" aria-pressed="{{ 'true' if active == 'all' else 'false' }}">All <b data-count-for="all">{{ summary.total }}</b></button>
+            <button type="button" class="dd-tab" data-filter="Pending" aria-pressed="{{ 'true' if active == 'Pending' else 'false' }}">Pending <b data-count-for="Pending">{{ summary.pending }}</b></button>
+            <button type="button" class="dd-tab" data-filter="In Progress" aria-pressed="{{ 'true' if active == 'In Progress' else 'false' }}">In progress <b data-count-for="In Progress">{{ summary.in_progress }}</b></button>
+            <button type="button" class="dd-tab" data-filter="Completed" aria-pressed="{{ 'true' if active == 'Completed' else 'false' }}">Completed <b data-count-for="Completed">{{ summary.completed }}</b></button>
+            <button type="button" class="dd-tab" data-filter="Not Applicable" aria-pressed="{{ 'true' if active == 'Not Applicable' else 'false' }}">Not applicable <b data-count-for="Not Applicable">{{ summary.na }}</b></button>
+        </div>
+    </section>
+
+    {# ---------------- the categories ---------------- #}
+    {% for group in groups %}
+    <details class="dd-cat" open data-category="{{ group.name }}">
+        <summary>
+            <span class="dd-cat__name"><strong>{{ group.name }}</strong><small>{{ group.description }}</small></span>
+            <span class="dd-cat__meter"><span data-cat-count>{{ group.numbers.completed }}/{{ group.numbers.counted }}</span>
+                <span class="bar-track bar-track--sm" aria-hidden="true"><span data-cat-bar style="width: {{ group.numbers.percent }}%"></span></span></span>
+        </summary>
+        <ul class="dd-list">
+            {% for item in group.tasks %}
+                {% set hidden = active != 'all' and item.status != active %}
+                {% include '_dd_item.html' %}
+            {% endfor %}
+        </ul>
+        <details class="dd-add">
+            <summary class="link">+ Add your own task</summary>
+            <form class="dd-add-form" method="post" action="{{ url_for('diligence.add_item', checklist_id=checklist.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ form_token }}">
+                <input type="hidden" name="category" value="{{ group.name }}">
+                <div class="field"><label for="title-{{ loop.index }}">Task</label>
+                    <input id="title-{{ loop.index }}" name="title" type="text" required minlength="3" maxlength="200" placeholder="e.g. Ask for the franchise agreement"></div>
+                <div class="field"><label for="desc-{{ loop.index }}">Details (optional)</label>
+                    <input id="desc-{{ loop.index }}" name="description" type="text" maxlength="500"></div>
+                <button class="btn btn--sm" type="submit">Add task</button>
+            </form>
+        </details>
+    </details>
+    {% endfor %}
+    <p class="state state--small" id="dd-empty" hidden>No tasks match this filter.</p>
+
+    {# ---------------- delete ---------------- #}
+    <section class="card dd-danger">
+        <div><h2 class="card__title">Delete this checklist</h2><p class="muted">Removes the checklist and all of its tasks. This cannot be undone.</p></div>
+        <form method="post" action="{{ url_for('diligence.delete_checklist', checklist_id=checklist.id) }}" data-confirm="Delete this checklist and all of its tasks?">
+            <input type="hidden" name="csrf_token" value="{{ form_token }}">
+            <button class="btn btn--danger" type="submit">Delete checklist</button></form>
+    </section>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-title">
+        <form method="post" id="edit-form">
+            <h2 id="edit-title" class="card__title">Edit task</h2>
+            <div class="field"><label for="edit-name">Task</label><input id="edit-name" name="title" type="text" required minlength="3" maxlength="200"></div>
+            <div class="field"><label for="edit-desc">Details</label><input id="edit-desc" name="description" type="text" maxlength="500"></div>
+            <p class="field__error" id="edit-error"></p>
+            <div class="actions"><button class="btn" type="submit">Save</button><button class="btn btn--ghost" type="button" id="edit-cancel">Cancel</button></div>
+        </form>
+    </dialog>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='JS/due_diligence.js') }}"></script>{% endblock %}

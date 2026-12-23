@@ -53,7 +53,7 @@ def init_db():
             """INSERT INTO users (name, email, password_hash, role, email_verified,
                                   company, phone, location, industry, bio, created_at, updated_at)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-            ("Sanjay Sharma", "demo@bizzanalytics.com", generate_password_hash("Demo@1234"),
+            ("Sanjay Sharma", "demo@bizznalatics.com", generate_password_hash("Demo@1234"),
              "seller", 1, "Himalayan Trading Pvt. Ltd.", "+977 9800000000", "Kathmandu, Nepal",
              "Retail", "Family-owned retail business exploring a sale.", ts, ts),
         )

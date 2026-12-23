@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bizzanalytics{% endblock %} · Bizzanalytics</title>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  {% block page_css %}{% endblock %}
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="shell__main">
+      {% include 'partials/_topbar.html' %}
+      <main class="content" id="main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    {% include 'partials/_sidebar.html' %}
+  </div>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  {# Flask flash messages are handed to JS and shown as toasts #}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for category, text in msgs %}<span hidden data-flash="{{ category }}">{{ text }}</span>{% endfor %}
+  {% endwith %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/logout.js') }}"></script>
+  {% block page_js %}{% endblock %}
+</body>
+</html>
