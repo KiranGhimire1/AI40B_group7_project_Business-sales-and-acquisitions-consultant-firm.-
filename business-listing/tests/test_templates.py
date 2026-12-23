@@ -131,3 +131,34 @@ class ToastAccessibilityTest(unittest.TestCase):
 
         self.assertIn(".toast__dismiss:focus-visible", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
+
+class AjaxSubmissionSafetyTest(unittest.TestCase):
+    def test_ajax_submission_checks_lock_before_sending_request(self):
+        script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+        lock_check = "if (this.isSubmitting) return;"
+        lock_set = "this.isSubmitting = true;"
+        request = "await Api.post(this.form.action, body)"
+
+        self.assertIn(lock_check, script)
+        self.assertIn(lock_set, script)
+        self.assertLess(
+            script.index(lock_check),
+            script.index(request),
+        )
+        self.assertLess(
+            script.index(lock_set),
+            script.index(request),
+        )
+
+    def test_ajax_submission_lock_is_released_in_finally(self):
+        script = (
+            TEMPLATES.parent / "static" / "js" / "app.js"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn(
+            "finally {\n        this.isSubmitting = false;",
+            script,
+        )

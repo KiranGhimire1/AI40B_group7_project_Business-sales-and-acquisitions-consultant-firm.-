@@ -217,6 +217,8 @@
     async handle(e) {
       e.preventDefault();
 
+      if (this.isSubmitting) return;
+
       if (
         this.form.dataset.confirm &&
         !window.confirm(this.form.dataset.confirm)
@@ -224,6 +226,7 @@
         return;
       }
 
+      this.isSubmitting = true;
       this.clearErrors();
 
       const original = this.submit ? this.submit.innerHTML : "";
@@ -283,6 +286,8 @@
           "error"
         );
       } finally {
+        this.isSubmitting = false;
+
         if (this.submit) {
           this.submit.innerHTML = original;
 
