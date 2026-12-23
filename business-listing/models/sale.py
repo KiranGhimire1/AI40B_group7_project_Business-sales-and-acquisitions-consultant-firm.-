@@ -59,10 +59,16 @@ class Sale(BaseModel):
             "GROUP BY product_id, channel, payment_method", (business_id, start, end)))
 
     @classmethod
-    def daily(cls, business_id, start, end):
+    def daily(cls, business_id, start, end, channels=None, payment=None, product_ids=None):
+        """Totals for each day with sales, for everything or only some channels, a payment method or products."""
+        where, values = "business_id = %s AND sold_on BETWEEN %s AND %s", [business_id, start, end]
+        for column, wanted in (("channel", channels), ("payment_method", payment and (payment,)),
+                               ("product_id", product_ids)):
+            if wanted:
+                where += f" AND {column} IN ({', '.join(['%s'] * len(wanted))})"
+                values += wanted
         return cls._totals(cls._db().fetch_all(
-            f"SELECT sold_on, {cls.SUMS} FROM sales WHERE business_id = %s AND sold_on BETWEEN %s AND %s "
-            "GROUP BY sold_on ORDER BY sold_on", (business_id, start, end)))
+            f"SELECT sold_on, {cls.SUMS} FROM sales WHERE {where} GROUP BY sold_on ORDER BY sold_on", tuple(values)))
 
     @classmethod
     def weekly_units(cls, business_id, end, weeks):

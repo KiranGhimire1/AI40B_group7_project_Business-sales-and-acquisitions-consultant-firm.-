@@ -1,5 +1,6 @@
 """Adds up a business's sales, adverts, emails and reviews for a number of days."""
-from datetime import timedelta
+from calendar import monthrange
+from datetime import date, timedelta
 from functools import cached_property
 
 from models import AdSpend, EmailCampaign, Product, Sale, StoreReview
@@ -18,10 +19,11 @@ class SalesReport:
     Each figure is only read from the database the first time something asks for it.
     """
 
-    def __init__(self, business_id, days=30, last_day=None):
+    def __init__(self, business_id, days=30, last_day=None, name=None):
         self.__business_id = business_id
         self.__days = days
         self.__last_day = last_day or Sale.last_day(business_id)
+        self.__name = name
 
     GOOD_ROAS = 5  # a full circle on the ROAS dial
 
@@ -39,8 +41,12 @@ class SalesReport:
 
     @property
     def period_name(self):
-        return {1: "On the last day with sales", 7: "In the last 7 days",
+        return self.__name or {1: "On the last day with sales", 7: "In the last 7 days",
                 365: "In the last 12 months"}.get(self.__days, f"In the last {self.__days} days")
+
+    @property
+    def is_month(self):
+        return self.__name is not None
 
     @property
     def dates(self):
@@ -51,6 +57,12 @@ class SalesReport:
     def for_days(self, days):
         """The same business over another period."""
         return SalesReport(self.__business_id, days, self.__last_day)
+
+    def for_month(self, month, year=None):
+        """One calendar month. Without a year it is the latest one that has started."""
+        year = year or self.end.year - (month > self.end.month)
+        last = min(date(year, month, monthrange(year, month)[1]), max(self.end, date(year, month, 1)))
+        return SalesReport(self.__business_id, last.day, last, f"In {last:%B %Y}")
 
     # ---------- sales ----------
     @cached_property
@@ -111,15 +123,38 @@ class SalesReport:
         return sorted(rows, key=lambda r: -r["units"])
 
     @cached_property
+    def movers(self):
+        """What changed the profit against the period before: (name, rupees), the biggest gain first."""
+        moves = []
+        for product in self.products:
+            only = {"product_ids": (product.id,)}
+            moves.append((product.name, self.total(**only)["profit"] - self.total_before(**only)["profit"]))
+        moves.append(("Advert spending", self.__ad_spend_before - self.ads["spend"]))
+        return sorted((m for m in moves if m[1]), key=lambda m: -m[1])
+
+    def weekly_revenue(self, only=None, weeks=104):
+        """Revenue in each of the last weeks, oldest first, starting from the first week with a sale."""
+        first = self.end - timedelta(days=weeks * 7 - 1)
+        totals = [0.0] * weeks
+        for row in Sale.daily(self.__business_id, first, self.end, **(only or {})):
+            totals[(row["sold_on"] - first).days // 7] += row["revenue"]
+        started = next((i for i, value in enumerate(totals) if value), weeks - 1)
+        return totals[started:]
+
+    @cached_property
     def timeline(self):
-        """Revenue and profit over the period in 12 to 30 equal steps, for the line chart."""
+        return self.timeline_of({})
+
+    def timeline_of(self, only):
+        """Revenue and profit over the period in 12 to 30 equal steps, for the line chart.
+        `only` narrows it to a channel, payment method or product, like total()."""
         size = 1 if self.__days <= 31 else 7 if self.__days <= 120 else 30
         steps = self.__days // size
         first = self.end - timedelta(days=steps * size - 1)
         points = [{"from": (first + timedelta(days=i * size)).isoformat(),
                    "to": (first + timedelta(days=(i + 1) * size - 1)).isoformat(), "revenue": 0.0, "profit": 0.0}
                   for i in range(steps)]
-        for row in Sale.daily(self.__business_id, first, self.end):
+        for row in Sale.daily(self.__business_id, first, self.end, **only):
             point = points[(row["sold_on"] - first).days // size]
             point["revenue"] += row["revenue"]
             point["profit"] += row["profit"]
@@ -162,6 +197,11 @@ class SalesReport:
         return sorted((r for r in rows if r["spend"]), key=lambda r: -r["roas"])
 
     # ---------- profit ----------
+    @cached_property
+    def __ad_spend_before(self):
+        shift = timedelta(days=self.__days)
+        return sum(w["spend"] for w in AdSpend.weekly(self.__business_id, self.start - shift, self.end - shift))
+
     @property
     def profit(self):
         """What is left of the sales after paying for the goods and the adverts."""
@@ -175,9 +215,7 @@ class SalesReport:
     @cached_property
     def profit_change(self):
         """Growth of the profit in percent, or None when the period before made none."""
-        shift = timedelta(days=self.__days)
-        spend = sum(w["spend"] for w in AdSpend.weekly(self.__business_id, self.start - shift, self.end - shift))
-        before = self.total_before()["profit"] - spend
+        before = self.total_before()["profit"] - self.__ad_spend_before
         return percent(self.profit - before, before) if before > 0 else None
 
     # ---------- emails and reviews ----------

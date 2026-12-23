@@ -1,3 +1,6 @@
+import re
+
+
 class Money:
     """Formats Nepali rupees for display: Rs 42.6 L, Rs 1.9 Cr, Rs 42,60,000."""
 
@@ -19,6 +22,12 @@ class Money:
         else:
             text = f"{amount / cls.LAKH:.1f}".removesuffix(".0") + " L"
         return f"{'-' if value < 0 else ''}Rs {text}"
+
+    @staticmethod
+    def spoken(text):
+        """The amounts in a sentence as they are said: 'Rs 99.3 L' becomes '99.3 lakh rupees'."""
+        return re.sub(r"Rs ([\d,.]*\d)(?: (L|Cr)\b)?",
+                      lambda m: m[1] + {"L": " lakh", "Cr": " crore", None: ""}[m[2]] + " rupees", text)
 
     @staticmethod
     def full(value):

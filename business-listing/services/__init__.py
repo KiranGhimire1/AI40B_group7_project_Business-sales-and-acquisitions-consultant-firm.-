@@ -1,3 +1,8 @@
+import os
+
+# Set before numpy starts. The AI models are small, and on many cores the threads only get in each other's way.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")
+
 from services.assistant import Assistant
 from services.deal_tips import DealTip, TipEngine
 from services.landing_content import LandingContent

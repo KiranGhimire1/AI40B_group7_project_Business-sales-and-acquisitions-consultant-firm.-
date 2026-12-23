@@ -9,7 +9,7 @@ Every query is hand-written SQL through one `Database` class.
 |---|---|---|
 | Home (landing) | `/` | Animated landing page, sample dashboard, plans, payment methods, English / Nepali switch |
 | About | `/about` | Find/Evaluate/Connect/Close, live marketplace stats, featured listings, contact form |
-| Home (signed in) | `/home` | Ask the assistant about your business; 8 round charts: revenue, email, adverts, website, delivery rate, ad success, ROAS, store reviews |
+| Home (signed in) | `/home` | Ask the assistant about your business by typing or speaking, in English or Nepali, and get answers with charts; 8 round charts: revenue, email, adverts, website, delivery rate, ad success, ROAS, store reviews |
 | Dashboard | `/dashboard` | Revenue and profit, payment methods, sales sources, best and slowest products, stock advice, inventory, adverts, emails; then enterprise valuation, health score, EBITDA margin donut, revenue breakdown, YoY trend, multiple & benchmarks, automated deal fixes |
 | Business Listings | `/listings` | Live search, industry filter, sort, price range, pagination, watchlist hearts |
 | Listing detail | `/listings/<id>` | Metrics, seller card, send inquiry, similar listings |
@@ -38,14 +38,17 @@ models/       (M)       BaseModel (abstract) -> User, Listing, Category, Busines
 services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter;
                         LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
                         QrPayment, BankTransfer; SalesReport; StockAdvisor, DemandForecaster -> ChronosForecaster; ChronosModel;
-                        Assistant, Question, Topic (abstract) -> 15 topic subclasses
+                        Assistant, Question, Topic (abstract) -> 20 topic subclasses, Chart;
+                        MeaningModel, TopicClassifier; NepaliReader, NepaliWriter -> NepaliAnswers; Voice
 controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile,
                         Overview, Records
 templates/    (V)       Jinja HTML pages + partials
 static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
 utils/                  Validator, PasswordHasher, Money (rupees)
 ai_models/
-  download.py           Fetches the Hugging Face forecasting model once and checks it is the genuine file
+  download.py           Fetches the five Hugging Face models once and checks they are the genuine files
+  training_questions.py The questions we wrote to train the assistant, in English and Nepali
+  train.py              Trains the assistant on them and saves the result in topics.npz
 tests/                  Automatic tests: python -m unittest
 ```
 
@@ -53,7 +56,7 @@ tests/                  Automatic tests: python -m unittest
 - *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
 - *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
 - *Encapsulation*: private attributes such as `User.__password_hash`, `Database.__pool`, `ValuationEngine.__history`; read-only `@property` access.
-- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `Assistant` calls `score()` / `answer()` on 15 topic classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
+- *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `Assistant` calls `score()` / `answer()` on 20 topic classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
 
 ## Quick start (Windows)
 You need [Python 3.10+](https://www.python.org/downloads/) and MySQL 8.0 running. In the VS Code terminal, from this folder:
@@ -124,12 +127,22 @@ Attempt counts are kept in memory, so they reset when the app restarts. Before p
 with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove the demo accounts.
 
 ## Assistant and stock advice
-- **Assistant** (`services/assistant.py`): `Question` finds the topic, the days, and the product, sales channel or payment method in what the owner typed, and corrects small spelling mistakes. The `Topic` that fits best answers. It follows written rules, it is not a language model. Every figure comes from `SalesReport`, so an answer always matches the dashboard. Nothing leaves the computer.
+- **Assistant** (`services/assistant.py`): `Question` finds the days and the product, sales channel or payment method in what the owner asked. `TopicClassifier` says what the question is about, and that `Topic` answers with a sentence, figures and a `Chart`. It remembers the last questions, so "and Khalti?" works. Every figure comes from `SalesReport`, so an answer always matches the dashboard. The AI only helps to understand the question and never writes a figure.
+- **What we trained** (`ai_models/train.py`): the classifier that picks the topic, on questions we wrote ourselves (326 in English, 347 in Nepali). For English it works on the numbers that `all-MiniLM-L6-v2` makes of a sentence, for Nepali on pieces of words. On questions that were kept out of the training it found the right topic for 42 of 46 in English and 22 of 25 in Nepali. For 50 spoken Nepali questions, read by computer voices, it was 43. Real people in a noisy shop will be harder.
+- **Voice** (`services/voice.py`): press the microphone, choose English or Nepali beside it, and speak. The recording is turned into text on this computer and is not saved. A spoken question gets a spoken reply: Nepali from the Piper voice, English from the voice built into the computer.
 - **Profit** is sales minus the cost of the goods sold and the adverts. Rent and wages are not recorded.
 - **Ad success** is the share of ad weeks (one platform, one week) whose sales left more profit than the adverts cost.
 - **Stock advice** (`services/stock_advisor.py`): `ChronosForecaster` predicts sales with the Hugging Face model below, `DemandForecaster` with simple maths. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` calls `per_day()` on either one the same way.
-- **AI model** (`services/chronos_model.py`): `amazon/chronos-bolt-tiny` from Hugging Face (Apache 2.0). It was trained by Amazon, we did not train it. Our code runs it with numpy on this computer, and no sales data is sent anywhere. The 34.6 MB file is too big for Git, so get it once with `venv\Scripts\python.exe -m ai_models.download`. Without it, or for a product with under 12 weeks of sales, the simple maths is used.
-- **Is it better?** On 120 past forecasts of 37 days (10 demo products, 12 dates) its total error was 7.3%, against 9.5% for the simple maths. The demo sales are invented, so real shops will differ.
+- **Ready-made models**: we did not train these, and all of them run on this computer without sending data anywhere. Get them once with `venv\Scripts\python.exe -m ai_models.download` (about 490 MB, too big for Git), then restart the app. Without them the app still works: stock advice uses simple maths, English questions go by their words, and there is no microphone.
+
+  | Model on Hugging Face | Made by | Used for | Runs with |
+  |---|---|---|---|
+  | `amazon/chronos-bolt-tiny` | Amazon | Predicting sales | Our numpy code, `services/chronos_model.py` |
+  | `sentence-transformers/all-MiniLM-L6-v2` | Sentence Transformers | The meaning of an English question | Our numpy code, `services/meaning_model.py` |
+  | `OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ne-onnx` | AI4Bharat | Writing down spoken Nepali | sherpa-onnx |
+  | `csukuangfj/sherpa-onnx-whisper-base.en` | OpenAI (Whisper) | Writing down spoken English | sherpa-onnx |
+  | `csukuangfj/vits-piper-ne_NP-google-medium` | Piper | Speaking Nepali | sherpa-onnx |
+- **Is the sales forecast better than simple maths?** On 120 past forecasts of 37 days (10 demo products, 12 dates) its total error was 7.3%, against 9.5% for the simple maths. The demo sales are invented, so real shops will differ.
 - **Already have the database?** `run.bat` adds the new tables and keeps your data.
 
 ## Landing page

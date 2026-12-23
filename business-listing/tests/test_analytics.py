@@ -1,4 +1,5 @@
 """Tests for the sales report, stock advice and assistant. The database is replaced with fakes."""
+import json
 import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
@@ -8,11 +9,14 @@ import numpy
 from app import create_app
 from database.setup import FOLDER, DatabaseSetup
 from models import Product, StoreReview
-from ai_models.download import MODEL_FILE
+from ai_models.download import FORECAST_FILE
+from ai_models.training_questions import ENGLISH, NEPALI, ROMAN
 from services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
 from services.assistant import Question
 from services.chronos_model import ChronosModel
+from services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
 from services.stock_advisor import best_forecaster
+from services.topic_classifier import TopicClassifier
 from utils.validators import Validator
 
 TODAY = date(2026, 12, 23)
@@ -39,7 +43,7 @@ class ReportCase(unittest.TestCase):
             "models.Product.for_business": lambda _id: PRODUCTS,
             "models.Sale.last_day": lambda _id: TODAY,
             "models.Sale.grouped": lambda _id, start, end: ROWS if end == TODAY else [],
-            "models.Sale.daily": lambda _id, start, end: [
+            "models.Sale.daily": lambda _id, start, end, **only: [
                 {"sold_on": TODAY - timedelta(days=n), "revenue": 100.0, "profit": 40.0} for n in range(3)],
             "models.Sale.weekly_units": lambda _id, end, weeks: {1: [14] * weeks, 2: [1] * weeks, 3: [7] * weeks},
             "models.Sale.weekly_ad_profit": lambda _id, start, end: {("facebook", 0): 2000.0},
@@ -129,59 +133,101 @@ class ChronosForecasterTest(unittest.TestCase):
     def test_without_the_file_the_simple_maths_is_used(self):
         best_forecaster.cache_clear()
         self.addCleanup(best_forecaster.cache_clear)
-        with patch("services.stock_advisor.MODEL_FILE", MODEL_FILE.parent / "missing"):
+        with patch("services.stock_advisor.FORECAST_FILE", FORECAST_FILE.parent / "missing"):
             self.assertIs(type(best_forecaster()), DemandForecaster)
 
-    @unittest.skipUnless(MODEL_FILE.exists(), "the model is not downloaded")
+    @unittest.skipUnless(FORECAST_FILE.exists(), "the model is not downloaded")
     def test_the_real_model_continues_a_pattern(self):
         days = numpy.arange(364)
         wave = 20 + 10 * numpy.sin(2 * numpy.pi * days / 7)
-        forecast = ChronosModel(MODEL_FILE).predict(wave[:300])
+        forecast = ChronosModel(FORECAST_FILE).predict(wave[:300])
         self.assertEqual(forecast.shape, (9, 64))
         self.assertLess(numpy.abs(forecast[4] - wave[300:]).mean(), 1)
 
 
 class AssistantTest(ReportCase):
-    def topic(self, text):
-        assistant = Assistant(self.report)
-        topic = assistant.best_topic(Question(text, Assistant.KNOWN_WORDS, PRODUCTS))
-        return type(topic).__name__
+    def setUp(self):
+        super().setUp()
+        self.assistant = Assistant(self.report)
+        self.words_only = Assistant(self.report, TopicClassifier)  # as on a computer without the downloads
 
     def test_understands_different_wordings(self):
         for text, topic in {
-            "what are my profits": "ProfitTopic", "whats my proffit": "ProfitTopic", "mero nafa kati bhayo": "ProfitTopic",
-            "how much money did i make": "ProfitTopic", "how much from esewa": "RevenueTopic",
-            "how much from emails": "RevenueTopic", "website revenue": "RevenueTopic", "and cash?": "RevenueTopic",
-            "how many are already sold": "UnitsTopic", "what about printers": "UnitsTopic", "what did I spend?": "CostTopic",
-            "how did customers pay": "PaymentsTopic", "where do my sales come from": "ChannelsTopic",
-            "what is my roas": "AdsTopic", "are my ads working": "AdsTopic", "email deliverability rate": "EmailTopic",
-            "what do customers say about my store": "ReviewsTopic", "how many are left in inventory": "StockTopic",
-            "which products are selling more": "BestSellersTopic", "which product makes the most profit": "BestSellersTopic",
-            "which are selling less": "SlowSellersTopic", "what should i restock": "RestockTopic",
-            "which product should i stock more": "RestockTopic", "which stock should i reduce": "ReduceTopic",
-            "is my business growing": "GrowthTopic", "what is the weather": "NoneType",
+            "what are my profits": "Profit", "whats my proffit": "Profit", "mero nafa kati bhayo": "Profit",
+            "how much money did i make": "Profit", "how much from esewa": "Revenue",
+            "how much from emails": "Revenue", "website revenue": "Revenue", "and cash?": "Revenue",
+            "how many are already sold": "Units", "what about printers": "Units", "what did I spend?": "Cost",
+            "how did customers pay": "Payments", "where do my sales come from": "Channels",
+            "what is my roas": "Ads", "are my ads working": "Ads", "email deliverability rate": "Email",
+            "what do customers say about my store": "Reviews", "how many are left in inventory": "Stock",
+            "which products are selling more": "BestSellers", "which product makes the most profit": "BestSellers",
+            "which are selling less": "SlowSellers", "what should i restock": "Restock",
+            "which product should i stock more": "Restock", "which stock should i reduce": "Reduce",
+            "is my business growing": "Growth", "what is the weather": None,
         }.items():
-            self.assertEqual(self.topic(text), topic, text)
+            self.assertEqual(self.assistant.topic_of(text), topic, text)
+            self.assertEqual(self.words_only.topic_of(text), topic, text)
 
     def test_every_suggested_question_is_understood(self):
         for text in {*Assistant.STARTERS, *(q for t in Assistant.TOPICS for q in t.next_questions)}:
-            self.assertNotEqual(self.topic(text), "NoneType", text)
+            self.assertIsNotNone(self.words_only.topic_of(text), text)
+            self.assertEqual(self.assistant.topic_of(NepaliWriter.FOLLOW_UPS[text]), self.assistant.topic_of(text), text)
 
     def test_every_topic_can_answer(self):
         for topic in Assistant.TOPICS:
-            sentence, facts = topic.answer(Question("", Assistant.KNOWN_WORDS), self.report)
+            question = Question("compare esewa and khalti" if topic.name() == "Compare" else "", Assistant.KNOWN_WORDS)
+            sentence, facts = topic.answer(question, self.report)
             self.assertTrue(sentence)
             self.assertTrue(all(len(fact) == 2 for fact in facts))
+            chart = topic.chart(question, self.report)
+            json.dumps(chart.to_dict() if chart else None)
+            nepali = NepaliAnswers(question, self.report, (sentence, facts)).write(topic.name())
+            self.assertRegex(nepali, "[\u0900-\u097f]")
+            self.assertNotRegex(NepaliWriter.spoken(nepali), r"\d", "figures are read out as words")
+
+    def test_every_topic_has_training_questions(self):
+        for questions in (ENGLISH, NEPALI, ROMAN):
+            self.assertEqual(set(questions) - {"Other"} | {"Compare"}, {t.name() for t in Assistant.TOPICS})
+
+    def test_understands_nepali(self):
+        for text, topic in {"मेरो नाफा कति भयो": "Profit", "खल्तीबाट कति पैसा आयो": "Revenue", "मैले कुन सामान थप्नुपर्छ": "Restock",
+                            "इसेवा र खल्तीको तुलना गर्नुहोस्": "Compare", "mero nafa kati bhayo": "Profit", "मौसम कस्तो छ": None}.items():
+            self.assertEqual(self.words_only.topic_of(text), topic, text)
+        answer = self.words_only.ask("इसेवाबाट कति नाफा भयो")
+        self.assertEqual(answer["language"], "ne")
+        self.assertIn("रु 2,500", answer["text"])
+        self.assertIn("दुई हजार पाँच सय रुपैयाँ", answer["speech"])
+
+    def test_remembers_the_question_before(self):
+        first = self.words_only.ask("profit from esewa")
+        self.assertEqual(self.words_only.ask("and khalti?", ["profit from esewa"])["facts"][0], {"label": "Profit", "value": "Rs 400"})
+        self.assertEqual(self.words_only.ask("and esewa?", ["profit from esewa", "and khalti?"])["facts"], first["facts"])
+
+    def test_comparing_draws_bars(self):
+        chart = self.words_only.ask("compare esewa and khalti")["chart"]
+        self.assertEqual((chart["kind"], [(i["label"], i["value"]) for i in chart["items"]]), ("bars", [("eSewa", 7000), ("Khalti", 1000)]))
 
     def test_profit_answer_has_the_right_figure(self):
-        answer = Assistant(self.report).ask("What are my profits?")
+        answer = self.words_only.ask("What are my profits?")
         self.assertIn("a profit of Rs 5,900", answer["text"])
-        self.assertIn({"label": "Profit", "value": "Rs 2,500"}, Assistant(self.report).ask("profit from esewa")["facts"])
+        self.assertIn({"label": "Profit", "value": "Rs 2,500"}, self.words_only.ask("profit from esewa")["facts"])
 
     def test_periods(self):
         for text, days in {"profit": 30, "profit today": 1, "last week": 7, "last 90 days": 90, "in 2 weeks": 14,
                            "this year": 365, "last 5 years": 365}.items():
             self.assertEqual(Question(text, Assistant.KNOWN_WORDS).days, days, text)
+
+
+class NepaliTest(unittest.TestCase):
+    def test_numbers_in_words(self):
+        for number, words in {0: "शून्य", 45: "पैंतालीस", 451: "चार सय एकाउन्न", 105000: "एक लाख पाँच हजार"}.items():
+            self.assertEqual(NepaliWriter.number(number), words)
+        self.assertEqual(len(set(NepaliWriter.ONES)), 100)
+
+    def test_finds_the_words_that_matter(self):
+        for text, english in {"खल्तीबाट गत हप्ता": "khalti week", "यस सेवाबाट": "esewa", "फोन पेबाट": "fonepay", "९० दिन": "90 day"}.items():
+            self.assertEqual(NepaliReader.to_english(text), english)
+        self.assertFalse(NepaliReader.is_nepali("how much came from khalti"))
 
 
 class PagesTest(unittest.TestCase):
