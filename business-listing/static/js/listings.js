@@ -41,6 +41,8 @@
       this.pager = document.getElementById("pagination");
       this.pageInput = form.querySelector('input[name="page"]');
       this.timer = null;
+      this.requestId = 0;
+      this.controller = null;
       this.bind();
     }
 
@@ -75,21 +77,40 @@
 
     async load() {
       const params = this.params();
+      const requestId = ++this.requestId;
+
+      if (this.controller) {
+        this.controller.abort();
+      }
+
+      const controller = new AbortController();
+      this.controller = controller;
       this.results.classList.add("is-loading");
+
       try {
         const res = await fetch("/api/listings?" + params.toString(), {
           headers: { "X-Requested-With": "fetch" },
+          signal: controller.signal,
         });
+
         const data = await res.json();
-        if (!data.ok) throw new Error("search failed");
+
+        if (requestId !== this.requestId) return;
+        if (!res.ok || !data.ok) throw new Error("search failed");
+
         this.results.innerHTML = data.html;
         this.count.textContent = data.total + " business" + (data.total === 1 ? "" : "es") + " found";
         this.renderPager(data.page, data.pages);
         history.replaceState(null, "", "/listings?" + params.toString());
       } catch (err) {
-        App.Toast.show("Could not load listings. Please try again.", "error");
+        if (err.name !== "AbortError" && requestId === this.requestId) {
+          App.Toast.show("Could not load listings. Please try again.", "error");
+        }
       } finally {
-        this.results.classList.remove("is-loading");
+        if (requestId === this.requestId) {
+          this.results.classList.remove("is-loading");
+          this.controller = null;
+        }
       }
     }
 

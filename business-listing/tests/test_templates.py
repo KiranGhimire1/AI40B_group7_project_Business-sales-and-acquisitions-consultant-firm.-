@@ -223,3 +223,36 @@ class DashboardTipReliabilityTest(unittest.TestCase):
     def test_tip_toggle_handles_failed_responses(self):
         self.assertIn("Could not update that fix.", self.script)
         self.assertIn("Network problem. Please try again.", self.script)
+
+class ListingSearchReliabilityTest(unittest.TestCase):
+    def setUp(self):
+        self.script = (
+            TEMPLATES.parent / "static" / "js" / "listings.js"
+        ).read_text(encoding="utf-8")
+
+    def test_new_search_cancels_previous_request(self):
+        self.assertIn("this.controller.abort();", self.script)
+        self.assertIn("new AbortController()", self.script)
+        self.assertIn("signal: controller.signal", self.script)
+
+    def test_stale_search_results_are_ignored(self):
+        self.assertIn(
+            "if (requestId !== this.requestId) return;",
+            self.script,
+        )
+
+    def test_only_latest_search_clears_loading_state(self):
+        self.assertIn(
+            "if (requestId === this.requestId) {",
+            self.script,
+        )
+        self.assertIn(
+            'this.results.classList.remove("is-loading");',
+            self.script,
+        )
+
+    def test_aborted_search_does_not_show_network_error(self):
+        self.assertIn('err.name !== "AbortError"', self.script)
+
+    def test_http_errors_are_handled(self):
+        self.assertIn("if (!res.ok || !data.ok)", self.script)
