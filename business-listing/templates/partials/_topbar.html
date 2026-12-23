@@ -1,10 +1,11 @@
+{% set home = url_for('overview.index' if current_user else 'home.index') %}
 <header class="nav">
-  <a class="logo" href="{{ url_for('home.index') }}">
+  <a class="logo" href="{{ home }}">
     <svg class="logo__mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-7M12 19V5M19 19v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
     Bizznalatics
   </a>
   <nav class="nav__links">
-    <a href="{{ url_for('home.index') }}">Home</a>
+    <a href="{{ home }}">Home</a>
     <a href="{{ url_for('home.about') }}#about">About Us</a>
     <a href="{{ url_for('home.about') }}#services">Services</a>
   </nav>

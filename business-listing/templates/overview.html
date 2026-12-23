@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Home{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/insights.css') }}">{% endblock %}
+
+{% block content %}
+<section class="ask" id="assistant">
+  <h1 class="ask__title">What do you want to know, {{ current_user.full_name.split()[0] }}?</h1>
+  <div class="panel ask__panel">
+    <div class="ask__thread" id="ask-thread" role="log" aria-live="polite" aria-label="Your questions and answers" tabindex="0" hidden></div>
+    <form class="ask__form" id="ask-form" autocomplete="off">
+      <label class="sr-only" for="question">Ask about your business</label>
+      <input id="question" name="question" type="text" maxlength="{{ max_length }}" placeholder="Ask about profit, payments, stock, ads or emails" required autofocus>
+      <button class="ask__send" type="submit" aria-label="Ask">{{ icon('arrow-right') }}</button>
+    </form>
+    <div class="ask__chips" id="ask-chips">
+      {% for text in starters %}<button type="button" class="chip" data-ask="{{ text }}">{{ text }}</button>{% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if report %}
+<section>
+  <div class="glance">
+    <h2 class="section-title">Your business at a glance</h2>
+    <p class="section-sub">{{ report.dates }}</p>
+  </div>
+  <div class="dials">
+    {% for dial in report.dials() %}
+    <article class="chart-card dial" style="--i: {{ loop.index0 }}">
+      <h3>{{ dial.label }}</h3>
+      <div class="dial__ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="dial__track" cx="60" cy="60" r="50" pathLength="100"/>
+          {% if dial.fill > 0 %}<circle class="dial__fill" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="{{ '%.1f'|format([dial.fill, 100]|min) }} 100"/>{% endif %}
+        </svg>
+        <strong>{{ dial.value }}</strong>
+      </div>
+      <p>{{ dial.note }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="glance__more"><a class="btn btn--ghost" href="{{ url_for('dashboard.index') }}">See the full dashboard {{ icon('arrow-right') }}</a></p>
+</section>
+{% else %}
+<section class="empty">
+  <span class="tile">{{ icon('chart') }}</span>
+  <h3>No sales yet</h3>
+  <p>Add your products and sales, and your dials and answers appear here.</p>
+  <a class="btn btn--primary" href="{{ url_for('records.index') }}">Add sales and stock</a>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/assistant.js') }}"></script>{% endblock %}
