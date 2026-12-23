@@ -147,7 +147,7 @@
 
   // One row for each item. Amounts below zero grow to the left from a middle line.
   function bars(items) {
-    const most = Math.max(...items.map((i) => Math.abs(i.value)));
+    const most = Math.max(...items.map((i) => Math.abs(i.value))) || 1;
     const both = items.some((i) => i.value < 0);
     const list = element("ul", `bars${both ? " bars--both" : ""}`);
     items.forEach((item, i) => {
