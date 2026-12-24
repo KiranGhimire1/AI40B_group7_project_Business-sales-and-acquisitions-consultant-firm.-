@@ -47,10 +47,14 @@ class BusinessController(BaseController):
     def save(self):
         self._verify_csrf()
         data = self._input()
-        errors = Validator.business(data, Category.ids())
+        valid_category_ids = Category.ids()
+        errors = Validator.business(data, valid_category_ids)
         if errors:
             return self._fail(errors)
-        business = Business.save_for_owner(g.user.id, data)
+
+        business = Business.save_for_owner(
+            g.user.id, data, valid_category_ids
+        )
         self._log("details")
         return self._ok(message="Business details saved.", business=business.to_dict(), reload=True)
 
