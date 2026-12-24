@@ -54,7 +54,7 @@ class Database:
         try:
             yield cursor
             connection.commit()
-        except mysql.connector.Error:
+        except Exception:
             connection.rollback()
             raise
         finally:
