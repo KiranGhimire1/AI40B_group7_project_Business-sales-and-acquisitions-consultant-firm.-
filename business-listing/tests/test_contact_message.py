@@ -1,5 +1,5 @@
 
-"""Regression tests for contact message model validation."""
+"""Regression tests for contact message model validation and conversion."""
 
 import unittest
 from unittest.mock import Mock, patch
@@ -27,6 +27,8 @@ class ContactMessageTest(unittest.TestCase):
                 )
 
         get_db.assert_not_called()
+
+    # ---------- Validation and insertion tests ----------
 
     def test_create_rejects_short_name(self):
         data = {**self.valid_data, "name": "A"}
@@ -83,6 +85,58 @@ class ContactMessageTest(unittest.TestCase):
                 "I would like to know more about your services.",
             ),
         )
+
+    # ---------- Retrieval and conversion tests ----------
+
+    def test_from_row_creates_contact_message_object(self):
+        row = {
+            "id": 25,
+            "name": "Kiran Ghimire",
+            "email": "kiran@example.com",
+            "message": "I need more information.",
+            "created_at": "2026-12-24 10:30:00",
+        }
+
+        contact = ContactMessage.from_row(row)
+
+        self.assertIsInstance(contact, ContactMessage)
+        self.assertEqual(contact._id, 25)
+        self.assertEqual(contact._name, "Kiran Ghimire")
+        self.assertEqual(contact._email, "kiran@example.com")
+        self.assertEqual(contact._message, "I need more information.")
+        self.assertEqual(contact._created_at, row["created_at"])
+
+    def test_to_dict_returns_contact_message_details(self):
+        contact = ContactMessage(
+            record_id=25,
+            name="Kiran Ghimire",
+            email="kiran@example.com",
+            message="I need more information.",
+        )
+
+        self.assertEqual(
+            contact.to_dict(),
+            {
+                "id": 25,
+                "name": "Kiran Ghimire",
+                "email": "kiran@example.com",
+                "message": "I need more information.",
+            },
+        )
+
+    def test_from_row_preserves_empty_message(self):
+        row = {
+            "id": 26,
+            "name": "Test User",
+            "email": "test@example.com",
+            "message": "",
+            "created_at": None,
+        }
+
+        contact = ContactMessage.from_row(row)
+
+        self.assertEqual(contact._message, "")
+        self.assertIsNone(contact._created_at)
 
 
 if __name__ == "__main__":
