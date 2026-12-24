@@ -7,11 +7,11 @@ from unittest.mock import patch
 
 from app import create_app
 from config import load_secret_key
-from controllers.auth_controller import AuthController
-from models import User
-from services.rate_limiter import RateLimiter
-from utils.security import PasswordHasher
-from utils.validators import Validator
+from app.controllers.auth_controller import AuthController
+from app.models import User
+from app.models.services.rate_limiter import RateLimiter
+from app.models.utils.security import PasswordHasher
+from app.models.utils.validators import Validator
 
 
 class RateLimiterTest(unittest.TestCase):
@@ -57,10 +57,10 @@ class WebSecurityTest(unittest.TestCase):
     def setUp(self):
         self.user = User(1, "Test User", "test@example.com", PasswordHasher.hash(self.PASSWORD))
         self.client = self.new_client()
-        for target, value in (("models.User.find_by_email", self.find_by_email),
-                              ("models.User.find_by_id", lambda _id: self.user),
-                              ("models.ActivityLog.record", lambda *args, **kwargs: None),
-                              ("models.Inquiry.unread_count", lambda _id: 0)):
+        for target, value in (("app.models.User.find_by_email", self.find_by_email),
+                              ("app.models.User.find_by_id", lambda _id: self.user),
+                              ("app.models.ActivityLog.record", lambda *args, **kwargs: None),
+                              ("app.models.Inquiry.unread_count", lambda _id: 0)):
             patcher = patch(target, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -108,7 +108,7 @@ class WebSecurityTest(unittest.TestCase):
         self.client.get("/profile")
         with self.client.session_transaction() as session:
             token = session["csrf"]
-        with patch("models.base_model.BaseModel._db"):
+        with patch("app.models.base_model.BaseModel._db"):
             reply = self.client.post("/profile/password", headers={"X-CSRF-Token": token}, json={
                 "current_password": self.PASSWORD, "new_password": "Different-2",
                 "confirm_password": "Different-2"})

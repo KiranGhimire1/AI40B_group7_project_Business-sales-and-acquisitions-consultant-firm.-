@@ -2,7 +2,7 @@
 from pathlib import Path
 
 SOURCE = (
-    Path(__file__).resolve().parents[1] / "static/js/assistant.js"
+    Path(__file__).resolve().parents[1] / "app/static/JS/assistant.js"
 ).read_text(encoding="utf-8")
 
 class VoiceLanguageStorageTest(unittest.TestCase):

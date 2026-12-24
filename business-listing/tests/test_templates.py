@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-TEMPLATES = Path(__file__).parent.parent / "templates"
+TEMPLATES = Path(__file__).parent.parent / "app" / "templates"
 
 
 class ScriptsTest(unittest.TestCase):
@@ -10,7 +10,7 @@ class ScriptsTest(unittest.TestCase):
         """Loaded twice, listings.js saves and un-saves a listing with one click."""
         for page in TEMPLATES.rglob("*.html"):
             if page.name != "base.html":
-                self.assertNotIn("js/listings.js", page.read_text(encoding="utf-8"), page.name)
+                self.assertNotIn("JS/listings.js", page.read_text(encoding="utf-8"), page.name)
 
 
 
@@ -30,7 +30,7 @@ class PasswordToggleAccessibilityTest(unittest.TestCase):
                 self.assertIn('aria-label="Show password"', markup)
 
     def test_toggle_updates_its_accessible_name_when_visibility_changes(self):
-        script = (TEMPLATES.parent / "static" / "js" / "app.js").read_text(encoding="utf-8")
+        script = (TEMPLATES.parent / "static" / "JS" / "app.js").read_text(encoding="utf-8")
         self.assertIn(
             'btn.setAttribute("aria-label", show ? "Hide password" : "Show password");',
             script,
@@ -63,7 +63,7 @@ class RegistrationValidationAccessibilityTest(unittest.TestCase):
 class AjaxValidationAccessibilityTest(unittest.TestCase):
     def test_ajax_validation_updates_accessible_error_states(self):
         script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
         self.assertIn(
@@ -94,7 +94,7 @@ class AjaxValidationAccessibilityTest(unittest.TestCase):
 class ToastAccessibilityTest(unittest.TestCase):
     def test_toasts_have_accessible_roles_and_dismiss_controls(self):
         script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
         self.assertIn(
@@ -116,7 +116,7 @@ class ToastAccessibilityTest(unittest.TestCase):
 
     def test_toasts_pause_dismissal_while_hovered_or_focused(self):
         script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
         self.assertIn('addEventListener("mouseenter", pause)', script)
@@ -126,7 +126,7 @@ class ToastAccessibilityTest(unittest.TestCase):
 
     def test_toast_styles_support_keyboard_focus_and_reduced_motion(self):
         css = (
-            TEMPLATES.parent / "static" / "css" / "style.css"
+            TEMPLATES.parent / "static" / "CSS" / "style.css"
         ).read_text(encoding="utf-8")
 
         self.assertIn(".toast__dismiss:focus-visible", css)
@@ -135,7 +135,7 @@ class ToastAccessibilityTest(unittest.TestCase):
 class AjaxSubmissionSafetyTest(unittest.TestCase):
     def test_ajax_submission_checks_lock_before_sending_request(self):
         script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
         lock_check = "if (this.isSubmitting) return;"
@@ -155,7 +155,7 @@ class AjaxSubmissionSafetyTest(unittest.TestCase):
 
     def test_ajax_submission_lock_is_released_in_finally(self):
         script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
         self.assertIn(
@@ -167,7 +167,7 @@ class AjaxSubmissionSafetyTest(unittest.TestCase):
 class ApiResponseSafetyTest(unittest.TestCase):
     def setUp(self):
         self.script = (
-            TEMPLATES.parent / "static" / "js" / "app.js"
+            TEMPLATES.parent / "static" / "JS" / "app.js"
         ).read_text(encoding="utf-8")
 
     def test_invalid_json_is_replaced_with_safe_response(self):
@@ -208,7 +208,7 @@ class ApiResponseSafetyTest(unittest.TestCase):
 class DashboardTipReliabilityTest(unittest.TestCase):
     def setUp(self):
         self.script = (
-            TEMPLATES.parent / "static" / "js" / "dashboard.js"
+            TEMPLATES.parent / "static" / "JS" / "dashboard.js"
         ).read_text(encoding="utf-8")
 
     def test_tip_toggle_prevents_duplicate_requests(self):
@@ -227,7 +227,7 @@ class DashboardTipReliabilityTest(unittest.TestCase):
 class ListingSearchReliabilityTest(unittest.TestCase):
     def setUp(self):
         self.script = (
-            TEMPLATES.parent / "static" / "js" / "listings.js"
+            TEMPLATES.parent / "static" / "JS" / "listings.js"
         ).read_text(encoding="utf-8")
 
     def test_new_search_cancels_previous_request(self):

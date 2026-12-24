@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "static" / "js" / "listings.js").read_text(encoding="utf-8")
+SOURCE = (ROOT / "app" / "static" / "JS" / "listings.js").read_text(encoding="utf-8")
 WATCH = SOURCE.split("class WatchButton {", 1)[1].split("class ListingSearch {", 1)[0]
 
 

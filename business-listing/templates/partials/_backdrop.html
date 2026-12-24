@@ -1,4 +1,0 @@
-{# The moving scenery behind every page. power.js picks the picture sizes for this computer, backdrop.js draws them. #}
-<canvas id="backdrop" aria-hidden="true"
-  {% for name in ('peak', 'peak-small', 'valley', 'valley-small', 'river', 'river-small', 'movement', 'elephant', 'elephant-small', 'elephant-steps') %}data-{{ name }}="{{ url_for('static', filename='img/scene/' ~ name ~ '.webp') }}" {% endfor %}></canvas>
-<script src="{{ url_for('static', filename='js/power.js') }}"></script>

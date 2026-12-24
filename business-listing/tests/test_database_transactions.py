@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import mysql.connector
 
-from database.connection import Database
+from app.models.database.connection import Database
 
 
 class FakeCursor:

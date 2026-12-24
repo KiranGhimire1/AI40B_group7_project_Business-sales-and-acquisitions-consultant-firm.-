@@ -7,19 +7,19 @@ from unittest.mock import Mock, patch
 import numpy
 
 from app import create_app
-from controllers.overview_controller import OverviewController
-from database.setup import FOLDER, DatabaseSetup
-from models import Product, StoreReview
-from ai_models.download import FORECAST_FILE, MEANING_FILE
-from ai_models.training_questions import ENGLISH, NEPALI, ROMAN
-from services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
-from services.assistant import Question
-from services.chronos_model import ChronosModel
-from services.conversation import Conversation, conversation
-from services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
-from services.stock_advisor import best_forecaster
-from services.topic_classifier import TopicClassifier
-from utils.validators import Validator
+from app.controllers.overview_controller import OverviewController
+from app.models.database.setup import FOLDER, DatabaseSetup
+from app.models import Product, StoreReview
+from app.models.ai.download import FORECAST_FILE, MEANING_FILE
+from app.models.ai.training_questions import ENGLISH, NEPALI, ROMAN
+from app.models.services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
+from app.models.services.assistant import Question
+from app.models.services.chronos_model import ChronosModel
+from app.models.services.conversation import Conversation, conversation
+from app.models.services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
+from app.models.services.stock_advisor import best_forecaster
+from app.models.services.topic_classifier import TopicClassifier
+from app.models.utils.validators import Validator
 
 TODAY = date(2026, 12, 23)
 PRODUCTS = [Product(1, 1, "POS Terminal", 1000, 600, stock=10, lead_days=14),
@@ -42,19 +42,19 @@ class ReportCase(unittest.TestCase):
 
     def setUp(self):
         fakes = {
-            "models.Product.for_business": lambda _id: PRODUCTS,
-            "models.Sale.last_day": lambda _id: TODAY,
-            "models.Sale.grouped": lambda _id, start, end: ROWS if end == TODAY else [],
-            "models.Sale.daily": lambda _id, start, end, **only: [
+            "app.models.Product.for_business": lambda _id: PRODUCTS,
+            "app.models.Sale.last_day": lambda _id: TODAY,
+            "app.models.Sale.grouped": lambda _id, start, end: ROWS if end == TODAY else [],
+            "app.models.Sale.daily": lambda _id, start, end, **only: [
                 {"sold_on": TODAY - timedelta(days=n), "revenue": 100.0, "profit": 40.0} for n in range(3)],
-            "models.Sale.weekly_units": lambda _id, end, weeks: {1: [14] * weeks, 2: [1] * weeks, 3: [7] * weeks},
-            "models.Sale.weekly_ad_profit": lambda _id, start, end: {("facebook", 0): 2000.0},
-            "models.AdSpend.weekly": lambda _id, start, end: [] if end != TODAY else [
+            "app.models.Sale.weekly_units": lambda _id, end, weeks: {1: [14] * weeks, 2: [1] * weeks, 3: [7] * weeks},
+            "app.models.Sale.weekly_ad_profit": lambda _id, start, end: {("facebook", 0): 2000.0},
+            "app.models.AdSpend.weekly": lambda _id, start, end: [] if end != TODAY else [
                 {"platform": "facebook", "weeks_ago": 0, "spend": 800.0, "clicks": 80},
                 {"platform": "google", "weeks_ago": 0, "spend": 200.0, "clicks": 9}],
-            "models.EmailCampaign.totals": lambda _id, start, end: {
+            "app.models.EmailCampaign.totals": lambda _id, start, end: {
                 "campaigns": 1, "sent": 200, "delivered": 190, "opened": 95, "clicked": 19},
-            "models.StoreReview.between": lambda _id, start, end: [
+            "app.models.StoreReview.between": lambda _id, start, end: [
                 StoreReview(1, 5, "Great", TODAY), StoreReview(2, 4, "", TODAY)],
         }
         for target, fake in fakes.items():
@@ -135,7 +135,7 @@ class ChronosForecasterTest(unittest.TestCase):
     def test_without_the_file_the_simple_maths_is_used(self):
         best_forecaster.cache_clear()
         self.addCleanup(best_forecaster.cache_clear)
-        with patch("services.stock_advisor.FORECAST_FILE", FORECAST_FILE.parent / "missing"):
+        with patch("app.models.services.stock_advisor.FORECAST_FILE", FORECAST_FILE.parent / "missing"):
             self.assertIs(type(best_forecaster()), DemandForecaster)
 
     @unittest.skipUnless(FORECAST_FILE.exists(), "the model is not downloaded")
