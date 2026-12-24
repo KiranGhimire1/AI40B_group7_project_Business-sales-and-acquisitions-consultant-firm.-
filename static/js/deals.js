@@ -1,4 +1,4 @@
-/* My deals filters, and chat: quick replies, offers, Enter to send, auto refresh. */
+~/* My deals filters, and chat: quick replies, offers, Enter to send, auto refresh. */
 (function () {
   "use strict";
   const $ = (s) => document.querySelector(s);

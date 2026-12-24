@@ -10,11 +10,12 @@
       <p class="cal-sub">View and manage your consultations and meetings.</p>
     </div>
   </header>
-  <p class="cal-sub">The calendar is being built. Check back soon.</p>
+    <div class="cal-grid-wrap"><div id="cal-grid" class="cal-grid"></div></div>
 </section>
 
 
 {% endblock %}
 
 {% block page_js %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
 {% endblock %}
