@@ -1,12 +1,12 @@
-"""Downloads the AI models from Hugging Face (about 1.8 GB, or 4.5 GB with a graphics card) once:  python -m app.models.ai.download
+"""Downloads the AI models from Hugging Face (about 3.3 GB) once:  python -m app.models.ai.download
 
   amazon/chronos-bolt-tiny                      predicts sales
   sentence-transformers/all-MiniLM-L6-v2        understands what an English question means
   ai4bharat-indicconformer-ne-onnx              writes down spoken Nepali
   sherpa-onnx-whisper-base.en                   writes down spoken English (OpenAI Whisper)
   vits-piper-ne_NP-google-medium                speaks Nepali (Piper)
-  Qwen3.5-2B                                    holds an everyday conversation (Alibaba)
-  Qwen3.5-4B                                    the same but smarter, only fetched for a graphics card with 4 GB
+  Qwen3.5-4B                                    holds an everyday conversation (Alibaba)
+  Qwen3.5-2B                                    does that instead on a computer with less than 8 GB of memory
 
 The files are too big for Git, so each computer fetches its own copy. The app works without them, only
 simpler: stock advice uses simple maths, English questions go by their words, there is no
@@ -31,7 +31,7 @@ HEAR_ENGLISH = FOLDER / "hear-english"
 SPEAK_NEPALI = FOLDER / "speak-nepali"
 CHAT_FILE = FOLDER / "chat" / "Qwen3.5-2B-Q4_K_M.gguf"
 BIG_CHAT_FILE = FOLDER / "chat" / "Qwen3.5-4B-Q4_K_M.gguf"
-BIG_CHAT_MEMORY = 3_100_000_000  # bytes a graphics card must have free to hold the big one
+BIG_CHAT_MEMORY = 7_000_000_000  # bytes of memory a computer needs for the big one. "8 GB" is a little less in practice
 SITE = "https://huggingface.co"
 
 
@@ -107,17 +107,16 @@ MODELS = (
     Model(HEAR_ENGLISH, "csukuangfj/sherpa-onnx-whisper-base.en", "59eea950fc76df2453efb57e6c0fd334548e8ffe",
           lambda name: name in ("base.en-encoder.int8.onnx", "base.en-decoder.int8.onnx", "base.en-tokens.txt")),
     Model(SPEAK_NEPALI, "csukuangfj/vits-piper-ne_NP-google-medium", "0f9c5a81be073c810490427dd3bc5743cca32585", speaking_files),
-    Model(CHAT_FILE.parent, "unsloth/Qwen3.5-2B-GGUF", "f6d5376be1edb4d416d56da11e5397a961aca8ae",
-          lambda name: name == CHAT_FILE.name),
 )
+SMALL_CHAT = Model(CHAT_FILE.parent, "unsloth/Qwen3.5-2B-GGUF", "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+                   lambda name: name == CHAT_FILE.name)
 BIG_CHAT = Model(BIG_CHAT_FILE.parent, "unsloth/Qwen3.5-4B-GGUF", "e87f176479d0855a907a41277aca2f8ee7a09523",
                  lambda name: name == BIG_CHAT_FILE.name)
 
 
 def main():
     try:
-        has_card = GraphicsCard.free_memory() >= BIG_CHAT_MEMORY
-        for model in (*MODELS, BIG_CHAT) if has_card else MODELS:
+        for model in (*MODELS, BIG_CHAT if GraphicsCard.computer_memory() >= BIG_CHAT_MEMORY else SMALL_CHAT):
             print(f"{model.folder.name}...", flush=True)
             with ThreadPoolExecutor(8) as workers:
                 list(workers.map(model.fetch, model.files()))

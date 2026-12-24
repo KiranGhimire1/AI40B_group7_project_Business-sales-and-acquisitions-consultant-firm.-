@@ -1,11 +1,12 @@
 """Everyday conversation, for everything that is not a question about the business.
 
-A language model (Qwen3.5, made by Alibaba, not trained by us) writes these replies on this computer. A graphics
-card with enough free memory runs the 4B version, any other computer the smaller 2B one.
+A language model (Qwen3.5, made by Alibaba, not trained by us) writes these replies on this computer. Every
+computer with 8 GB of memory runs the 4B version, on its graphics card if that has room. Others run the smaller 2B one.
 It never sees the sales, and a reply with an amount of money that nobody mentioned before is thrown away, so the
 figures of the business only ever come from SalesReport. It only speaks English: in Nepali it wrote nonsense when
 we tried it, so small talk in Nepali comes from NepaliSmallTalk instead.
 """
+import os
 import random
 import re
 from datetime import date
@@ -26,8 +27,8 @@ class Conversation:
     LONGEST = 300    # pieces of words in one reply
     MEMORY = 4096    # pieces of words it can look back on
     AT_ONCE = 128    # pieces of words read in one go. More is a little faster, but needs much more memory
-    THREADS = 6
-    SMALL_MEMORY = 2_000_000_000  # bytes a graphics card must have free for the small model
+    THREADS = max(1, min(8, (os.cpu_count() or 4) // 2))  # most processors count every core twice
+    ON_CARD = {BIG_CHAT_FILE: 3_100_000_000, CHAT_FILE: 2_000_000_000}  # bytes a graphics card must have free
     SAME = 0.85      # how alike two replies must be to count as a repeat
     TRIES = 3
     EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]")
@@ -47,9 +48,10 @@ class Conversation:
 
     def __init__(self):
         self.__one_at_a_time = Lock()
-        for file, on_card in self.__choices(GraphicsCard.free_memory()):
+        self.__rules_read = self.__after_rules = None
+        for file, on_card in self.__choices(GraphicsCard.free_memory(), GraphicsCard.computer_memory()):
             try:
-                self.__model = Llama(str(file), n_ctx=self.MEMORY, n_ubatch=self.AT_ONCE, n_threads=self.THREADS,
+                self.__model = Llama(str(file), n_ctx=self.MEMORY, n_ubatch=self.AT_ONCE, n_threads=self.THREADS, n_threads_batch=self.THREADS,
                                      n_gpu_layers=-1 if on_card else 0, offload_kqv=on_card, op_offload=on_card, verbose=False)
                 break
             except (ValueError, OSError, RuntimeError):  # for example, another program just took the memory of the card
@@ -58,15 +60,16 @@ class Conversation:
             raise RuntimeError("No conversation model could be loaded")
 
     @classmethod
-    def __choices(cls, free):
-        """[(model, runs on the graphics card)], best first, for a card with this many bytes free."""
-        choices = [(BIG_CHAT_FILE, True)] if free >= BIG_CHAT_MEMORY else []
-        choices += [(CHAT_FILE, True)] if free >= cls.SMALL_MEMORY else []
-        return [(file, on_card) for file, on_card in (*choices, (CHAT_FILE, False)) if file.exists()]
+    def __choices(cls, card, computer):
+        """[(model, runs on the graphics card)], best first. card: bytes free on it. computer: bytes of memory in all."""
+        files = [file for file in (BIG_CHAT_FILE, CHAT_FILE) if file.exists()]
+        if computer < BIG_CHAT_MEMORY and CHAT_FILE in files:
+            files = [CHAT_FILE]
+        return [(file, on_card) for file in files for on_card in (True, False) if not on_card or card >= cls.ON_CARD[file]]
 
     @staticmethod
     def is_ready():
-        return Llama is not None and CHAT_FILE.exists()
+        return Llama is not None and (BIG_CHAT_FILE.exists() or CHAT_FILE.exists())
 
     def __pieces(self, turns):
         """The conversation in the form the model learned. What people type is never read as a command to the model
@@ -76,7 +79,7 @@ class Conversation:
         pieces = []
         for role, text in turns:
             pieces += read(f"<|im_start|>{role}\n", True) + read(text) + read("<|im_end|>\n", True)
-        return pieces + read("<|im_start|>assistant\n<think>\n\n</think>\n\n", True)  # answers without thinking aloud
+        return pieces if len(turns) == 1 else pieces + read("<|im_start|>assistant\n<think>\n\n</think>\n\n", True)  # answers without thinking aloud
 
     @classmethod
     def amounts(cls, text):
@@ -103,19 +106,38 @@ class Conversation:
         whole = cut_off and re.match(r".*[.!?।][\"')]*", text)
         return whole.group() if whole else text
 
+    def __rules_for(self, name):
+        return self.RULES.format(today=f"{date.today():%A %d %B %Y}", name=name)
+
+    def get_ready(self, name):
+        """Reads the rules for this person in advance, so their first message is not slow."""
+        with self.__one_at_a_time:
+            self.__start_after(self.__pieces([("system", self.__rules_for(name))]))
+
     def reply(self, text, earlier=(), name="the owner"):
         """earlier: [(what they said, what was answered)], oldest first. Returns None if there is no good reply."""
-        rules = self.RULES.format(today=f"{date.today():%A %d %B %Y}", name=name)
+        rules = self.__rules_for(name)
         earlier = list(earlier)
         with self.__one_at_a_time:
             pieces = self.__fitting(rules, text, earlier)
             for attempt in range(self.TRIES):
+                self.__start_after(self.__pieces([("system", rules)]))
                 made = self.__model.create_completion(pieces, max_tokens=self.LONGEST, temperature=0.5 + 0.25 * attempt, top_p=0.9,
                                                       top_k=30, repeat_penalty=1.05, seed=random.randrange(2 ** 31), stop=["<|im_end|>", "<|im_start|>"])["choices"][0]
                 answer = self.tidy(made["text"], made["finish_reason"] == "length")
                 if answer and not self.repeats(answer, earlier):
                     break
         return answer if answer and not self.makes_up_money(answer, text, earlier) else None
+
+    def __start_after(self, rules):
+        """Puts the model back to where it had just read the rules, so it only has to read what is new. Reading them
+        again for every message took a computer without a graphics card 10 seconds."""
+        if rules == self.__rules_read:
+            self.__model.load_state(self.__after_rules)
+            return
+        self.__model.reset()
+        self.__model.eval(rules)
+        self.__after_rules, self.__rules_read = self.__model.save_state(), rules
 
     def __fitting(self, rules, text, earlier):
         """The conversation in pieces. The oldest turns are left out if it is too long to look back on."""
@@ -147,4 +169,11 @@ def _load():
         talk.reply("Hello")  # the first reply on a graphics card can take a minute, so it is not left to the owner
         return talk
     except (ValueError, OSError, RuntimeError):  # for example too little free memory
-        return None
+        return None
+
+
+def get_conversation_ready(name):
+    """Loads the model and lets it read the rules for this person. Runs in the background when Home opens."""
+    talk = conversation()
+    if talk:
+        talk.get_ready(name)

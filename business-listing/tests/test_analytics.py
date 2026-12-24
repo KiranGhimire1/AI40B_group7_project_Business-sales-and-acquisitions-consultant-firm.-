@@ -272,13 +272,13 @@ class ConversationTest(unittest.TestCase):
         self.assertFalse(Conversation.makes_up_money("It was Rs 1,000.", "it costs 800 after 20 percent off, what was it before?"))
         self.assertFalse(Conversation.makes_up_money("Yes, Rs 500.", "really?", [("I paid Rs 500", "Good price.")]))
 
-    def test_picks_the_model_that_fits_the_graphics_card(self):
-        choose = Conversation._Conversation__choices
+    def test_picks_the_model_that_fits_the_computer(self):
+        choose, big, small = Conversation._Conversation__choices, BIG_CHAT_FILE, CHAT_FILE
         with patch.object(Path, "exists", return_value=True):
-            self.assertEqual(choose(0), [(CHAT_FILE, False)])
-            self.assertEqual(choose(2_500_000_000), [(CHAT_FILE, True), (CHAT_FILE, False)])
-            self.assertEqual(choose(4_000_000_000)[0], (BIG_CHAT_FILE, True))
-        self.assertGreaterEqual(GraphicsCard.free_memory(), 0)
+            self.assertEqual(choose(0, 8_300_000_000), [(big, False), (small, False)])
+            self.assertEqual(choose(4_000_000_000, 16_000_000_000), [(big, True), (big, False), (small, True), (small, False)])
+            self.assertEqual(choose(0, 4_000_000_000), [(small, False)])
+        self.assertGreaterEqual(GraphicsCard.computer_memory(), GraphicsCard.free_memory() and 1)
 
     def test_only_fitting_history_is_used(self):
         tidy = OverviewController._OverviewController__earlier

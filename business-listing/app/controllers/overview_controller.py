@@ -5,7 +5,7 @@ from flask import g, request
 from app.controllers.base_controller import BaseController
 from app.models import Business
 from app.models.services import Assistant, RateLimiter, SalesReport
-from app.models.services.conversation import conversation
+from app.models.services.conversation import get_conversation_ready
 from app.models.services.voice import Voice
 
 
@@ -22,7 +22,7 @@ class OverviewController(BaseController):
         return SalesReport(business.id) if business else None
 
     def index(self):
-        Thread(target=conversation, daemon=True).start()  # ready by the time a message is typed; it needs 1.5 to 3 GB of memory
+        Thread(target=get_conversation_ready, args=(g.user.first_name,), daemon=True).start()  # needs about 3 GB of memory
         report = self._report()
         return self._render("overview.html", report=report if report and report.has_data else None,
                             starters=Assistant.STARTERS, max_length=Assistant.MAX_LENGTH, can_listen=Voice.is_ready())
