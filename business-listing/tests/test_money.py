@@ -1,8 +1,8 @@
 """Tests for showing and reading rupee amounts. They do not need MySQL."""
 import unittest
 
-from utils.formatting import Money
-from utils.validators import Validator
+from app.models.utils.formatting import Money
+from app.models.utils.validators import Validator
 
 
 class MoneyTest(unittest.TestCase):

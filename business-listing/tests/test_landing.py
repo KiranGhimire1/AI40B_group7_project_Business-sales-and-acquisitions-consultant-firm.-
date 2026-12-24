@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 
 from app import create_app
-from services.landing_content import LandingContent, PaymentMethod, Plan
+from app.models.services.landing_content import LandingContent, PaymentMethod, Plan
 
-STATIC = Path(__file__).resolve().parent.parent / "static"
+STATIC = Path(__file__).resolve().parent.parent / "app" / "static"
 
 
 class LandingContentTest(unittest.TestCase):
@@ -63,27 +63,27 @@ class LandingPageTest(unittest.TestCase):
     def test_scenery_is_on_the_page_and_exists(self):
         for name in ("peak", "valley", "river", "movement", "elephant", "elephant-steps",
                      "peak-small", "valley-small", "river-small", "elephant-small"):
-            picture = f"img/scene/{name}.webp"
+            picture = f"images/scene/{name}.webp"
             self.assertIn(f'data-{name}="/static/{picture}?v=', self.html)
             self.assertTrue((STATIC / picture).is_file(), picture)
 
     def test_weak_computers_download_less(self):
         def size(name):
-            return (STATIC / "img" / "scene" / f"{name}.webp").stat().st_size
+            return (STATIC / "images" / "scene" / f"{name}.webp").stat().st_size
         for name in ("peak", "valley", "river", "elephant"):
             self.assertLess(size(f"{name}-small"), size(name), name)
 
     def test_browser_keeps_files_until_they_change(self):
         client = create_app().test_client()
-        for address, seconds in (("/static/js/power.js?v=1", 31536000), ("/static/js/power.js", 3600)):
+        for address, seconds in (("/static/JS/power.js?v=1", 31536000), ("/static/JS/power.js", 3600)):
             with client.get(address) as reply:
                 self.assertIn(f"max-age={seconds}", reply.headers["Cache-Control"])
         self.assertIn("no-store", client.get("/").headers["Cache-Control"])
-        self.assertIn("/static/js/power.js?v=", self.html)
+        self.assertIn("/static/JS/power.js?v=", self.html)
 
     def test_customer_cards_have_photos(self):
         for name in ("shop", "restaurant", "factory"):
-            self.assertIn(f"img/landing/{name}.webp", self.html)
+            self.assertIn(f"images/landing/{name}.webp", self.html)
 
     def test_page_ends_with_the_elephant(self):
         self.assertIn("Follow every", self.html)

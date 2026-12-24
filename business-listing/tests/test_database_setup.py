@@ -1,7 +1,7 @@
 """Tests for splitting the SQL files into statements. They do not need MySQL."""
 import unittest
 
-from database.setup import FOLDER, DatabaseSetup
+from app.models.database.setup import FOLDER, DatabaseSetup
 
 
 class StatementsTest(unittest.TestCase):

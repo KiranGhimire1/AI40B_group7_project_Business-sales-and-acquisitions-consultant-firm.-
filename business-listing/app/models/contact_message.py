@@ -1,0 +1,28 @@
+from app.models.base_model import BaseModel
+
+
+class ContactMessage(BaseModel):
+    """A message sent from the public "Contact Us" form."""
+
+    TABLE = "contact_messages"
+
+    def __init__(self, record_id=None, name="", email="", message="", created_at=None):
+        super().__init__(record_id)
+        self._name = name
+        self._email = email
+        self._message = message
+        self._created_at = created_at
+
+    def to_dict(self):
+        return {"id": self._id, "name": self._name, "email": self._email, "message": self._message}
+
+    @classmethod
+    def from_row(cls, row):
+        return cls(row["id"], row["name"], row["email"], row["message"], row["created_at"])
+
+    @classmethod
+    def create(cls, name, email, message):
+        new_id, _ = cls._db().execute(
+            "INSERT INTO contact_messages (name, email, message) VALUES (%s, %s, %s)",
+            (name.strip(), email.strip().lower(), message.strip()))
+        return new_id

@@ -1,0 +1,164 @@
+{# Sales, payments, products, stock, adverts and emails. Needs `sales` from DashboardController. #}
+{% from 'partials/_icons.html' import icon %}
+{% set r = sales.report %}
+{% set total = r.total() %}
+{% set logos = {'esewa': 'esewa.svg', 'khalti': 'khalti.png', 'fonepay': 'fonepay.svg'} %}
+{% set line_icons = {'cash': 'cash', 'card': 'briefcase', 'bank': 'bank'} %}
+
+{% macro change(value) -%}
+{% if value is not none %}<span class="pill {{ 'pill--green' if value >= 0 else 'pill--red' }}">{{ '+' if value > 0 }}{{ '%g'|format(value) }}%</span>{% endif %}
+{%- endmacro %}
+{% macro bar(revenue, profit, most) -%}
+<span class="split-bar"><i style="width: {{ '%.1f'|format(revenue / most * 100 if most else 0) }}%"><b style="width: {{ '%.1f'|format([profit / revenue * 100, 0]|max if revenue else 0) }}%"></b></i></span>
+{%- endmacro %}
+{% set legend %}<span class="legend"><i class="legend__dot legend__dot--revenue"></i>Revenue <i class="legend__dot legend__dot--ebitda"></i>Profit</span>{% endset %}
+
+<div class="period">
+  <div>
+    <h1 class="section-title">Sales and stock</h1>
+    <p class="section-sub">{{ r.dates }}, compared with the {{ sales.periods[r.days] }} before</p>
+  </div>
+  <nav class="period__tabs" aria-label="Period">
+    {% for days, name in sales.periods.items() %}
+    <a href="{{ url_for('dashboard.index', days=days) }}" {% if days == r.days %}aria-current="true"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+<div class="grid-4">
+  <div class="stat"><div class="stat__label">Revenue {{ change(r.change('revenue')) }}</div><div class="stat__value">{{ total.revenue|money }}</div></div>
+  <div class="stat"><div class="stat__label">Profit {{ change(r.profit_change) }}</div><div class="stat__value">{{ r.profit|money }} <small>after goods and adverts</small></div></div>
+  <div class="stat"><div class="stat__label">Products sold {{ change(r.change('units')) }}</div><div class="stat__value">{{ '{:,}'.format(total.units) }}</div></div>
+  <div class="stat"><div class="stat__label">Left in stock</div><div class="stat__value">{{ '{:,}'.format(r.stock_units) }} <small>worth {{ r.stock_value|money }}</small></div></div>
+</div>
+
+<div class="insights">
+  <section class="chart-card chart-card--wide">
+    <div class="chart-card__head"><h3>Revenue and profit</h3>{{ legend }}</div>
+    <div id="chart-sales" class="chart sales-chart"></div>
+    <details class="as-table">
+      <summary>Show as a table</summary>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>From</th><th>To</th><th class="num">Revenue</th><th class="num">Profit</th></tr></thead>
+        <tbody>{% for p in r.timeline %}<tr><td>{{ p.from }}</td><td>{{ p.to }}</td><td class="num">{{ p.revenue|money }}</td><td class="num">{{ p.profit|money }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+    <script type="application/json" id="sales-data">{{ r.timeline|tojson }}</script>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-card__head"><h3>How customers paid</h3>{{ legend }}</div>
+    <div class="table-wrap"><table class="table split-table">
+      <thead><tr><th>Paid by</th><th></th><th class="num">Revenue</th><th class="num">Profit</th></tr></thead>
+      <tbody>
+        {% for p in r.payments %}
+        <tr>
+          <td><span class="pay">{% if p.key in logos %}<img src="{{ url_for('static', filename='images/payments/' ~ logos[p.key]) }}" alt="">{% else %}{{ icon(line_icons[p.key]) }}{% endif %}{{ p.name }}</span></td>
+          <td class="split-table__bar">{{ bar(p.revenue, p.profit, r.payments[0].revenue) }}</td>
+          <td class="num">{{ p.revenue|money }}</td><td class="num">{{ p.profit|money }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="chart-card">
+    <div class="chart-card__head"><h3>Where sales came from</h3>{{ legend }}</div>
+    <div class="table-wrap"><table class="table split-table">
+      <thead><tr><th>Source</th><th></th><th class="num">Revenue</th><th class="num">Profit</th></tr></thead>
+      <tbody>
+        {% for c in r.channels %}
+        <tr><td>{{ c.name }}</td><td class="split-table__bar">{{ bar(c.revenue, c.profit, r.channels[0].revenue) }}</td>
+          <td class="num">{{ c.revenue|money }}</td><td class="num">{{ c.profit|money }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="chart-note">Profit here is after the cost of the goods, before adverts.</p>
+  </section>
+
+  {% set ranked = r.product_sales %}
+  {% set most = (ranked[0].units if ranked else 0) or 1 %}
+  {% for title, note, rows in (('Selling most', 'units', ranked[:5]), ('Selling least', 'units', ranked[5:][-5:]|reverse|list)) if rows %}
+  <section class="chart-card">
+    <div class="chart-card__head"><h3>{{ title }}</h3><span class="muted">{{ note }}</span></div>
+    <ul class="rank">
+      {% for row in rows %}
+      <li><span>{{ row.product.name }}</span><span class="split-bar"><i style="width: {{ '%.1f'|format(row.units / most * 100) }}%"></i></span>
+        <strong>{{ '{:,}'.format(row.units) }}</strong>{{ change(row.change) }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+
+<section class="advice">
+  <h2 class="section-title">Stock advice</h2>
+  <p class="section-sub">{{ sales.advice_method }}. Supplier delivery times are counted too.</p>
+  <div class="insights">
+    {% for action, title, none_text in (('increase', 'Order more', 'Nothing to order. Every product lasts until a new delivery could arrive.'), ('reduce', 'Order less', 'No product has too much stock.')) %}
+    <div class="chart-card">
+      <div class="chart-card__head"><h3>{{ title }}</h3></div>
+      {% for a in sales.stock_advice if a.action == action %}
+      <article class="advice__item">
+        <div>
+          <h4>{{ a.product.name }}</h4>
+          {% if action == 'increase' %}
+          <p>{{ '{:,}'.format(a.product.stock) }} left, enough for about {{ a.lasts_days }} days. The supplier takes {{ a.product.lead_days }}. Waiting could cost {{ a.amount|money }} of profit next month.</p>
+          {% else %}
+          <p>{{ '{:,}'.format(a.product.stock) }} left, {{ 'enough for about %d days'|format(a.lasts_days) if a.lasts_days is not none else 'and none are selling' }}. The spare ones hold {{ a.amount|money }} of your money.</p>
+          {% endif %}
+        </div>
+        <strong class="{{ 'up' if action == 'increase' else 'down' }}">{{ 'Order' if action == 'increase' else 'Spare:' }} {{ '{:,}'.format(a.quantity) }}{% if action == 'increase' %}<small>costs {{ a.order_cost|money }}</small>{% endif %}</strong>
+      </article>
+      {% else %}<p class="muted">{{ none_text }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+
+    <div class="chart-card chart-card--wide">
+      <div class="chart-card__head"><h3>Inventory</h3><a class="link-arrow" href="{{ url_for('records.index') }}">Add stock {{ icon('arrow-right') }}</a></div>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Product</th><th class="num">Sold</th><th class="num">Revenue</th><th class="num">Profit</th><th class="num">Left</th><th class="num">Lasts</th><th>Advice</th></tr></thead>
+        <tbody>
+          {% for row in ranked %}
+          {% set a = sales.stock_advice|selectattr('product', 'equalto', row.product)|first %}
+          <tr>
+            <td>{{ row.product.name }}</td><td class="num">{{ '{:,}'.format(row.units) }}</td>
+            <td class="num">{{ row.revenue|money }}</td><td class="num">{{ row.profit|money }}</td>
+            <td class="num">{{ '{:,}'.format(row.product.stock) }}</td>
+            <td class="num">{{ '{:,} days'.format(a.lasts_days) if a.lasts_days is not none else '-' }}</td>
+            <td><span class="pill {{ {'increase': 'pill--amber', 'reduce': 'pill--red', 'keep': 'pill--green'}[a.action] }}">{{ {'increase': 'Order %s'|format('{:,}'.format(a.quantity)), 'reduce': 'Order less', 'keep': 'Enough'}[a.action] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card__head"><h3>Adverts</h3><span class="muted">{{ '%g'|format(r.ads.roas) }}x ROAS overall</span></div>
+      {% if r.ad_platforms %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>Platform</th><th class="num">Spent</th><th class="num">Sales</th><th class="num">ROAS</th><th class="num">Left over</th></tr></thead>
+        <tbody>
+          {% for p in r.ad_platforms %}
+          <tr><td>{{ p.name }}</td><td class="num">{{ p.spend|money }}</td><td class="num">{{ p.revenue|money }}</td>
+            <td class="num">{{ '%g'|format(p.roas) }}x</td><td class="num {{ 'up' if p.profit >= 0 else 'down' }}">{{ p.profit|money }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      <p class="chart-note">Left over is the profit after paying for the goods and the adverts.</p>
+      {% else %}<p class="muted">No advert spending is recorded for this period.</p>{% endif %}
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card__head"><h3>Emails</h3><span class="muted">{{ r.emails.campaigns }} campaigns</span></div>
+      {% if r.emails.sent %}
+      <ul class="rank rank--wide">
+        {% for key, name in (('sent', 'Sent'), ('delivered', 'Arrived'), ('opened', 'Opened'), ('clicked', 'Clicked')) %}
+        <li><span>{{ name }}</span><span class="split-bar"><i style="width: {{ '%.1f'|format(r.emails[key] / r.emails.sent * 100) }}%"></i></span><strong>{{ '{:,}'.format(r.emails[key]) }}</strong></li>
+        {% endfor %}
+      </ul>
+      <p class="chart-note">{{ '%g'|format(r.emails.delivery_rate) }}% arrived. Sales from emails: {{ r.total(channels=('email',)).revenue|money }}.</p>
+      {% else %}<p class="muted">No emails are recorded for this period.</p>{% endif %}
+    </div>
+  </div>
+</section>

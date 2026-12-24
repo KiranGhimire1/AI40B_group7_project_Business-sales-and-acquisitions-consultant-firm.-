@@ -1,7 +1,7 @@
 ﻿import unittest
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parents[1] / "static/js/charts.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "app/static/JS/charts.js").read_text(encoding="utf-8")
 
 class ZeroValueBarChartTest(unittest.TestCase):
     def test_zero_values_use_nonzero_scale(self):

@@ -1,7 +1,7 @@
 ﻿import unittest
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parents[1] / "static/js/charts.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "app/static/JS/charts.js").read_text(encoding="utf-8")
 
 class ChartObserverFallbackTest(unittest.TestCase):
     def test_observer_support_is_checked(self):

@@ -2,7 +2,7 @@
 from pathlib import Path
 
 SOURCE = (
-    Path(__file__).resolve().parents[1] / "static/js/power.js"
+    Path(__file__).resolve().parents[1] / "app/static/JS/power.js"
 ).read_text(encoding="utf-8")
 
 METHOD = SOURCE.split("static hasGraphicsCard()", 1)[1].split(

@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from models.listing import Listing
+from app.models.listing import Listing
 
 
 class ListingModelTest(unittest.TestCase):
@@ -22,7 +22,7 @@ class ListingModelTest(unittest.TestCase):
             "status": "active",
         }
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")
     def test_create_rejects_invalid_listing_without_database_write(
         self, get_db, get_category_ids
@@ -35,7 +35,7 @@ class ListingModelTest(unittest.TestCase):
 
         get_db.assert_not_called()
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")
     def test_create_rejects_unknown_category(self, get_db, get_category_ids):
         invalid_data = dict(self.valid_data)
@@ -46,7 +46,7 @@ class ListingModelTest(unittest.TestCase):
 
         get_db.assert_not_called()
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")
     def test_create_rejects_fractional_employee_count(
         self, get_db, get_category_ids
@@ -59,7 +59,7 @@ class ListingModelTest(unittest.TestCase):
 
         get_db.assert_not_called()
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")
     def test_update_rejects_invalid_listing_without_database_write(
         self, get_db, get_category_ids
@@ -73,7 +73,7 @@ class ListingModelTest(unittest.TestCase):
 
         get_db.assert_not_called()
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "find_by_id")
     @patch.object(Listing, "_db")
     def test_create_saves_valid_listing(
@@ -94,7 +94,7 @@ class ListingModelTest(unittest.TestCase):
         self.assertIs(result, expected_listing)
         find_by_id.assert_called_once_with(42)
 
-    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")
     def test_update_saves_valid_listing(self, get_db, get_category_ids):
         get_db.return_value = self.database

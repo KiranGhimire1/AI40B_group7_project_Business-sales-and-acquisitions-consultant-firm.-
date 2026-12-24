@@ -21,40 +21,48 @@ Every query is hand-written SQL through one `Database` class.
 
 ## Structure (MVC)
 ```
-app.py                  Application class (builds the Flask app)
-config.py               Config class (MySQL connection details)
-database/
-  schema.sql            MySQL 8 tables, CHECK constraints, generated column, VIEW
-  seed.sql              Demo data (4 users, 10 industries, 13 listings, financials)
-  analytics.sql         Tables for products, sales, adverts, emails and store reviews
-  analytics_seed.sql    Two years of invented sales for the demo account
-  setup.py              Creates the database when it is missing
-  convert_to_rupees.sql Updates a database made before the change to rupees
-  connection.py         Database class (singleton, connection pool, plain SQL)
-models/       (M)       BaseModel (abstract) -> User, Listing, Category, Business,
-                        FinancialRecord, RevenueStream, Benchmark, Inquiry,
-                        WatchlistItem, TipAction, ActivityLog, ContactMessage,
-                        Product, Sale, AdSpend, EmailCampaign, StoreReview
-services/               ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter;
-                        LandingContent, Plan, PaymentMethod (abstract) -> WalletPayment,
-                        QrPayment, BankTransfer; SalesReport; StockAdvisor, DemandForecaster -> ChronosForecaster; ChronosModel;
-                        Assistant, Question, Topic (abstract) -> 20 topic subclasses, Chart;
-                        MeaningModel, TopicClassifier; NepaliReader, NepaliWriter -> NepaliAnswers; Voice
-controllers/  (C)       BaseController (abstract) -> Home, Auth, Dashboard, Listing, Business, Profile,
-                        Overview, Records
-templates/    (V)       Jinja HTML pages + partials
-static/                 css/, js/ (ES6 classes: Toast, Api, AjaxForm, charts, search), img/
-utils/                  Validator, PasswordHasher, Money (rupees)
-ai_models/
-  download.py           Fetches the five Hugging Face models once and checks they are the genuine files
-  training_questions.py The questions we wrote to train the assistant, in English and Nepali
-  train.py              Trains the assistant on them and saves the result in topics.npz
-tests/                  Automatic tests: python -m unittest
+business-listing/
+├── app/
+│   ├── controllers/    (C)  BaseController -> Home, Auth, Overview, Voice, Dashboard, Listing, Business, Records, Profile
+│   ├── models/         (M)  BaseModel (abstract) -> User, Listing, Category, Business, FinancialRecord, RevenueStream,
+│   │   │                    Benchmark, Inquiry, WatchlistItem, TipAction, ActivityLog, ContactMessage, Product, Sale,
+│   │   │                    AdSpend, EmailCampaign, StoreReview
+│   │   ├── services/        ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter; LandingContent,
+│   │   │                    Plan, PaymentMethod (abstract) -> WalletPayment, QrPayment, BankTransfer; SalesReport;
+│   │   │                    StockAdvisor, DemandForecaster -> ChronosForecaster; ChronosModel; Assistant, Question,
+│   │   │                    Topic (abstract) -> 20 topic subclasses, Chart; MeaningModel, TopicClassifier;
+│   │   │                    NepaliReader, NepaliWriter -> NepaliAnswers; Voice
+│   │   ├── database/        connection.py: Database class (singleton, connection pool, plain SQL)
+│   │   │                    setup.py: creates the database when it is missing
+│   │   ├── ai/              download.py: fetches the Hugging Face models once and checks they are the genuine files
+│   │   │                    training_questions.py and train.py: train the assistant, result in topics.npz
+│   │   └── utils/           Validator, PasswordHasher, Money (rupees)
+│   ├── routes/              BaseRoutes (abstract) -> one class for each controller: which address calls which method,
+│   │                        and which addresses need a login
+│   ├── templates/      (V)  Jinja pages, base.html, partials/
+│   ├── static/
+│   │   ├── CSS/
+│   │   ├── JS/              ES6 classes: Toast, Api, AjaxForm, charts, search
+│   │   └── images/
+│   └── __init__.py          Application class and create_app()
+├── tests/                   Automatic tests: python -m unittest
+├── sql/
+│   ├── schema.sql           MySQL 8 tables, CHECK constraints, generated column, VIEW
+│   ├── seed.sql             Demo data (4 users, 10 industries, 13 listings, financials)
+│   ├── analytics.sql        Tables for products, sales, adverts, emails and store reviews
+│   ├── analytics_seed.sql   Two years of invented sales for the demo account
+│   ├── convert_to_rupees.sql   Updates a database made before the change to rupees
+│   └── move_demo_to_nepal.sql  Moves the first demo businesses to Nepal
+├── config.py                Config class (MySQL connection details)
+├── run.py                   Starts the app
+├── run.bat                  Sets up everything that is missing on Windows, then starts run.py
+├── requirements.txt
+└── README.md
 ```
 
 **Where the OOP is**
-- *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
-- *Abstraction*: `BaseModel.from_row/to_dict`, `BaseController._register_routes`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
+- *Inheritance*: every model extends `BaseModel`; every controller extends `BaseController`; every routes class extends `BaseRoutes`; every tip extends `DealTip`; every payment method extends `PaymentMethod`; JS charts extend `Chart`.
+- *Abstraction*: `BaseModel.from_row/to_dict`, `BaseRoutes._register`, `DealTip.applies/impact/description`, `PaymentMethod.instructions` are abstract methods.
 - *Encapsulation*: private attributes such as `User.__password_hash`, `Database.__pool`, `ValuationEngine.__history`; read-only `@property` access.
 - *Polymorphism*: `TipEngine` calls `applies()` / `impact()` on 8 different tip classes the same way; `Assistant` calls `score()` / `answer()` on 20 topic classes the same way; `landing.html` calls `instructions()` on 3 payment classes the same way.
 
@@ -74,9 +82,9 @@ To do the same steps by hand, follow parts 1 to 3.
 
 ## 1. Create the database in MySQL Workbench 8.0 CE
 1. Open MySQL Workbench and double-click **Local instance MySQL80**. Enter your root password.
-2. **File > Open SQL Script…** and pick `database/schema.sql`.
+2. **File > Open SQL Script…** and pick `sql/schema.sql`.
 3. Click the **lightning bolt** (Execute) or press **Ctrl+Shift+Enter**.
-4. Do the same for `database/seed.sql` (demo data), then `database/analytics.sql` and `database/analytics_seed.sql`.
+4. Do the same for `sql/seed.sql` (demo data), then `sql/analytics.sql` and `sql/analytics_seed.sql`.
 5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 17 tables and the view `v_listing_cards`.
 
 Test it in a new query tab:
@@ -88,7 +96,7 @@ SELECT * FROM v_listing_cards WHERE status = 'active' ORDER BY views DESC;
 ```
 `schema.sql` starts with `DROP DATABASE IF EXISTS`, so running it again resets everything.
 
-**Already have the database from before the change to rupees?** Run `database/convert_to_rupees.sql` once. It keeps your data.
+**Already have the database from before the change to rupees?** Run `sql/convert_to_rupees.sql` once. It keeps your data.
 
 ## 2. Set your MySQL password
 Copy `.env.example` to `.env` and put your MySQL root password in `DB_PASSWORD`. Git ignores `.env`.
@@ -98,7 +106,7 @@ Copy `.env.example` to `.env` and put your MySQL root password in `DB_PASSWORD`.
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
-python app.py
+python run.py
 ```
 Open http://127.0.0.1:5000
 
@@ -113,34 +121,35 @@ Open http://127.0.0.1:5000
 ## Security
 | Risk | What the app does | Where |
 |---|---|---|
-| SQL injection | Every value goes through `%s` placeholders | `models/`, `database/connection.py` |
-| Stolen passwords | Stored only as scrypt hashes | `utils/security.py` |
-| Password guessing | 5 wrong tries for an account blocks that address for 15 minutes | `services/rate_limiter.py` |
+| SQL injection | Every value goes through `%s` placeholders | `app/models/`, `app/models/database/connection.py` |
+| Stolen passwords | Stored only as scrypt hashes | `app/models/utils/security.py` |
+| Password guessing | 5 wrong tries for an account blocks that address for 15 minutes | `app/models/services/rate_limiter.py` |
 | Finding out who has an account | Same message and same work for unknown emails | `AuthController.login` |
 | Forged login cookies | Random signing key, made on first run and kept out of Git | `config.py` |
 | Someone else still signed in | Changing the password signs out other devices | `User.login_stamp` |
-| Injected scripts | Jinja escapes text, and a content security policy blocks unknown scripts | `app.py` |
+| Walking straight into an open account | Everybody logs in again after the browser is closed, the app is restarted or 8 hours have passed | `AuthController.login`, `load_session_user` |
+| Injected scripts | Jinja escapes text, and a content security policy blocks unknown scripts | `app/__init__.py` |
 | Forged forms (CSRF) | Every POST needs a secret token | `BaseController._verify_csrf` |
 | Reading or editing others' data | Owner checks; drafts are private | `ListingController` |
 
 Attempt counts are kept in memory, so they reset when the app restarts. Before putting the site online, use https
-with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove the demo accounts.
+with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, one process (the login check belongs to one start of the app), and remove the demo accounts.
 
 ## Assistant and stock advice
-- **Assistant** (`services/assistant.py`): `Question` finds the days and the product, sales channel or payment method in what the owner asked. `TopicClassifier` says what the question is about, and that `Topic` answers with a sentence, figures and a `Chart`. It remembers the last questions, so "and Khalti?" works. Every figure comes from `SalesReport`, so an answer always matches the dashboard. The AI only helps to understand the question and never writes a figure.
-- **Everyday conversation** (`services/conversation.py`): a message that is not about the business goes to a small language model on this computer. It never sees the sales, and a reply with an amount of money that nobody mentioned is thrown away. It is small, so it can be wrong about facts, and it has no internet. It wrote poor Nepali, so small talk in Nepali is a set of replies we wrote (`NepaliSmallTalk`). It needs about 1.5 GB of free memory; without it the assistant answers business questions only.
+- **Assistant** (`app/models/services/assistant.py`): `Question` finds the days and the product, sales channel or payment method in what the owner asked. `TopicClassifier` says what the question is about, and that `Topic` answers with a sentence, figures and a `Chart`. It remembers the last questions, so "and Khalti?" works. Every figure comes from `SalesReport`, so an answer always matches the dashboard. The AI only helps to understand the question and never writes a figure.
+- **Everyday conversation** (`app/models/services/conversation.py`): a message that is not about the business goes to a small language model on this computer. It never sees the sales, and a reply with an amount of money that nobody mentioned is thrown away. It is small, so it can be wrong about facts, and it has no internet. It wrote poor Nepali, so small talk in Nepali is a set of replies we wrote (`NepaliSmallTalk`). It needs about 1.5 GB of free memory; without it the assistant answers business questions only.
 - **Profit for each product**: advert spending is recorded for a platform, not for a product. Each product carries the part of a platform's cost that matches its part of the sales there, and the answer says that this is an estimate.
-- **What we trained** (`ai_models/train.py`): the classifier that picks the topic, on questions we wrote ourselves (393 in English, 385 in Nepali). For English it works on the numbers that `all-MiniLM-L6-v2` makes of a sentence, for Nepali on pieces of words. On questions that were kept out of the training it found the right topic for 42 of 46 in English and 21 of 25 in Nepali. For 50 spoken Nepali questions, read by computer voices, it was 42. Real people in a noisy shop will be harder.
-- **Voice** (`services/voice.py`): press the microphone, choose English or Nepali beside it, and speak. The recording is turned into text on this computer and is not saved. A spoken question gets a spoken reply: Nepali from the Piper voice, English from the voice built into the computer.
+- **What we trained** (`app/models/ai/train.py`): the classifier that picks the topic, on questions we wrote ourselves (393 in English, 385 in Nepali). For English it works on the numbers that `all-MiniLM-L6-v2` makes of a sentence, for Nepali on pieces of words. On questions that were kept out of the training it found the right topic for 42 of 46 in English and 21 of 25 in Nepali. For 50 spoken Nepali questions, read by computer voices, it was 42. Real people in a noisy shop will be harder.
+- **Voice** (`app/models/services/voice.py`): press the microphone, choose English or Nepali beside it, and speak. The recording is turned into text on this computer and is not saved. A spoken question gets a spoken reply: Nepali from the Piper voice, English from the voice built into the computer.
 - **Profit** is sales minus the cost of the goods sold and the adverts. Rent and wages are not recorded.
 - **Ad success** is the share of ad weeks (one platform, one week) whose sales left more profit than the adverts cost.
-- **Stock advice** (`services/stock_advisor.py`): `ChronosForecaster` predicts sales with the Hugging Face model below, `DemandForecaster` with simple maths. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` calls `per_day()` on either one the same way.
-- **Ready-made models**: we did not train these, and all of them run on this computer without sending data anywhere. Get them once with `venv\Scripts\python.exe -m ai_models.download` (about 1.8 GB, too big for Git), then restart the app. Without them the app still works: stock advice uses simple maths, English questions go by their words, there is no microphone and no everyday chat.
+- **Stock advice** (`app/models/services/stock_advisor.py`): `ChronosForecaster` predicts sales with the Hugging Face model below, `DemandForecaster` with simple maths. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` calls `per_day()` on either one the same way.
+- **Ready-made models**: we did not train these, and all of them run on this computer without sending data anywhere. Get them once with `venv\Scripts\python.exe -m app.models.ai.download` (about 1.8 GB, too big for Git), then restart the app. Without them the app still works: stock advice uses simple maths, English questions go by their words, there is no microphone and no everyday chat.
 
   | Model on Hugging Face | Made by | Used for | Runs with |
   |---|---|---|---|
-  | `amazon/chronos-bolt-tiny` | Amazon | Predicting sales | Our numpy code, `services/chronos_model.py` |
-  | `sentence-transformers/all-MiniLM-L6-v2` | Sentence Transformers | The meaning of an English question | Our numpy code, `services/meaning_model.py` |
+  | `amazon/chronos-bolt-tiny` | Amazon | Predicting sales | Our numpy code, `app/models/services/chronos_model.py` |
+  | `sentence-transformers/all-MiniLM-L6-v2` | Sentence Transformers | The meaning of an English question | Our numpy code, `app/models/services/meaning_model.py` |
   | `OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ne-onnx` | AI4Bharat | Writing down spoken Nepali | sherpa-onnx |
   | `unsloth/Qwen3.5-2B-GGUF` | Alibaba (Qwen), Apache 2.0 | Everyday conversation in English | llama-cpp-python |
   | `csukuangfj/sherpa-onnx-whisper-base.en` | OpenAI (Whisper) | Writing down spoken English | sherpa-onnx |
@@ -150,13 +159,13 @@ with `HTTPS_ONLY=1`, a proper web server instead of `python app.py`, and remove 
 
 ## Landing page
 How one request to `/` moves through the MVC layers:
-1. `HomeController.index()` (controller) handles the URL.
+1. `HomeRoutes` sends the URL to `HomeController.index()` (controller).
 2. It creates a `LandingContent` object (service), which builds the `Plan`, `PaymentMethod` and sample `Listing` objects.
-3. `templates/landing.html` (view) loops over those objects to make the page.
-4. `static/js/landing/` adds behaviour: `i18n.js` (languages) and `main.js` (everything else).
-5. `static/js/backdrop.js` draws the background and the glass cards, here and on every page of the app. `Flight` moves the camera: it starts close on the summit, flies backwards down the valley and lands on a meadow by the river. The pictures are in `static/img/scene/`.
-6. `static/js/elephant.js` walks the elephant from the Rs 1,000 note through that meadow. `elephant-steps.webp` says how far each part of its body moves between two pictures, so the walk stays smooth.
-7. `static/js/power.js` picks one of three graphics levels, so the site also runs on weak computers:
+3. `app/templates/landing.html` (view) loops over those objects to make the page.
+4. `app/static/JS/landing/` adds behaviour: `i18n.js` (languages) and `main.js` (everything else).
+5. `app/static/JS/backdrop.js` draws the background and the glass cards, here and on every page of the app. `Flight` moves the camera: it starts close on the summit, flies backwards down the valley and lands on a meadow by the river. The pictures are in `app/static/images/scene/`.
+6. `app/static/JS/elephant.js` walks the elephant from the Rs 1,000 note through that meadow. `elephant-steps.webp` says how far each part of its body moves between two pictures, so the walk stays smooth.
+7. `app/static/JS/power.js` picks one of three graphics levels, so the site also runs on weak computers:
 
    | Level | For | What it does |
    |---|---|---|
@@ -168,12 +177,12 @@ How one request to `/` moves through the MVC layers:
 
 - **Prices:** set `PLAN_PRICES` in `config.py`.
 - **Text:** English is in `landing.html` and `landing_content.py`. Nepali is in `i18n.js` under the same key.
-- **Payment logos:** `static/img/payments/`. They come from each company's own brand pack, so keep their colours and shape. A method without a logo shows a line icon.
-- **Photos:** the customer cards use `shop.jpg`, `restaurant.jpg` and `factory.jpg` in `static/img/landing/`. Save a new picture under the same name to change one. Without a photo the page draws a stand-in.
+- **Payment logos:** `app/static/images/payments/`. They come from each company's own brand pack, so keep their colours and shape. A method without a logo shows a line icon.
+- **Photos:** the customer cards use `shop.jpg`, `restaurant.jpg` and `factory.jpg` in `app/static/images/landing/`. Save a new picture under the same name to change one. Without a photo the page draws a stand-in.
 
 ## Your own photos
-The About page uses SVG illustrations in `static/img/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
-`buyers.jpg` or `consultants.jpg` (or .png/.webp) to `static/img/`. They are picked up automatically.
+The About page uses SVG illustrations in `app/static/images/`. To use real photos, add `hero.jpg`, `sellers.jpg`,
+`buyers.jpg` or `consultants.jpg` (or .png/.webp) to `app/static/images/`. They are picked up automatically.
 
 ## Troubleshooting
 | Message | Fix |

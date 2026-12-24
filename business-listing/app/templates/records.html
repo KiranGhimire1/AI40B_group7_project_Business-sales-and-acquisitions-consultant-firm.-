@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Sales &amp; Stock{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='CSS/insights.css') }}">{% endblock %}
+
+{% macro field(form, name, label, type='number', value='', min=0) -%}
+<div class="field">
+  <label for="{{ form }}-{{ name }}">{{ label }}</label>
+  <input id="{{ form }}-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" {% if type == 'number' %}min="{{ min }}"{% elif type == 'date' %}max="{{ today }}"{% endif %} {% if name in ('unit_price', 'unit_cost', 'amount') %}step="any"{% endif %} {% if name != 'comment' %}required{% endif %}>
+  <small class="field__error"></small>
+</div>
+{%- endmacro %}
+{% macro choice(form, name, label, options) -%}
+<div class="field">
+  <label for="{{ form }}-{{ name }}">{{ label }}</label>
+  <select id="{{ form }}-{{ name }}" name="{{ name }}" required>{% for value, text in options %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</select>
+  <small class="field__error"></small>
+</div>
+{%- endmacro %}
+{% macro start(action, title, note, icon_name) -%}
+<form class="panel" action="{{ url_for(action) }}" method="post" data-ajax-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="panel__title"><span class="tile">{{ icon(icon_name) }}</span><div><h2>{{ title }}</h2><p>{{ note }}</p></div></div>
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head"><div><h1>Sales &amp; Stock</h1><p>Home, the dashboard and your answers are worked out from what you enter here.</p></div></div>
+
+{% if business is none %}
+<div class="empty"><span class="tile">{{ icon('building') }}</span><h3>Add your business first</h3><p>Then you can add products and sales.</p>
+  <a class="btn btn--primary" href="{{ url_for('business.index') }}">Go to My Business</a></div>
+{% else %}
+{% set names = products|map(attribute='name')|list %}
+{% set product_options = [] %}
+{% for p in products %}{% set _ = product_options.append((p.id, p.name ~ ' (' ~ p.stock ~ ' left)')) %}{% endfor %}
+<div class="records">
+  {% if products %}
+  {{ start('records.sale', 'Record a sale', 'It is taken out of stock for you.', 'cash') }}
+    {{ choice('sale', 'product_id', 'Product', product_options) }}
+    <div class="biz-grid biz-grid--2">
+      {{ field('sale', 'quantity', 'How many', value=1, min=1) }}{{ field('sale', 'sold_on', 'Date', 'date', today) }}
+      {{ choice('sale', 'channel', 'Where it was sold', channels.items()) }}{{ choice('sale', 'payment_method', 'Paid by', payments.items()) }}
+    </div>
+    <button class="btn btn--primary" type="submit">Save sale</button>
+  </form>
+  {{ start('records.restock', 'Add stock', 'When a delivery arrives.', 'store') }}
+    {{ choice('restock', 'product_id', 'Product', product_options) }}
+    {{ field('restock', 'quantity', 'How many arrived', min=1) }}
+    <button class="btn btn--primary" type="submit">Add stock</button>
+  </form>
+  {% endif %}
+  {{ start('records.product', 'Add a product', 'Use the same name again to change one.', 'plus') }}
+    {{ field('product', 'name', 'Name', 'text') }}
+    <div class="biz-grid biz-grid--2">
+      {{ field('product', 'unit_price', 'Selling price (Rs)', min=1) }}{{ field('product', 'unit_cost', 'Cost to you (Rs)') }}
+      {{ field('product', 'stock', 'In stock') }}{{ field('product', 'lead_days', 'Supplier takes (days)', value=14) }}
+    </div>
+    <button class="btn btn--primary" type="submit">Save product</button>
+  </form>
+  {{ start('records.ads', 'Add advert spending', 'What one platform cost on one day.', 'trending') }}
+    <div class="biz-grid biz-grid--2">
+      {{ choice('ads', 'platform', 'Platform', [('facebook', 'Facebook'), ('google', 'Google'), ('tiktok', 'TikTok')]) }}{{ field('ads', 'spent_on', 'Date', 'date', today) }}
+      {{ field('ads', 'amount', 'Amount (Rs)', min=1) }}{{ field('ads', 'clicks', 'Clicks') }}
+    </div>
+    <button class="btn btn--primary" type="submit">Save spending</button>
+  </form>
+  {{ start('records.emails', 'Add an email campaign', 'Copy the numbers from your email tool.', 'mail') }}
+    {{ field('emails', 'subject', 'Subject', 'text') }}
+    <div class="biz-grid">
+      {{ field('emails', 'sent_on', 'Date', 'date', today) }}{{ field('emails', 'sent', 'Sent', min=1) }}{{ field('emails', 'delivered', 'Arrived') }}
+      {{ field('emails', 'opened', 'Opened') }}{{ field('emails', 'clicked', 'Clicked') }}
+    </div>
+    <button class="btn btn--primary" type="submit">Save campaign</button>
+  </form>
+  {{ start('records.review', 'Add a store review', 'What a customer said about the shop.', 'star') }}
+    <div class="biz-grid biz-grid--2">
+      {{ choice('review', 'rating', 'Stars', [(5, '5 stars'), (4, '4 stars'), (3, '3 stars'), (2, '2 stars'), (1, '1 star')]) }}{{ field('review', 'reviewed_on', 'Date', 'date', today) }}
+    </div>
+    {{ field('review', 'comment', 'What they said (optional)', 'text') }}
+    <button class="btn btn--primary" type="submit">Save review</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}
