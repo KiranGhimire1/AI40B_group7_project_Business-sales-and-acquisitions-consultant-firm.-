@@ -169,8 +169,8 @@ def _load():
         talk.reply("Hello")  # the first reply on a graphics card can take a minute, so it is not left to the owner
         return talk
     except (ValueError, OSError, RuntimeError):  # for example too little free memory
-        return None
-
+        return None
+
 
 def get_conversation_ready(name):
     """Loads the model and lets it read the rules for this person. Runs in the background when Home opens."""
