@@ -1,5 +1,8 @@
+
 """Regression tests for listing model validation and database writes."""
+
 import unittest
+from datetime import date
 from unittest.mock import Mock, patch
 
 from models.listing import Listing
@@ -107,6 +110,84 @@ class ListingModelTest(unittest.TestCase):
             "UPDATE listings",
             self.database.execute.call_args.args[0],
         )
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_ebitda_above_revenue(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["ebitda"] = "2500000"
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_excessive_ebitda_loss(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["ebitda"] = "-2000000000"
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_employee_count_above_database_limit(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["employees"] = "65536"
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_future_establishment_year(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["year_established"] = str(date.today().year + 1)
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_invalid_status(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["status"] = "pending"
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
+
+    @patch("models.listing.Category.ids", return_value={1, 2, 3})
+    @patch.object(Listing, "_db")
+    def test_create_rejects_description_over_5000_characters(
+        self, get_db, get_category_ids
+    ):
+        invalid_data = dict(self.valid_data)
+        invalid_data["description"] = "A" * 5001
+
+        with self.assertRaises(ValueError):
+            Listing.create(10, invalid_data)
+
+        get_db.assert_not_called()
 
 
 if __name__ == "__main__":
