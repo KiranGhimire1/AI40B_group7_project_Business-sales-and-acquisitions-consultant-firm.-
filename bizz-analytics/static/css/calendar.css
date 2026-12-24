@@ -15,3 +15,8 @@
 .cal-cell:hover { background: var(--panel); }
 .cal-cell--muted { background: var(--panel); color: var(--tan-500); }
 .cal-num { font-size: .85rem; font-weight: 600; width: 26px; height: 26px; display: inline-grid; place-items: center; border-radius: 50%; }
+
+
+.cal-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.cal-title { margin: 0; font-size: 1.15rem; flex: 1; min-width: 160px; }
+.cal-cell--today .cal-num { background: var(--accent); color: #fff; }
