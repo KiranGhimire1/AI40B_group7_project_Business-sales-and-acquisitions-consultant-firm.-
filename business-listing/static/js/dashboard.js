@@ -81,6 +81,10 @@
     // Starts the drawing when the chart is on screen. A chart that is only updated does not play again.
     play() {
       this.el.classList.toggle("chart--still", Boolean(this.options.still));
+      if (typeof IntersectionObserver !== "function") {
+        this.el.classList.add("is-seen");
+        return;
+      }
       new IntersectionObserver((entries, observer) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         this.el.classList.add("is-seen");
