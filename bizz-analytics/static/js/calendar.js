@@ -59,6 +59,16 @@
   function refresh() {
     render();
   }
+    // ------------------------------------------------------------ navigation
+  function shift(dir) {
+    const c = state.cursor;
+    { state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1); }
+    refresh();
+  }
+
+  $("#cal-prev").addEventListener("click", () => shift(-1));
+  $("#cal-next").addEventListener("click", () => shift(1));
+  $("#cal-today").addEventListener("click", () => { state.cursor = startOfDay(new Date()); refresh(); });
 
   refresh();
 })();

@@ -20,3 +20,4 @@
 .cal-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .cal-title { margin: 0; font-size: 1.15rem; flex: 1; min-width: 160px; }
 .cal-cell--today .cal-num { background: var(--accent); color: #fff; }
+.cal-nav, .cal-switch { display: flex; gap: 6px; }
