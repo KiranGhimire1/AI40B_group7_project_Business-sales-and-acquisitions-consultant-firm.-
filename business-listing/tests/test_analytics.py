@@ -21,6 +21,7 @@ from app.models.services.conversation import Conversation, conversation
 from app.models.services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
 from app.models.services.stock_advisor import best_forecaster
 from app.models.services.topic_classifier import TopicClassifier
+from app.models.services.translator import RomanNepali, Translator, translator
 from app.models.utils.validators import Validator
 
 TODAY = date(2026, 12, 23)
@@ -291,6 +292,61 @@ class ConversationTest(unittest.TestCase):
         talk = conversation()
         self.assertTrue(talk.reply("Hello, how are you?"))
         self.assertIn("Paris", talk.reply("What is the capital of France?"))
+
+
+class TranslatorTest(unittest.TestCase):
+    def test_recognises_nepali_in_english_letters(self):
+        for text in ("malai bhok lagyo", "aaja ma dherai thakeko chu", "nepal ko rajdhani k ho", "timro naam k ho"):
+            self.assertTrue(RomanNepali.is_it(text), text)
+        for text in ("roast my teacher", "do you know nepal", "i want to go home", "what are my profits?", ""):
+            self.assertFalse(RomanNepali.is_it(text), text)
+
+    def test_writes_it_in_nepali_letters(self):
+        self.assertEqual(RomanNepali.to_letters("nepal ko rajdhani k ho"), "नेपालको राजधानी के हो")
+        self.assertEqual(RomanNepali.to_letters("padhai ma man lagdaina"), "पढाइमा मन लाग्दैन")
+        self.assertEqual(RomanNepali.to_letters("bholi pani parcha"), "भोलि पानी पर्छ")
+
+    def test_splits_sentences_but_not_numbers(self):
+        self.assertEqual(Translator.sentences("It costs 2.5 lakh. Really? हो। ठीक"), ["It costs 2.5 lakh.", "Really?", "हो।", "ठीक"])
+
+    @staticmethod
+    def chat(text, history=(), replies=(), says="Hello there."):
+        talk = Mock()
+        talk.reply.return_value = says
+        translate = Mock()
+        translate.to_english.side_effect = lambda t: f"English of {t}"
+        translate.to_nepali.side_effect = lambda t: f"Nepali of {t}"
+        classifier = Mock()
+        classifier.likely.return_value = {"Other": 1.0}
+        report = Mock(products=[], has_data=True)
+        answer = Assistant(report, lambda: classifier, lambda: talk, "Asha", lambda: translate).ask(text, history, replies)
+        return answer, talk.reply
+
+    def test_answers_in_nepali_when_asked_to(self):
+        answer, reply = self.chat("roast my teacher, in Nepali")
+        self.assertEqual((answer["language"], answer["text"]), ("ne", "Nepali of Hello there."))
+        self.assertTrue(reply.call_args.kwargs["in_nepali"])
+        self.assertNotIn("Nepali", reply.call_args.args[0].removeprefix("English of "))
+        self.assertEqual(self.chat("roast my teacher")[0]["language"], "en")
+
+    def test_understands_a_nepali_message(self):
+        for text in ("मलाई भोक लाग्यो", "malai bhok lagyo"):
+            answer, reply = self.chat(text)
+            self.assertEqual(answer["text"], "Nepali of Hello there.")
+            self.assertEqual(reply.call_args.kwargs["typed"], text)
+
+    def test_translates_on_request(self):
+        answer, reply = self.chat("translate good morning to Nepali")
+        self.assertEqual(answer["text"], "Nepali of good morning")
+        answer, reply = self.chat("say that in nepali", ["hi there you"], ["Good day."])
+        self.assertIn("Good day.", answer["text"])
+        reply.assert_not_called()
+
+    @unittest.skipUnless(Translator.is_ready(), "the model is not downloaded")
+    def test_the_real_model_translates(self):
+        self.assertIn("काठमाडौ", translator().to_nepali("The capital of Nepal is Kathmandu."))
+        self.assertIn("tired", translator().to_english("aaja ma dherai thakeko chu"))
+        self.assertIn("Dashain", translator().to_english("दशैंमा आमालाई के उपहार दिने?"))
 
 
 class NepaliTest(unittest.TestCase):

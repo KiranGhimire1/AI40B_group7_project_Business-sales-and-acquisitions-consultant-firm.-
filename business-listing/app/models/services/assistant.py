@@ -4,7 +4,8 @@
    turned into the English ones first (NepaliReader).
 2. TopicClassifier, which we trained, says which topic the question is about. Strong words count as well.
 3. The Topic works out the answer and the chart from SalesReport, and NepaliAnswers puts it in Nepali.
-4. Anything else is small talk. Conversation, a small language model, answers it without seeing any sales.
+4. Anything else is small talk. Conversation, a language model, answers it without seeing any sales. It thinks in
+   English, and Translator puts Nepali messages into English and its replies into Nepali.
 The figures of the business never come from an AI model, so nothing can be made up, and nothing leaves this computer.
 """
 import re
@@ -16,6 +17,7 @@ from app.models.services.topic_classifier import topic_classifier
 from app.models.services.topics import (AdsTopic, AdviceTopic, BestSellersTopic, ChannelsTopic, CompareTopic, CostTopic, EmailTopic,
                              ForecastTopic, GrowthTopic, PaymentsTopic, ProductProfitTopic, ProfitTopic, ReduceTopic, RestockTopic,
                              RevenueTopic, ReviewsTopic, SlowSellersTopic, StockTopic, TrendTopic, UnitsTopic, WhyTopic)
+from app.models.services.translator import RomanNepali, translator
 from app.models.utils.formatting import Money
 
 
@@ -30,7 +32,12 @@ class Assistant:
     THANKS = {"thanks", "thank", "dhanyabad", "धन्यवाद"}
     FOLLOWING = ("and ", "what about", "how about", "also ", "same for", "but ", "ani ", "अनि ", "र ")
     JUST_TALK = "Just chatting. I can get facts wrong, so check anything important."
+    JUST_TALK_NEPALI = "यो गफ मात्र हो। मबाट गल्ती हुन सक्छ, महत्त्वपूर्ण कुरा जाँच्नुहोस्।"
+    IN_NEPALI = re.compile(r"[\s,.]*\b(?:in|into|to) nepali(?: (?:language|please|pls))*\b|[\s,.]*\bnepali (?:ma|maa)(?: (?:bhana|vana|deu))*\b", re.IGNORECASE)
+    TRANSLATE = re.compile(r"^(?:please )?(?:translate|say|how (?:do|to|can) (?:i |you )?say)\s*:?\s+(.+)$", re.IGNORECASE)
+    THE_LAST_ONE = re.compile(r"^(?:please|now|can you|say|tell|write|give|translate|repeat|me|it|that|this|the|same|thing|again|answer|reply|\W)*$", re.IGNORECASE)
     CHATTING = 0.45  # how sure the classifier must be that a message is just talk
+    CHATTING_NEPALI = 0.5  # the same for a Nepali message that was translated
     STRONG_WORDS = 3        # points from words that are enough on their own
     LIKELY = 0.25           # below this chance the classifier is only guessing
     CLASSIFIER_POINTS = 12  # for a chance of 100%, next to 3 to 8 for a strong word
@@ -41,12 +48,14 @@ class Assistant:
     KNOWN_WORDS = {word for topic in TOPICS for phrase in topic.words for word in phrase.split()}.union(
         *Question.CHANNELS.values(), *Question.PAYMENTS.values(), Question.PERIODS, Question.MONTHS, Question.METRICS["units"])
 
-    def __init__(self, report, classifier=topic_classifier, talk=conversation, name="the owner"):
-        """talk: gives the Conversation, or None on a computer without it. name: who is asking."""
+    def __init__(self, report, classifier=topic_classifier, talk=conversation, name="the owner", translate=translator):
+        """talk: gives the Conversation, or None on a computer without it. name: who is asking.
+        translate: gives the Translator, or None."""
         self.__report = report
         self.__classifier = classifier()
         self.__talk = talk
         self.__name = name
+        self.__translate = translate
 
     @staticmethod
     def warm_up():
@@ -54,6 +63,13 @@ class Assistant:
         topic_classifier().likely("hello", "en")
 
     # ---------- understanding ----------
+    def __chance_of_chat(self, text):
+        """(chance that a Nepali message is just talk, whether that is likelier than any topic), judged from its English."""
+        translate = self.__translate()
+        chance = self.__classifier.likely(translate.to_english(text), "en") if translate else {}
+        chat = chance.get("Other", 0)
+        return chat, bool(chance) and chat == max(chance.values())
+
     def __best_topic(self, text, question, language):
         """The topic of this question on its own, or None."""
         chance = self.__classifier.likely(text, language)
@@ -61,6 +77,8 @@ class Assistant:
         words = {t: t.score(question) if language == "en" or isinstance(t, CompareTopic) else 0 for t in self.TOPICS}
         if language == "en" and question.filters and max(words.values()) < self.STRONG_WORDS and text.lower().startswith(self.FOLLOWING):
             return None  # "what about printers?" names a part, not a topic
+        if language == "ne" and self.__chance_of_chat(text)[0] >= self.CHATTING_NEPALI:
+            return None
         corrected = self.__classifier.likely(question.text, language)  # the same message without typing mistakes
         if not question.filters and (chance.get("Other", 0) + corrected.get("Other", 0)) / 2 >= self.CHATTING:
             return None  # "what should I do about a rude customer?" has strong words, but is not about the figures
@@ -81,7 +99,7 @@ class Assistant:
             if has_part and (topic is None or leads_on and earlier[1].any_part and not question.sides):
                 question.follow(earlier[0])
                 return question, earlier[1], language
-        if topic is None and question.filters:  # "what about laptops?" with nothing asked before
+        if topic is None and question.filters and not (language == "ne" and self.__chance_of_chat(text)[1]):  # "what about laptops?" with nothing asked before
             kind = UnitsTopic if question.products else RevenueTopic
             topic = next(t for t in self.TOPICS if isinstance(t, kind))
         return question, topic, language
@@ -92,6 +110,24 @@ class Assistant:
         return topic.name() if topic else None
 
     # ---------- answering ----------
+    def __chat(self, text, wants_nepali, earlier):
+        """(language, reply) from the conversation model, or None if this computer cannot chat in that language.
+        text: what the owner wrote, without "in Nepali"."""
+        talk, translate = self.__talk(), self.__translate()
+        spoke_nepali = NepaliReader.is_nepali(text) or RomanNepali.is_it(text)
+        if not talk or not translate or not (wants_nepali or spoke_nepali):
+            return None
+        if wants_nepali and not spoke_nepali:
+            if self.THE_LAST_ONE.match(text) and earlier:  # "say that in Nepali"
+                return "ne", translate.to_nepali(translate.to_english(earlier[-1][1]))
+            asked = self.TRANSLATE.match(text)
+            if asked:  # "translate good morning to Nepali"
+                return "ne", translate.to_nepali(asked[1].strip("\"' "))
+        earlier = [(translate.to_english(said), translate.to_english(answered)) for said, answered in earlier]
+        english = translate.to_english(text)
+        answer = talk.reply(english, earlier, self.__name, typed=text if spoke_nepali else "", in_nepali=True)
+        return "ne", translate.to_nepali(answer) if answer else NepaliAnswers.ONLY_BUSINESS
+
     def __small_talk(self, text, language, earlier):
         words = set(re.findall(r"[^\s?.,!।]+", text.lower()))
         short = len(words) <= 2
@@ -112,7 +148,9 @@ class Assistant:
 
     def ask(self, text, history=(), replies=()):
         """history: the questions asked just before this one, oldest first. replies: what was answered to each."""
-        nepali = NepaliReader.is_nepali(text)
+        typed, text = text, self.IN_NEPALI.sub("", text).strip(" ,.")
+        wants_nepali = text != typed.strip(" ,.")
+        nepali = wants_nepali or NepaliReader.is_nepali(text)
         language = "ne" if nepali else "en"
         understood = None
         for asked in (*history[-self.MEMORY:], text):
@@ -122,10 +160,15 @@ class Assistant:
         question, topic, _ = understood
         words = set(re.findall(r"[^\s?.,!।]+", text.lower()))
         if topic is None or len(words) <= 2 and words & (self.GREETINGS | self.THANKS):
+            chat = list(zip(history, replies))[-self.MEMORY:]
+            polite = len(words) <= 2 and words & (self.GREETINGS | self.THANKS)
+            answered = None if polite else self.__chat(text, wants_nepali, chat)
+            if answered:
+                return self.__reply(*answered, follow_ups=self.STARTERS, dates=self.JUST_TALK_NEPALI)
             roman = None if nepali else NepaliSmallTalk.from_roman(text)
             if roman:
                 return self.__reply("ne", NepaliSmallTalk.reply(roman), follow_ups=self.STARTERS)
-            return self.__reply(language, self.__small_talk(text, language, list(zip(history, replies))[-self.MEMORY:]),
+            return self.__reply(language, self.__small_talk(text, language, chat),
                                 follow_ups=self.STARTERS, dates=self.JUST_TALK if language == "en" and self.__talk() else "")
         if not self.__report.has_data:
             return self.__reply(language, NepaliAnswers.NO_SALES if nepali else
