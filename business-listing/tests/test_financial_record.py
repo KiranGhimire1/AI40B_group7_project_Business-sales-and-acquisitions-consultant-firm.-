@@ -1,3 +1,4 @@
+﻿
 import unittest
 from unittest.mock import Mock, patch
 
@@ -28,6 +29,8 @@ class FinancialRecordTest(unittest.TestCase):
                 FinancialRecord.upsert(10, invalid_data)
 
         get_db.assert_not_called()
+
+    # ---------- Validation tests ----------
 
     def test_upsert_rejects_missing_revenue(self):
         self.assert_invalid_without_database_write("revenue", "")
@@ -73,6 +76,54 @@ class FinancialRecordTest(unittest.TestCase):
         query, params = self.database.execute.call_args.args
         self.assertIn("INSERT INTO financials", query)
         self.assertEqual(params[0:2], (10, 2025))
+
+    # ---------- Financial metric tests ----------
+
+    def test_ebitda_margin_calculation(self):
+        record = FinancialRecord(revenue=5000000, ebitda=1000000)
+
+        self.assertEqual(record.ebitda_margin, 20.0)
+
+    def test_gross_margin_calculation(self):
+        record = FinancialRecord(revenue=5000000, gross_profit=2500000)
+
+        self.assertEqual(record.gross_margin, 50.0)
+
+    def test_growth_percentage_calculation(self):
+        record = FinancialRecord(revenue=6000000, prev_revenue=5000000)
+
+        self.assertEqual(record.growth_pct, 20.0)
+
+    def test_growth_returns_none_without_previous_revenue(self):
+        record = FinancialRecord(revenue=6000000, prev_revenue=None)
+
+        self.assertIsNone(record.growth_pct)
+
+    def test_cac_calculation(self):
+        record = FinancialRecord(
+            marketing_spend=200000,
+            new_customers=100,
+        )
+
+        self.assertEqual(record.cac, 2000.0)
+
+    def test_cac_returns_none_without_new_customers(self):
+        record = FinancialRecord(
+            marketing_spend=200000,
+            new_customers=0,
+        )
+
+        self.assertIsNone(record.cac)
+
+    def test_margins_return_zero_without_revenue(self):
+        record = FinancialRecord(
+            revenue=0,
+            ebitda=0,
+            gross_profit=0,
+        )
+
+        self.assertEqual(record.ebitda_margin, 0.0)
+        self.assertEqual(record.gross_margin, 0.0)
 
 
 if __name__ == "__main__":
