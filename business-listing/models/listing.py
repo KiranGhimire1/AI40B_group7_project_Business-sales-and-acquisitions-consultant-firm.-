@@ -1,4 +1,5 @@
-from models.base_model import BaseModel
+﻿from models.base_model import BaseModel
+from models.category import Category
 from utils.formatting import Money
 from utils.validators import Validator
 
@@ -130,7 +131,11 @@ class Listing(BaseModel):
 
     @staticmethod
     def _clean(data):
-        """Validated form data -> tuple in the EDITABLE column order."""
+        """Validate and normalize listing data before database writes."""
+        errors = Validator.listing(data, Category.ids())
+        if errors:
+            raise ValueError(f"Invalid listing data: {errors}")
+
         text = lambda k: str(data.get(k, "")).strip()  # noqa: E731
         return (
             text("title"), int(data["category_id"]), text("location"), text("summary"),
@@ -145,11 +150,13 @@ class Listing(BaseModel):
 
     @classmethod
     def create(cls, seller_id, data):
+        values = cls._clean(data)
+
         new_id, _ = cls._db().execute(
             "INSERT INTO listings (seller_id, title, category_id, location, summary, description, "
             "asking_price, annual_revenue, ebitda, employees, year_established, status) "
             "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-            (seller_id, *cls._clean(data)),
+            (seller_id, *values),
         )
         return cls.find_by_id(new_id)
 

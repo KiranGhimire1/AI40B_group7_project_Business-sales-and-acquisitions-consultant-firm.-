@@ -50,6 +50,10 @@ class Product(BaseModel):
     @classmethod
     def save(cls, business_id, data):
         """Adds a product, or updates the one that already has this name."""
+        errors = Validator.product(data)
+        if errors:
+            raise ValueError(f"Invalid product data: {errors}")
+
         number = Validator.to_number
         cls._db().execute(
             "INSERT INTO products (business_id, name, unit_price, unit_cost, stock, lead_days) "
@@ -61,6 +65,9 @@ class Product(BaseModel):
 
     @classmethod
     def restock(cls, business_id, product_id, quantity):
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+            raise ValueError("Restock quantity must be a positive whole number.")
+
         _, count = cls._db().execute(
             "UPDATE products SET stock = stock + %s WHERE id = %s AND business_id = %s",
             (quantity, product_id, business_id))
