@@ -21,3 +21,13 @@
 .cal-title { margin: 0; font-size: 1.15rem; flex: 1; min-width: 160px; }
 .cal-cell--today .cal-num { background: var(--accent); color: #fff; }
 .cal-nav, .cal-switch { display: flex; gap: 6px; }
+
+
+/* week / day time grid */
+.cal-time { display: grid; grid-template-columns: 56px repeat(var(--cols, 7), 1fr); }
+.cal-time__head { padding: 8px; text-align: center; font-size: .82rem; font-weight: 600; border-bottom: 1px solid var(--line); }
+.cal-time__head.is-today { color: var(--accent); }
+.cal-hours { display: grid; grid-template-rows: repeat(24, 48px); }
+.cal-hours span { font-size: .7rem; color: var(--tan-500); text-align: right; padding: 0 6px; transform: translateY(-7px); }
+.cal-col { position: relative; height: 1152px; border-left: 1px solid var(--line);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 47px, var(--line) 47px, var(--line) 48px); }
