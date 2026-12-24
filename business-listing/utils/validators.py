@@ -258,4 +258,4 @@ class Validator:
         raw = Validator._plain_number(value)
         if raw == "":
             return None
-        return int(float(raw)) if whole else float(raw)
+        return int(raw) if whole else float(raw)

@@ -135,8 +135,19 @@ void main() { at = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = v
         image.onerror = () => fail(new Error("the elephant did not load"));
         image.src = address;
       });
-      const names = window.Power.level === "light" ? ["elephant"] : ["elephant", "elephantSteps"];
-      return new Elephant(...await Promise.all(names.map((name) => picture(window.Power.picture(name)))));
+      const sheet = await picture(window.Power.picture("elephant"));
+
+      if (window.Power.level === "light") {
+        return new Elephant(sheet);
+      }
+
+      try {
+        const moves = await picture(window.Power.picture("elephantSteps"));
+        return new Elephant(sheet, moves);
+      } catch (error) {
+        console.warn("Simple elephant used:", error.message);
+        return new Elephant(sheet);
+      }
     }
 
     walk(seconds) { this.steps += seconds * Elephant.STEPS_PER_SECOND; }

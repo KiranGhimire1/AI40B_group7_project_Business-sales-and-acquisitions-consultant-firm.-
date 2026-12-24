@@ -58,12 +58,29 @@
       const said = this.add(AssistantChat.element("div", "said", question));
       const reply = this.add(this.thinking.content.firstElementChild.cloneNode(true));
       this.show(said);
-      const [answer] = await Promise.all([this.fetch(question), this.think(reply, NEPALI.test(question) ? "ne" : "en")]);
-      this.fill(reply, answer);
-      this.show(said);
-      this.send.disabled = false;
-      if (aloud && this.voice) this.voice.say(answer, reply);
-      else this.input.focus({ preventScroll: true });
+
+      try {
+        const [answer] = await Promise.all([
+          this.fetch(question),
+          this.think(reply, NEPALI.test(question) ? "ne" : "en"),
+        ]);
+        this.fill(reply, answer);
+        this.show(said);
+        if (aloud && this.voice) this.voice.say(answer, reply);
+        else this.input.focus({ preventScroll: true });
+      } catch (err) {
+        this.panel.classList.remove("is-thinking");
+        reply.classList.remove("is-thinking");
+        const body = reply.querySelector(".reply__body");
+        body.replaceChildren(
+          AssistantChat.sentence("Something went wrong. Please try again.")
+        );
+        this.show(said);
+        this.input.focus({ preventScroll: true });
+      } finally {
+        this.panel.classList.remove("is-thinking");
+        this.send.disabled = false;
+      }
     }
 
     async fetch(question) {
@@ -148,14 +165,24 @@
         (level) => this.button.style.setProperty("--level", level.toFixed(2)),
       );
       this.button.hidden = this.languageButton.hidden = false;
-      this.setLanguage(localStorage.getItem("voice-language") === "ne" ? "ne" : "en");
+      let savedLanguage = "en";
+      try {
+        savedLanguage = localStorage.getItem("voice-language") === "ne" ? "ne" : "en";
+      } catch {
+        // Voice controls remain available when browser storage is blocked.
+      }
+      this.setLanguage(savedLanguage);
       this.button.addEventListener("click", () => (this.listening ? this.recorder.stop() : this.listen()));
       this.languageButton.addEventListener("click", () => this.setLanguage(this.language === "en" ? "ne" : "en"));
     }
 
     setLanguage(language) {
       this.language = language;
-      localStorage.setItem("voice-language", language);
+      try {
+        localStorage.setItem("voice-language", language);
+      } catch {
+        // The selected language still applies for this page session.
+      }
       this.languageButton.textContent = language === "ne" ? "Nepali" : "English";
       this.languageButton.setAttribute("aria-label", `You speak ${this.languageButton.textContent}. Press to change.`);
     }

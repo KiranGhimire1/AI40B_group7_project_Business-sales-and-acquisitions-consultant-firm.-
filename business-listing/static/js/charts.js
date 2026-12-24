@@ -9,6 +9,11 @@
 
   // Charts draw themselves once they are on the screen (.is-seen in dashboard.css).
   function drawWhenSeen(el) {
+    if (typeof IntersectionObserver !== "function") {
+      el.classList.add("is-seen");
+      return;
+    }
+
     new IntersectionObserver((entries, observer) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       el.classList.add("is-seen");
@@ -27,7 +32,11 @@
       const next = points.findIndex((p) => p.forecast);
       this.known = next < 0 ? points.length : next;  // how many points have really happened
       this.draw();
-      new ResizeObserver(() => { if (el.clientWidth !== this.width) this.draw(); }).observe(el);
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(() => {
+          if (el.clientWidth !== this.width) this.draw();
+        }).observe(el);
+      }
       el.addEventListener("pointermove", (e) => this.point(e));
       el.addEventListener("pointerleave", () => this.leave());
       drawWhenSeen(el);
@@ -147,7 +156,7 @@
 
   // One row for each item. Amounts below zero grow to the left from a middle line.
   function bars(items) {
-    const most = Math.max(...items.map((i) => Math.abs(i.value)));
+    const most = Math.max(...items.map((i) => Math.abs(i.value))) || 1;
     const both = items.some((i) => i.value < 0);
     const list = element("ul", `bars${both ? " bars--both" : ""}`);
     items.forEach((item, i) => {

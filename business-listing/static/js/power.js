@@ -35,13 +35,34 @@
 
     /** Without a working graphics card the browser can only imitate one, which is far too slow for the scene. */
     static hasGraphicsCard() {
-      const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-      if (!gl) return false;
-      const info = gl.getExtension("WEBGL_debug_renderer_info");
-      const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-      const release = gl.getExtension("WEBGL_lose_context");
-      if (release) release.loseContext();
-      return !/swiftshader|llvmpipe|software|basic render/i.test(name);
+      let gl = null;
+
+      try {
+        gl = document.createElement("canvas").getContext(
+          "webgl2",
+          { failIfMajorPerformanceCaveat: true }
+        );
+        if (!gl) return false;
+
+        const info = gl.getExtension("WEBGL_debug_renderer_info");
+        const renderer = gl.getParameter(
+          info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER
+        );
+        const name = String(renderer || "");
+
+        if (!name) return false;
+
+        return !/swiftshader|llvmpipe|software|basic render/i.test(name);
+      } catch {
+        return false;
+      } finally {
+        try {
+          const release = gl && gl.getExtension("WEBGL_lose_context");
+          if (release) release.loseContext();
+        } catch {
+          // Graphics detection must never prevent the page from loading.
+        }
+      }
     }
 
     static use(level) {

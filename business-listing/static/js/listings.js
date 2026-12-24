@@ -1,9 +1,12 @@
+
 /* Listings page: watchlist hearts and live search (ES6 classes). Needs window.App from app.js. */
 (function () {
   "use strict";
   const App = window.App;
 
   class WatchButton {
+    static pending = new Set();
+
     static init() {
       document.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-watch]");
@@ -12,23 +15,59 @@
     }
 
     static async toggle(btn) {
-      const id = btn.dataset.watch;
-      btn.disabled = true;
+      const id = String(btn.dataset.watch || "");
+
+      if (!id || WatchButton.pending.has(id)) return;
+
+      WatchButton.pending.add(id);
+
+      const buttons = Array.from(
+        document.querySelectorAll("[data-watch]")
+      ).filter((button) => button.dataset.watch === id);
+
+      if (!buttons.includes(btn)) buttons.push(btn);
+
+      const previousStates = buttons.map((button) => button.disabled);
+
+      buttons.forEach((button) => {
+        button.disabled = true;
+      });
+
       try {
-        const res = await App.Api.post("/api/listings/" + id + "/watch", {});
+        const res = await App.Api.post(
+          "/api/listings/" + encodeURIComponent(id) + "/watch",
+          {}
+        );
+
         if (!res || !res.data) return;
+
         const data = res.data;
+
         if (data.ok) {
-          document.querySelectorAll('[data-watch="' + id + '"]').forEach((b) => {
-            b.classList.toggle("is-on", data.saved);
-            b.setAttribute("aria-pressed", data.saved ? "true" : "false");
+          buttons.forEach((button) => {
+            button.classList.toggle("is-on", data.saved);
+            button.setAttribute(
+              "aria-pressed",
+              data.saved ? "true" : "false"
+            );
           });
         }
-        App.Toast.show(data.message || "Done.", data.ok ? "success" : "error");
+
+        App.Toast.show(
+          data.message || "Done.",
+          data.ok ? "success" : "error"
+        );
       } catch (err) {
-        App.Toast.show("Network problem. Please try again.", "error");
+        App.Toast.show(
+          "Network problem. Please try again.",
+          "error"
+        );
       } finally {
-        btn.disabled = false;
+        WatchButton.pending.delete(id);
+
+        buttons.forEach((button, index) => {
+          button.disabled = previousStates[index];
+        });
       }
     }
   }
@@ -41,6 +80,8 @@
       this.pager = document.getElementById("pagination");
       this.pageInput = form.querySelector('input[name="page"]');
       this.timer = null;
+      this.requestId = 0;
+      this.controller = null;
       this.bind();
     }
 
@@ -75,21 +116,40 @@
 
     async load() {
       const params = this.params();
+      const requestId = ++this.requestId;
+
+      if (this.controller) {
+        this.controller.abort();
+      }
+
+      const controller = new AbortController();
+      this.controller = controller;
       this.results.classList.add("is-loading");
+
       try {
         const res = await fetch("/api/listings?" + params.toString(), {
           headers: { "X-Requested-With": "fetch" },
+          signal: controller.signal,
         });
+
         const data = await res.json();
-        if (!data.ok) throw new Error("search failed");
+
+        if (requestId !== this.requestId) return;
+        if (!res.ok || !data.ok) throw new Error("search failed");
+
         this.results.innerHTML = data.html;
         this.count.textContent = data.total + " business" + (data.total === 1 ? "" : "es") + " found";
         this.renderPager(data.page, data.pages);
         history.replaceState(null, "", "/listings?" + params.toString());
       } catch (err) {
-        App.Toast.show("Could not load listings. Please try again.", "error");
+        if (err.name !== "AbortError" && requestId === this.requestId) {
+          App.Toast.show("Could not load listings. Please try again.", "error");
+        }
       } finally {
-        this.results.classList.remove("is-loading");
+        if (requestId === this.requestId) {
+          this.results.classList.remove("is-loading");
+          this.controller = null;
+        }
       }
     }
 

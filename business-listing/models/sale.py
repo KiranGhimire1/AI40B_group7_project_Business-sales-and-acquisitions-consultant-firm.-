@@ -98,6 +98,8 @@ class Sale(BaseModel):
         Returns the units in stock when there are too few, None when it worked."""
         product_id = Validator.to_number(data["product_id"], whole=True)
         quantity = Validator.to_number(data["quantity"], whole=True)
+        if quantity is None or quantity <= 0:
+            raise ValueError("Sale quantity must be a positive whole number.")
         with cls._db().transaction() as cursor:
             cursor.execute("SELECT unit_price, unit_cost, stock FROM products "
                            "WHERE id = %s AND business_id = %s FOR UPDATE", (product_id, business_id))

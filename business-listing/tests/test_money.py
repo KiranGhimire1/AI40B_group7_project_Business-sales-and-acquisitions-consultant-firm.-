@@ -23,6 +23,17 @@ class MoneyTest(unittest.TestCase):
             self.assertEqual(Validator.revenue_stream({"label": "Sales", "amount": typed}), {})
             self.assertEqual(Validator.to_number(typed), 4260000)
 
+    def test_whole_number_conversion_accepts_integers(self):
+            self.assertEqual(Validator.to_number("2", whole=True), 2)
+            self.assertEqual(Validator.to_number("0", whole=True), 0)
+            self.assertEqual(Validator.to_number("42,600", whole=True), 42600)
+            self.assertIsNone(Validator.to_number("", whole=True))
+
+    def test_whole_number_conversion_rejects_decimals(self):
+        for value in ("2.9", "-2.9", "2.0", "abc"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    Validator.to_number(value, whole=True)
 
 if __name__ == "__main__":
     unittest.main()

@@ -125,16 +125,33 @@
       if (!reply.ok || turn !== this.turn) return;
       const context = new AudioContext();
       this.context = context;
-      const source = context.createBufferSource();
-      source.buffer = await context.decodeAudioData(await reply.arrayBuffer());
-      source.connect(context.destination);
-      await new Promise((resolve) => {
-        this.finish = resolve;
-        source.onended = resolve;
-        if (turn === this.turn) source.start();
-        else resolve();
-      });
-      if (context.state !== "closed") context.close();
+
+      try {
+        const source = context.createBufferSource();
+        const audio = await reply.arrayBuffer();
+
+        if (turn !== this.turn) return;
+
+        source.buffer = await context.decodeAudioData(audio);
+
+        if (turn !== this.turn) return;
+
+        source.connect(context.destination);
+
+        await new Promise((resolve) => {
+          this.finish = resolve;
+          source.onended = resolve;
+
+          if (turn === this.turn) source.start();
+          else resolve();
+        });
+      } finally {
+        if (this.context === context) this.context = null;
+        if (context.state !== "closed") {
+          await context.close().catch(() => {});
+        }
+        this.finish = null;
+      }
     }
 
     stop() {
