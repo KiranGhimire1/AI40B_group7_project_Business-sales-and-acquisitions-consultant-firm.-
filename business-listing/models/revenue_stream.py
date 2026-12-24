@@ -1,3 +1,4 @@
+
 from models.base_model import BaseModel
 from utils.validators import Validator
 
@@ -17,27 +18,53 @@ class RevenueStream(BaseModel):
     amount = property(lambda self: self._amount)
 
     def to_dict(self):
-        return {"id": self._id, "label": self._label, "amount": self._amount}
+        return {
+            "id": self._id,
+            "label": self._label,
+            "amount": self._amount,
+        }
 
     @classmethod
     def from_row(cls, row):
-        return cls(row["id"], row["business_id"], row["label"], cls._num(row["amount"]))
+        return cls(
+            row["id"],
+            row["business_id"],
+            row["label"],
+            cls._num(row["amount"]),
+        )
 
     @classmethod
     def for_business(cls, business_id):
+        """Return revenue streams for a business, highest amount first."""
         rows = cls._db().fetch_all(
-            "SELECT * FROM revenue_streams WHERE business_id = %s ORDER BY amount DESC", (business_id,))
-        return [cls.from_row(r) for r in rows]
+            "SELECT * FROM revenue_streams "
+            "WHERE business_id = %s ORDER BY amount DESC",
+            (business_id,),
+        )
+        return [cls.from_row(row) for row in rows]
 
     @classmethod
     def add(cls, business_id, data):
+        """Validate and add a revenue stream."""
+        errors = Validator.revenue_stream(data)
+        if errors:
+            raise ValueError(f"Invalid revenue stream data: {errors}")
+
+        label = str(data["label"]).strip()
+        amount = Validator.to_number(data["amount"])
+
         cls._db().execute(
-            "INSERT INTO revenue_streams (business_id, label, amount) VALUES (%s, %s, %s)",
-            (business_id, str(data["label"]).strip(), Validator.to_number(data["amount"])))
+            "INSERT INTO revenue_streams (business_id, label, amount) "
+            "VALUES (%s, %s, %s)",
+            (business_id, label, amount),
+        )
 
     @classmethod
     def remove(cls, business_id, stream_id):
-        """Only deletes when the stream belongs to this business (ownership check in SQL)."""
+        """Delete a stream only when it belongs to the specified business."""
         _, count = cls._db().execute(
-            "DELETE FROM revenue_streams WHERE id = %s AND business_id = %s", (stream_id, business_id))
+            "DELETE FROM revenue_streams "
+            "WHERE id = %s AND business_id = %s",
+            (stream_id, business_id),
+        )
         return count > 0
