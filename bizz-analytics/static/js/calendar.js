@@ -23,7 +23,7 @@
   const grid = $("#cal-grid");
   const state = { view: "month", cursor: startOfDay(new Date()) };
     const wanted = new URLSearchParams(location.search).get("view");
-  if (["month", "week"].includes(wanted)) state.view = wanted;
+    if (["month", "week", "day"].includes(wanted)) state.view = wanted;
 
   // ------------------------------------------------------------ dates
   function monthDays(cursor) {
@@ -41,6 +41,9 @@
       const d = weekDays(c);
       const a = `${MONTHS[d[0].getMonth()].slice(0, 3)} ${d[0].getDate()}`;
       const b = d[0].getMonth() === d[6].getMonth() ? `${d[6].getDate()}` : `${MONTHS[d[6].getMonth()].slice(0, 3)} ${d[6].getDate()}`;
+          if (state.view === "day") {
+      return `${WEEKDAYS[c.getDay()]}, ${MONTHS[c.getMonth()]} ${c.getDate()}, ${c.getFullYear()}`;
+    }
       return `${a} \u2013 ${b}, ${d[6].getFullYear()}`;
     }
   }
@@ -85,7 +88,8 @@
   }
   // ------------------------------------------------------------ drawing
   function render() {
-        if (state.view === "week") renderTimeGrid(weekDays(state.cursor));
+            if (state.view === "week") renderTimeGrid(weekDays(state.cursor));
+    else if (state.view === "day") renderTimeGrid([state.cursor]);
     else renderMonth();
   }
 
@@ -100,6 +104,11 @@
     { state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1); }
     { state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1); }
     refresh();
+        if (state.view === "week") { state.cursor = addDays(c, 7 * dir); }
+    else
+    if (state.view === "day") { state.cursor = addDays(c, dir); }
+    else
+    { state.cursor = new Date(c.getFullYear(), c.getMonth() + dir, 1); }
   }
 
   $("#cal-prev").addEventListener("click", () => shift(-1));
