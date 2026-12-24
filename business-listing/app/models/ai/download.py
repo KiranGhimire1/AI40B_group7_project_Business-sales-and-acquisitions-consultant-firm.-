@@ -1,10 +1,11 @@
-"""Downloads the AI models from Hugging Face (about 3.3 GB) once:  python -m app.models.ai.download
+"""Downloads the AI models from Hugging Face (about 3.7 GB) once:  python -m app.models.ai.download
 
   amazon/chronos-bolt-tiny                      predicts sales
   sentence-transformers/all-MiniLM-L6-v2        understands what an English question means
   ai4bharat-indicconformer-ne-onnx              writes down spoken Nepali
   sherpa-onnx-whisper-base.en                   writes down spoken English (OpenAI Whisper)
   vits-piper-ne_NP-google-medium                speaks Nepali (Piper)
+  indictrans2 (two models)                      translate between Nepali and English, for the chat (AI4Bharat)
   Qwen3.5-4B                                    holds an everyday conversation (Alibaba)
   Qwen3.5-2B                                    does that instead on a computer with less than 8 GB of memory
 
@@ -29,6 +30,8 @@ MEANING_WORDS = FOLDER / "all-MiniLM-L6-v2" / "vocab.txt"
 HEAR_NEPALI = FOLDER / "hear-nepali"
 HEAR_ENGLISH = FOLDER / "hear-english"
 SPEAK_NEPALI = FOLDER / "speak-nepali"
+TO_NEPALI = FOLDER / "to-nepali"
+TO_ENGLISH = FOLDER / "to-english"
 CHAT_FILE = FOLDER / "chat" / "Qwen3.5-2B-Q4_K_M.gguf"
 BIG_CHAT_FILE = FOLDER / "chat" / "Qwen3.5-4B-Q4_K_M.gguf"
 BIG_CHAT_MEMORY = 7_000_000_000  # bytes of memory a computer needs for the big one. "8 GB" is a little less in practice
@@ -97,6 +100,10 @@ def speaking_files(name):
     return name in ("ne_NP-google-medium.onnx", "tokens.txt", "MODEL_CARD")
 
 
+def translating_files(name):
+    return name in ("config.json", "model.bin", "model.SRC", "model.TGT", "source_vocabulary.json", "target_vocabulary.json")
+
+
 MODELS = (
     Model(FORECAST_FILE.parent, "amazon/chronos-bolt-tiny", "b2a474ce261ca45f27a2113e01fc731cf34f9095",
           lambda name: name == "model.safetensors"),
@@ -107,6 +114,8 @@ MODELS = (
     Model(HEAR_ENGLISH, "csukuangfj/sherpa-onnx-whisper-base.en", "59eea950fc76df2453efb57e6c0fd334548e8ffe",
           lambda name: name in ("base.en-encoder.int8.onnx", "base.en-decoder.int8.onnx", "base.en-tokens.txt")),
     Model(SPEAK_NEPALI, "csukuangfj/vits-piper-ne_NP-google-medium", "0f9c5a81be073c810490427dd3bc5743cca32585", speaking_files),
+    Model(TO_NEPALI, "zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8", "abf8512c45febe9cc9fbb30ee781bb3be4f18956", translating_files),
+    Model(TO_ENGLISH, "manasdutta04/indictrans2-indic-en-dist-200M-ct2", "42a77c8d182f005185f2b56e57cce2a252a2a928", translating_files),
 )
 SMALL_CHAT = Model(CHAT_FILE.parent, "unsloth/Qwen3.5-2B-GGUF", "f6d5376be1edb4d416d56da11e5397a961aca8ae",
                    lambda name: name == CHAT_FILE.name)
