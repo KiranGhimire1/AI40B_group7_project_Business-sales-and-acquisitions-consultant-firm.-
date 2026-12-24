@@ -29,6 +29,10 @@
     const start = addDays(first, -first.getDay());       // the Sunday on or before the 1st
     return Array.from({ length: 42 }, (_, i) => addDays(start, i));
   }
+  function titleText() {
+    const c = state.cursor;
+    return `${MONTHS[c.getMonth()]} ${c.getFullYear()}`;
+  }
 
   // ------------------------------------------------------------ month view
   function renderMonth() {
@@ -36,6 +40,7 @@
     const heads = el("div", "cal-weekdays");
     WEEKDAYS.forEach((d) => heads.append(el("div", "", d.slice(0, 3))));
     const month = el("div", "cal-month");
+    const today = ymd(new Date());
     monthDays(state.cursor).forEach((day) => {
       const cell = el("div", "cal-cell");
       cell.dataset.date = ymd(day);
