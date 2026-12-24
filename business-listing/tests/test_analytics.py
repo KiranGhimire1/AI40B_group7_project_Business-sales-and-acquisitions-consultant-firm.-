@@ -2,6 +2,7 @@
 import json
 import unittest
 from datetime import date, timedelta
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import numpy
@@ -10,7 +11,8 @@ from app import create_app
 from app.controllers.overview_controller import OverviewController
 from app.models.database.setup import FOLDER, DatabaseSetup
 from app.models import Product, StoreReview
-from app.models.ai.download import FORECAST_FILE, MEANING_FILE
+from app.models.ai.download import BIG_CHAT_FILE, CHAT_FILE, FORECAST_FILE, MEANING_FILE
+from app.models.ai.graphics_card import GraphicsCard
 from app.models.ai.training_questions import ENGLISH, NEPALI, ROMAN
 from app.models.services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
 from app.models.services.assistant import Question
@@ -258,10 +260,29 @@ class ConversationTest(unittest.TestCase):
 
     def test_tidies_a_reply(self):
         self.assertEqual(Conversation.tidy("**Hello** there! \U0001F600\nHow are you? I was"), "Hello there! How are you?")
+        self.assertEqual(Conversation.tidy("Try: 1. Momo Magic 2. Steam House", cut_off=False), "Try: 1. Momo Magic 2. Steam House")
+
+    def test_notices_a_repeated_reply(self):
+        earlier = [("he is short tempered", "That sounds like a classic teacher drama.")]
+        self.assertTrue(Conversation.repeats("That sounds like classic teacher drama!", earlier))
+        self.assertFalse(Conversation.repeats("Why did the teacher wear sunglasses? His students were too bright.", earlier))
+
+    def test_does_sums_but_makes_up_no_money(self):
+        self.assertTrue(Conversation.makes_up_money("You earned Rs 5,000.", "how much did I earn?"))
+        self.assertFalse(Conversation.makes_up_money("It was Rs 1,000.", "it costs 800 after 20 percent off, what was it before?"))
+        self.assertFalse(Conversation.makes_up_money("Yes, Rs 500.", "really?", [("I paid Rs 500", "Good price.")]))
+
+    def test_picks_the_model_that_fits_the_graphics_card(self):
+        choose = Conversation._Conversation__choices
+        with patch.object(Path, "exists", return_value=True):
+            self.assertEqual(choose(0), [(CHAT_FILE, False)])
+            self.assertEqual(choose(2_500_000_000), [(CHAT_FILE, True), (CHAT_FILE, False)])
+            self.assertEqual(choose(4_000_000_000)[0], (BIG_CHAT_FILE, True))
+        self.assertGreaterEqual(GraphicsCard.free_memory(), 0)
 
     def test_only_fitting_history_is_used(self):
         tidy = OverviewController._OverviewController__earlier
-        self.assertEqual(tidy([["a", "b"], "x", ["a"], ["a", 1], ["a" * 400, "b"]]), [])
+        self.assertEqual(tidy([["a", "b"], *["x"] * Assistant.MEMORY, ["a"], ["a", 1], ["a" * 400, "b"]]), [])
         self.assertEqual(tidy([["a", "b" * 900]]), [("a", "b" * Assistant.LONGEST_REPLY)])
         self.assertEqual(tidy("no list"), [])
 

@@ -4,7 +4,7 @@
   "use strict";
 
   const THINKING = 2600;  // the shortest time the thinking animation runs, in milliseconds
-  const REMEMBERED = 4;   // earlier questions and answers sent along, so "and khalti?" makes sense
+  const REMEMBERED = 8;   // earlier questions and answers sent along, so "and khalti?" makes sense
   const NEPALI = /[\u0900-\u097f]/;
   const STEPS = {
     en: ["Reading your message", "Thinking it through", "Writing the answer"],

@@ -22,7 +22,7 @@ class OverviewController(BaseController):
         return SalesReport(business.id) if business else None
 
     def index(self):
-        Thread(target=conversation, daemon=True).start()  # ready by the time a message is typed; it needs 1.5 GB of memory
+        Thread(target=conversation, daemon=True).start()  # ready by the time a message is typed; it needs 1.5 to 3 GB of memory
         report = self._report()
         return self._render("overview.html", report=report if report and report.has_data else None,
                             starters=Assistant.STARTERS, max_length=Assistant.MAX_LENGTH, can_listen=Voice.is_ready())

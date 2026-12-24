@@ -36,7 +36,7 @@ class Assistant:
     CLASSIFIER_POINTS = 12  # for a chance of 100%, next to 3 to 8 for a strong word
     MAX_LENGTH = 300
     LONGEST_REPLY = 700     # characters of an earlier answer it looks back on
-    MEMORY = 4              # earlier questions it takes into account
+    MEMORY = 8              # earlier questions it takes into account
 
     KNOWN_WORDS = {word for topic in TOPICS for phrase in topic.words for word in phrase.split()}.union(
         *Question.CHANNELS.values(), *Question.PAYMENTS.values(), Question.PERIODS, Question.MONTHS, Question.METRICS["units"])
