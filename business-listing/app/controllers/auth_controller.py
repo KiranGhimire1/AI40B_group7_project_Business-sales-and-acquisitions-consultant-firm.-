@@ -1,4 +1,4 @@
-from flask import flash, g, redirect, request, session, url_for
+from flask import current_app, flash, g, redirect, request, session, url_for
 
 from app.controllers.base_controller import BaseController
 from app.models import ActivityLog, User
@@ -51,7 +51,7 @@ class AuthController(BaseController):
         session.clear()  # new session id on sign-in
         session["user_id"] = user.id
         session["login_stamp"] = user.login_stamp
-        session.permanent = True
+        session["run"] = current_app.config["RUN_ID"]  # everybody signs in again after the app is restarted
         ActivityLog.record(user.id, "login", self._client_ip())
         return redirect(self._safe_next() or url_for("dashboard.index"))
 

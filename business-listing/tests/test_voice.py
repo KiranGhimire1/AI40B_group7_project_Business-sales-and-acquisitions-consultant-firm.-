@@ -50,7 +50,7 @@ class VoiceRoutesTest(unittest.TestCase):
         app = create_app()
         self.client = app.test_client()
         with self.client.session_transaction() as session:
-            session.update(user_id=1, login_stamp=user.login_stamp, csrf="token")
+            session.update(user_id=1, login_stamp=user.login_stamp, run=app.config["RUN_ID"], csrf="token")
 
     def post(self, path, token="token", **options):
         return self.client.post(path, headers={"X-CSRF-Token": token}, **options)

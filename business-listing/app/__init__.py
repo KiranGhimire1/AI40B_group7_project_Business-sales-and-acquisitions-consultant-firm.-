@@ -31,6 +31,7 @@ class Application:
         from config import Config
         self._app = Flask(__name__)
         self._app.config.from_object(config_class or Config)
+        self._app.config["RUN_ID"] = secrets.token_hex(8)  # new at every start, see load_session_user
         Database.initialize(self._app.config)
         register_routes(self._app)
         self._register_hooks()
@@ -52,6 +53,8 @@ class Application:
             if "csrf" not in session:
                 session["csrf"] = secrets.token_hex(16)
             g.user = None
+            if session.get("run") != app.config["RUN_ID"]:  # signed in before the app was started again
+                session.pop("user_id", None)
             user_id = session.get("user_id")
             if user_id:
                 g.user = User.find_by_id(user_id)

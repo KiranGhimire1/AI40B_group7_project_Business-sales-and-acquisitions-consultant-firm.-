@@ -53,6 +53,7 @@ class SecretKeyTest(unittest.TestCase):
 
 class WebSecurityTest(unittest.TestCase):
     PASSWORD = "Correct-1"
+    OPEN_PAGES = {"home.index", "home.about", "auth.login", "auth.register", "listing.index", "listing.search"}
 
     def setUp(self):
         self.user = User(1, "Test User", "test@example.com", PasswordHasher.hash(self.PASSWORD))
@@ -114,6 +115,27 @@ class WebSecurityTest(unittest.TestCase):
                 "confirm_password": "Different-2"})
         self.assertEqual(reply.status_code, 200)
         self.assertEqual(self.client.get("/profile").status_code, 200)
+
+    def test_private_pages_ask_for_a_login_first(self):
+        checked = 0
+        for rule in self.app.url_map.iter_rules():
+            if "GET" not in rule.methods or rule.arguments or rule.endpoint in self.OPEN_PAGES:
+                continue
+            reply = self.client.get(rule.rule)
+            self.assertEqual((reply.status_code, reply.location), (302, f"/login?next={rule.rule}"), rule.rule)
+            checked += 1
+        self.assertGreaterEqual(checked, 11)
+
+    def test_login_ends_when_the_browser_is_closed(self):
+        cookie = self.sign_in(self.PASSWORD).headers["Set-Cookie"]
+        self.assertNotIn("Expires", cookie)
+        self.assertNotIn("Max-Age", cookie)
+
+    def test_login_ends_when_the_app_is_started_again(self):
+        self.sign_in(self.PASSWORD)
+        self.assertEqual(self.client.get("/profile").status_code, 200)
+        self.app.config["RUN_ID"] = "another start"
+        self.assertEqual(self.client.get("/profile").location, "/login?next=/profile")
 
     def test_form_without_a_token_is_rejected(self):
         self.assertEqual(self.client.post("/login", data={"email": "a@b.co"}).status_code, 400)

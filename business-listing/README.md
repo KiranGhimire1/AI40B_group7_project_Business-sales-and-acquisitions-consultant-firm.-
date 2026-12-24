@@ -127,12 +127,13 @@ Open http://127.0.0.1:5000
 | Finding out who has an account | Same message and same work for unknown emails | `AuthController.login` |
 | Forged login cookies | Random signing key, made on first run and kept out of Git | `config.py` |
 | Someone else still signed in | Changing the password signs out other devices | `User.login_stamp` |
+| Walking straight into an open account | Everybody logs in again after the browser is closed, the app is restarted or 8 hours have passed | `AuthController.login`, `load_session_user` |
 | Injected scripts | Jinja escapes text, and a content security policy blocks unknown scripts | `app/__init__.py` |
 | Forged forms (CSRF) | Every POST needs a secret token | `BaseController._verify_csrf` |
 | Reading or editing others' data | Owner checks; drafts are private | `ListingController` |
 
 Attempt counts are kept in memory, so they reset when the app restarts. Before putting the site online, use https
-with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, and remove the demo accounts.
+with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, one process (the login check belongs to one start of the app), and remove the demo accounts.
 
 ## Assistant and stock advice
 - **Assistant** (`app/models/services/assistant.py`): `Question` finds the days and the product, sales channel or payment method in what the owner asked. `TopicClassifier` says what the question is about, and that `Topic` answers with a sentence, figures and a `Chart`. It remembers the last questions, so "and Khalti?" works. Every figure comes from `SalesReport`, so an answer always matches the dashboard. The AI only helps to understand the question and never writes a figure.
