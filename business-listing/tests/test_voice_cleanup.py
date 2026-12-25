@@ -1,4 +1,4 @@
-﻿import unittest
+import unittest
 from pathlib import Path
 
 SOURCE = (Path(__file__).resolve().parents[1] / "app/static/JS/voice.js").read_text(encoding="utf-8")

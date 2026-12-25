@@ -184,4 +184,3 @@ class Application:
 
 def create_app():
     return Application().flask_app
-

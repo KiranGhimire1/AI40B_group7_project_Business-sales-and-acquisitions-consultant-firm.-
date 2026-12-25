@@ -1,3 +1,6 @@
+
+from app.models.base_model import BaseModel
+from app.models.utils.validators import Validator
 from app.models.base_model import BaseModel
 
 
@@ -14,15 +17,43 @@ class ContactMessage(BaseModel):
         self._created_at = created_at
 
     def to_dict(self):
-        return {"id": self._id, "name": self._name, "email": self._email, "message": self._message}
+        return {
+            "id": self._id,
+            "name": self._name,
+            "email": self._email,
+            "message": self._message,
+        }
 
     @classmethod
     def from_row(cls, row):
-        return cls(row["id"], row["name"], row["email"], row["message"], row["created_at"])
+        return cls(
+            row["id"],
+            row["name"],
+            row["email"],
+            row["message"],
+            row["created_at"],
+        )
 
     @classmethod
     def create(cls, name, email, message):
+        data = {
+            "name": name,
+            "email": email,
+            "message": message,
+        }
+
+        errors = Validator.contact(data)
+
+        if errors:
+            raise ValueError(f"Invalid contact message data: {errors}")
+
         new_id, _ = cls._db().execute(
-            "INSERT INTO contact_messages (name, email, message) VALUES (%s, %s, %s)",
-            (name.strip(), email.strip().lower(), message.strip()))
+            "INSERT INTO contact_messages (name, email, message) "
+            "VALUES (%s, %s, %s)",
+            (
+                name.strip(),
+                email.strip().lower(),
+                message.strip(),
+            ),
+        )
         return new_id

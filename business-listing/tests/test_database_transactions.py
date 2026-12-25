@@ -1,4 +1,4 @@
-﻿"""Regression tests for database transaction commit and rollback behaviour."""
+"""Regression tests for database transaction commit and rollback behaviour."""
 import unittest
 from unittest.mock import patch
 
