@@ -14,7 +14,6 @@ def calendar_page():
     return render_template("calendar.html", title="Calendar", active="calendar", user=fresh_user())
 
 
-
 def _error(message, status=400):
     return jsonify(error=message), status
 
@@ -30,7 +29,6 @@ def api_list():
     return jsonify(meetings=rows)
 
 
-
 # ---------------------------------------------------------------- create
 @bp.post("/api/meetings")
 @login_required
@@ -41,8 +39,6 @@ def api_create():
     except ms.MeetingError as exc:
         return _error(str(exc))
     return jsonify(meeting=ms.create_meeting(g.user["id"], fields)), 201
-
-
 
 
 # ---------------------------------------------------------------- reschedule / cancel
@@ -57,19 +53,14 @@ def api_reschedule(meeting_id):
     row = _own_or_404(meeting_id)
     if row is None:
         return _error("Meeting not found.", 404)
-        row = _own_or_404(meeting_id)
-    if row is None:
-        return _error("Meeting not found.", 404)
     if row["status"] == "cancelled":
         return _error("A cancelled meeting cannot be changed.", 409)
-    data = request.get_json(silent=True) or {}
     data = request.get_json(silent=True) or {}
     try:
         start, end = ms.validate_range(data)
     except ms.MeetingError as exc:
         return _error(str(exc))
     return jsonify(meeting=ms.reschedule_meeting(meeting_id, g.user["id"], start, end))
-
 
 
 @bp.post("/api/meetings/<int:meeting_id>/cancel")
@@ -79,3 +70,17 @@ def api_cancel(meeting_id):
         return _error("Meeting not found.", 404)
     return jsonify(meeting=ms.cancel_meeting(meeting_id, g.user["id"]))
 
+
+# ---------------------------------------------------------------- reminders
+@bp.get("/api/meetings/reminders")
+@login_required
+def api_reminders():
+    return jsonify(reminders=ms.due_reminders(g.user["id"]))
+
+
+@bp.post("/api/meetings/<int:meeting_id>/reminder/ack")
+@login_required
+def api_reminder_ack(meeting_id):
+    if not ms.acknowledge_reminder(meeting_id, g.user["id"]):
+        return _error("Meeting not found.", 404)
+    return jsonify(ok=True)

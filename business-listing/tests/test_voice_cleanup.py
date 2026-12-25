@@ -1,7 +1,7 @@
-﻿import unittest
+import unittest
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parents[1] / "static/js/voice.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "app/static/JS/voice.js").read_text(encoding="utf-8")
 METHOD = SOURCE.split("async sayNepali(text)", 1)[1].split("\n    stop()", 1)[0]
 
 class NepaliVoiceCleanupTest(unittest.TestCase):

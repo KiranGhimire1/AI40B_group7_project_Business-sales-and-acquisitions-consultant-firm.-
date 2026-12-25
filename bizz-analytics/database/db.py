@@ -92,6 +92,11 @@ def _finish_valuations_migration(db):
     db.execute("DROP TABLE business_valuations_old")
     db.commit()
 
+def _ensure_column(db, table, column, ddl):
+    """Add a column to an existing table (CREATE TABLE IF NOT EXISTS never changes old tables)."""
+    if column not in _table_columns(db, table):
+        db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+        db.commit()
 
 def init_db():
     schema = os.path.join(os.path.dirname(__file__), "schema.sql")
@@ -105,6 +110,10 @@ def init_db():
 
     if migrating:
         _finish_valuations_migration(db)
+
+    # US-16 Calendar: reminder columns were added after the first version of the meetings table
+    _ensure_column(db, "meetings", "reminder_minutes", "INTEGER NOT NULL DEFAULT 0")
+    _ensure_column(db, "meetings", "reminder_ack", "INTEGER NOT NULL DEFAULT 0")
 
     if current_app.config.get("SEED_DEMO_USER") and not query_one("SELECT id FROM users LIMIT 1"):
         ts = now_iso()

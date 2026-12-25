@@ -1,8 +1,8 @@
-﻿import unittest
+import unittest
 from pathlib import Path
 
 SOURCE = (
-    Path(__file__).resolve().parents[1] / "static/js/elephant.js"
+    Path(__file__).resolve().parents[1] / "app/static/JS/elephant.js"
 ).read_text(encoding="utf-8")
 
 METHOD = SOURCE.split("static async load()", 1)[1].split(

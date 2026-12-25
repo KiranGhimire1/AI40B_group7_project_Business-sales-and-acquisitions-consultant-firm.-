@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parents[1] / "static/js/dashboard.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parents[1] / "app/static/JS/dashboard.js").read_text(encoding="utf-8")
 
 
 class DashboardChartObserverFallbackTest(unittest.TestCase):

@@ -2,24 +2,27 @@
 import json
 import unittest
 from datetime import date, timedelta
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import numpy
 
 from app import create_app
-from controllers.overview_controller import OverviewController
-from database.setup import FOLDER, DatabaseSetup
-from models import Product, StoreReview
-from ai_models.download import FORECAST_FILE, MEANING_FILE
-from ai_models.training_questions import ENGLISH, NEPALI, ROMAN
-from services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
-from services.assistant import Question
-from services.chronos_model import ChronosModel
-from services.conversation import Conversation, conversation
-from services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
-from services.stock_advisor import best_forecaster
-from services.topic_classifier import TopicClassifier
-from utils.validators import Validator
+from app.controllers.overview_controller import OverviewController
+from app.models.database.setup import FOLDER, DatabaseSetup
+from app.models import Product, StoreReview
+from app.models.ai.download import BIG_CHAT_FILE, CHAT_FILE, FORECAST_FILE, MEANING_FILE
+from app.models.ai.graphics_card import GraphicsCard
+from app.models.ai.training_questions import ENGLISH, NEPALI, ROMAN
+from app.models.services import Assistant, ChronosForecaster, DemandForecaster, SalesReport, StockAdvisor
+from app.models.services.assistant import Question
+from app.models.services.chronos_model import ChronosModel
+from app.models.services.conversation import Conversation, conversation
+from app.models.services.nepali import NepaliAnswers, NepaliReader, NepaliWriter
+from app.models.services.stock_advisor import best_forecaster
+from app.models.services.topic_classifier import TopicClassifier
+from app.models.services.translator import RomanNepali, Translator, translator
+from app.models.utils.validators import Validator
 
 TODAY = date(2026, 12, 23)
 PRODUCTS = [Product(1, 1, "POS Terminal", 1000, 600, stock=10, lead_days=14),
@@ -42,19 +45,19 @@ class ReportCase(unittest.TestCase):
 
     def setUp(self):
         fakes = {
-            "models.Product.for_business": lambda _id: PRODUCTS,
-            "models.Sale.last_day": lambda _id: TODAY,
-            "models.Sale.grouped": lambda _id, start, end: ROWS if end == TODAY else [],
-            "models.Sale.daily": lambda _id, start, end, **only: [
+            "app.models.Product.for_business": lambda _id: PRODUCTS,
+            "app.models.Sale.last_day": lambda _id: TODAY,
+            "app.models.Sale.grouped": lambda _id, start, end: ROWS if end == TODAY else [],
+            "app.models.Sale.daily": lambda _id, start, end, **only: [
                 {"sold_on": TODAY - timedelta(days=n), "revenue": 100.0, "profit": 40.0} for n in range(3)],
-            "models.Sale.weekly_units": lambda _id, end, weeks: {1: [14] * weeks, 2: [1] * weeks, 3: [7] * weeks},
-            "models.Sale.weekly_ad_profit": lambda _id, start, end: {("facebook", 0): 2000.0},
-            "models.AdSpend.weekly": lambda _id, start, end: [] if end != TODAY else [
+            "app.models.Sale.weekly_units": lambda _id, end, weeks: {1: [14] * weeks, 2: [1] * weeks, 3: [7] * weeks},
+            "app.models.Sale.weekly_ad_profit": lambda _id, start, end: {("facebook", 0): 2000.0},
+            "app.models.AdSpend.weekly": lambda _id, start, end: [] if end != TODAY else [
                 {"platform": "facebook", "weeks_ago": 0, "spend": 800.0, "clicks": 80},
                 {"platform": "google", "weeks_ago": 0, "spend": 200.0, "clicks": 9}],
-            "models.EmailCampaign.totals": lambda _id, start, end: {
+            "app.models.EmailCampaign.totals": lambda _id, start, end: {
                 "campaigns": 1, "sent": 200, "delivered": 190, "opened": 95, "clicked": 19},
-            "models.StoreReview.between": lambda _id, start, end: [
+            "app.models.StoreReview.between": lambda _id, start, end: [
                 StoreReview(1, 5, "Great", TODAY), StoreReview(2, 4, "", TODAY)],
         }
         for target, fake in fakes.items():
@@ -135,7 +138,7 @@ class ChronosForecasterTest(unittest.TestCase):
     def test_without_the_file_the_simple_maths_is_used(self):
         best_forecaster.cache_clear()
         self.addCleanup(best_forecaster.cache_clear)
-        with patch("services.stock_advisor.FORECAST_FILE", FORECAST_FILE.parent / "missing"):
+        with patch("app.models.services.stock_advisor.FORECAST_FILE", FORECAST_FILE.parent / "missing"):
             self.assertIs(type(best_forecaster()), DemandForecaster)
 
     @unittest.skipUnless(FORECAST_FILE.exists(), "the model is not downloaded")
@@ -258,10 +261,29 @@ class ConversationTest(unittest.TestCase):
 
     def test_tidies_a_reply(self):
         self.assertEqual(Conversation.tidy("**Hello** there! \U0001F600\nHow are you? I was"), "Hello there! How are you?")
+        self.assertEqual(Conversation.tidy("Try: 1. Momo Magic 2. Steam House", cut_off=False), "Try: 1. Momo Magic 2. Steam House")
+
+    def test_notices_a_repeated_reply(self):
+        earlier = [("he is short tempered", "That sounds like a classic teacher drama.")]
+        self.assertTrue(Conversation.repeats("That sounds like classic teacher drama!", earlier))
+        self.assertFalse(Conversation.repeats("Why did the teacher wear sunglasses? His students were too bright.", earlier))
+
+    def test_does_sums_but_makes_up_no_money(self):
+        self.assertTrue(Conversation.makes_up_money("You earned Rs 5,000.", "how much did I earn?"))
+        self.assertFalse(Conversation.makes_up_money("It was Rs 1,000.", "it costs 800 after 20 percent off, what was it before?"))
+        self.assertFalse(Conversation.makes_up_money("Yes, Rs 500.", "really?", [("I paid Rs 500", "Good price.")]))
+
+    def test_picks_the_model_that_fits_the_computer(self):
+        choose, big, small = Conversation._Conversation__choices, BIG_CHAT_FILE, CHAT_FILE
+        with patch.object(Path, "exists", return_value=True):
+            self.assertEqual(choose(0, 8_300_000_000), [(big, False), (small, False)])
+            self.assertEqual(choose(4_000_000_000, 16_000_000_000), [(big, True), (big, False), (small, True), (small, False)])
+            self.assertEqual(choose(0, 4_000_000_000), [(small, False)])
+        self.assertGreaterEqual(GraphicsCard.computer_memory(), GraphicsCard.free_memory() and 1)
 
     def test_only_fitting_history_is_used(self):
         tidy = OverviewController._OverviewController__earlier
-        self.assertEqual(tidy([["a", "b"], "x", ["a"], ["a", 1], ["a" * 400, "b"]]), [])
+        self.assertEqual(tidy([["a", "b"], *["x"] * Assistant.MEMORY, ["a"], ["a", 1], ["a" * 400, "b"]]), [])
         self.assertEqual(tidy([["a", "b" * 900]]), [("a", "b" * Assistant.LONGEST_REPLY)])
         self.assertEqual(tidy("no list"), [])
 
@@ -270,6 +292,61 @@ class ConversationTest(unittest.TestCase):
         talk = conversation()
         self.assertTrue(talk.reply("Hello, how are you?"))
         self.assertIn("Paris", talk.reply("What is the capital of France?"))
+
+
+class TranslatorTest(unittest.TestCase):
+    def test_recognises_nepali_in_english_letters(self):
+        for text in ("malai bhok lagyo", "aaja ma dherai thakeko chu", "nepal ko rajdhani k ho", "timro naam k ho"):
+            self.assertTrue(RomanNepali.is_it(text), text)
+        for text in ("roast my teacher", "do you know nepal", "i want to go home", "what are my profits?", ""):
+            self.assertFalse(RomanNepali.is_it(text), text)
+
+    def test_writes_it_in_nepali_letters(self):
+        self.assertEqual(RomanNepali.to_letters("nepal ko rajdhani k ho"), "नेपालको राजधानी के हो")
+        self.assertEqual(RomanNepali.to_letters("padhai ma man lagdaina"), "पढाइमा मन लाग्दैन")
+        self.assertEqual(RomanNepali.to_letters("bholi pani parcha"), "भोलि पानी पर्छ")
+
+    def test_splits_sentences_but_not_numbers(self):
+        self.assertEqual(Translator.sentences("It costs 2.5 lakh. Really? हो। ठीक"), ["It costs 2.5 lakh.", "Really?", "हो।", "ठीक"])
+
+    @staticmethod
+    def chat(text, history=(), replies=(), says="Hello there."):
+        talk = Mock()
+        talk.reply.return_value = says
+        translate = Mock()
+        translate.to_english.side_effect = lambda t: f"English of {t}"
+        translate.to_nepali.side_effect = lambda t: f"Nepali of {t}"
+        classifier = Mock()
+        classifier.likely.return_value = {"Other": 1.0}
+        report = Mock(products=[], has_data=True)
+        answer = Assistant(report, lambda: classifier, lambda: talk, "Asha", lambda: translate).ask(text, history, replies)
+        return answer, talk.reply
+
+    def test_answers_in_nepali_when_asked_to(self):
+        answer, reply = self.chat("roast my teacher, in Nepali")
+        self.assertEqual((answer["language"], answer["text"]), ("ne", "Nepali of Hello there."))
+        self.assertTrue(reply.call_args.kwargs["in_nepali"])
+        self.assertNotIn("Nepali", reply.call_args.args[0].removeprefix("English of "))
+        self.assertEqual(self.chat("roast my teacher")[0]["language"], "en")
+
+    def test_understands_a_nepali_message(self):
+        for text in ("मलाई भोक लाग्यो", "malai bhok lagyo"):
+            answer, reply = self.chat(text)
+            self.assertEqual(answer["text"], "Nepali of Hello there.")
+            self.assertEqual(reply.call_args.kwargs["typed"], text)
+
+    def test_translates_on_request(self):
+        answer, reply = self.chat("translate good morning to Nepali")
+        self.assertEqual(answer["text"], "Nepali of good morning")
+        answer, reply = self.chat("say that in nepali", ["hi there you"], ["Good day."])
+        self.assertIn("Good day.", answer["text"])
+        reply.assert_not_called()
+
+    @unittest.skipUnless(Translator.is_ready(), "the model is not downloaded")
+    def test_the_real_model_translates(self):
+        self.assertIn("काठमाडौ", translator().to_nepali("The capital of Nepal is Kathmandu."))
+        self.assertIn("tired", translator().to_english("aaja ma dherai thakeko chu"))
+        self.assertIn("Dashain", translator().to_english("दशैंमा आमालाई के उपहार दिने?"))
 
 
 class NepaliTest(unittest.TestCase):

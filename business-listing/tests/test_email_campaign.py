@@ -5,7 +5,7 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
-from models.email_campaign import EmailCampaign
+from app.models.email_campaign import EmailCampaign
 
 
 class EmailCampaignTest(unittest.TestCase):

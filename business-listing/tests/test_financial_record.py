@@ -1,8 +1,8 @@
-﻿
+
 import unittest
 from unittest.mock import Mock, patch
 
-from models.financial_record import FinancialRecord
+from app.models.financial_record import FinancialRecord
 
 
 class FinancialRecordTest(unittest.TestCase):

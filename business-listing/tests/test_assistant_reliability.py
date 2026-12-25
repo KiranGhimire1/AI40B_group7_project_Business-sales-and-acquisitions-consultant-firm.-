@@ -1,8 +1,8 @@
-﻿from pathlib import Path
+from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "static/js/assistant.js").read_text(encoding="utf-8")
+SOURCE = (ROOT / "app/static/JS/assistant.js").read_text(encoding="utf-8")
 
 
 class AssistantReliabilityTest(unittest.TestCase):

@@ -3,8 +3,8 @@
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 
-from models.product import Product
-from models.sale import Sale
+from app.models.product import Product
+from app.models.sale import Sale
 
 
 class ProductSalesModelTest(unittest.TestCase):

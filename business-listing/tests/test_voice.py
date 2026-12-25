@@ -10,11 +10,11 @@ from unittest.mock import patch
 
 import numpy
 
-from ai_models.download import Model
+from app.models.ai.download import Model
 from app import create_app
-from models import User
-from services.assistant import Assistant
-from services.voice import Voice
+from app.models import User
+from app.models.services.assistant import Assistant
+from app.models.services.voice import Voice
 
 
 def recording(seconds=1.0, rate=Voice.RATE):
@@ -42,14 +42,15 @@ class VoiceRoutesTest(unittest.TestCase):
     def setUp(self):
         self.voice = FakeVoice()
         user = User(1, "Test Owner", "test@example.com", "hash")
-        for target, fake in {"controllers.voice_controller.voice": lambda: self.voice,
-                             "models.User.find_by_id": lambda _id: user}.items():
+        for target, fake in {"app.controllers.voice_controller.voice": lambda: self.voice,
+                             "app.models.User.find_by_id": lambda _id: user}.items():
             patcher = patch(target, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.client = create_app().test_client()
+        app = create_app()
+        self.client = app.test_client()
         with self.client.session_transaction() as session:
-            session.update(user_id=1, login_stamp=user.login_stamp, csrf="token")
+            session.update(user_id=1, login_stamp=user.login_stamp, run=app.config["RUN_ID"], csrf="token")
 
     def post(self, path, token="token", **options):
         return self.client.post(path, headers={"X-CSRF-Token": token}, **options)
@@ -85,7 +86,7 @@ class VoiceRoutesTest(unittest.TestCase):
 
     def test_only_home_may_use_the_microphone(self):
         self.assertIn("microphone=()", self.client.get("/login").headers["Permissions-Policy"])
-        with patch("controllers.overview_controller.Business.for_owner", lambda _id: None):
+        with patch("app.controllers.overview_controller.Business.for_owner", lambda _id: None):
             self.assertIn("microphone=(self)", self.client.get("/home").headers["Permissions-Policy"])
 
 

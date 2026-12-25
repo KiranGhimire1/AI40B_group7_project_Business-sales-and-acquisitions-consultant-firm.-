@@ -4,7 +4,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from models.revenue_stream import RevenueStream
+from app.models.revenue_stream import RevenueStream
 
 
 class RevenueStreamTest(unittest.TestCase):

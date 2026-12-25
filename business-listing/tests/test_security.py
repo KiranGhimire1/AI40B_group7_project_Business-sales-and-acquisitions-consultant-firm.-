@@ -7,11 +7,11 @@ from unittest.mock import patch
 
 from app import create_app
 from config import load_secret_key
-from controllers.auth_controller import AuthController
-from models import User
-from services.rate_limiter import RateLimiter
-from utils.security import PasswordHasher
-from utils.validators import Validator
+from app.controllers.auth_controller import AuthController
+from app.models import User
+from app.models.services.rate_limiter import RateLimiter
+from app.models.utils.security import PasswordHasher
+from app.models.utils.validators import Validator
 
 
 class RateLimiterTest(unittest.TestCase):
@@ -53,14 +53,15 @@ class SecretKeyTest(unittest.TestCase):
 
 class WebSecurityTest(unittest.TestCase):
     PASSWORD = "Correct-1"
+    OPEN_PAGES = {"home.index", "home.about", "auth.login", "auth.register", "listing.index", "listing.search"}
 
     def setUp(self):
         self.user = User(1, "Test User", "test@example.com", PasswordHasher.hash(self.PASSWORD))
         self.client = self.new_client()
-        for target, value in (("models.User.find_by_email", self.find_by_email),
-                              ("models.User.find_by_id", lambda _id: self.user),
-                              ("models.ActivityLog.record", lambda *args, **kwargs: None),
-                              ("models.Inquiry.unread_count", lambda _id: 0)):
+        for target, value in (("app.models.User.find_by_email", self.find_by_email),
+                              ("app.models.User.find_by_id", lambda _id: self.user),
+                              ("app.models.ActivityLog.record", lambda *args, **kwargs: None),
+                              ("app.models.Inquiry.unread_count", lambda _id: 0)):
             patcher = patch(target, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -108,12 +109,33 @@ class WebSecurityTest(unittest.TestCase):
         self.client.get("/profile")
         with self.client.session_transaction() as session:
             token = session["csrf"]
-        with patch("models.base_model.BaseModel._db"):
+        with patch("app.models.base_model.BaseModel._db"):
             reply = self.client.post("/profile/password", headers={"X-CSRF-Token": token}, json={
                 "current_password": self.PASSWORD, "new_password": "Different-2",
                 "confirm_password": "Different-2"})
         self.assertEqual(reply.status_code, 200)
         self.assertEqual(self.client.get("/profile").status_code, 200)
+
+    def test_private_pages_ask_for_a_login_first(self):
+        checked = 0
+        for rule in self.app.url_map.iter_rules():
+            if "GET" not in rule.methods or rule.arguments or rule.endpoint in self.OPEN_PAGES:
+                continue
+            reply = self.client.get(rule.rule)
+            self.assertEqual((reply.status_code, reply.location), (302, f"/login?next={rule.rule}"), rule.rule)
+            checked += 1
+        self.assertGreaterEqual(checked, 11)
+
+    def test_login_ends_when_the_browser_is_closed(self):
+        cookie = self.sign_in(self.PASSWORD).headers["Set-Cookie"]
+        self.assertNotIn("Expires", cookie)
+        self.assertNotIn("Max-Age", cookie)
+
+    def test_login_ends_when_the_app_is_started_again(self):
+        self.sign_in(self.PASSWORD)
+        self.assertEqual(self.client.get("/profile").status_code, 200)
+        self.app.config["RUN_ID"] = "another start"
+        self.assertEqual(self.client.get("/profile").location, "/login?next=/profile")
 
     def test_form_without_a_token_is_rejected(self):
         self.assertEqual(self.client.post("/login", data={"email": "a@b.co"}).status_code, 400)

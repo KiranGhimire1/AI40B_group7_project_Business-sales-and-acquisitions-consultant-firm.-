@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from models.inquiry import Inquiry
+from app.models.inquiry import Inquiry
 
 
 class InquiryTest(unittest.TestCase):

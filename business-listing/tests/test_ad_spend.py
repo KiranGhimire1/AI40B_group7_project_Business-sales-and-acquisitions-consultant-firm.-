@@ -4,7 +4,7 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
-from models.ad_spend import AdSpend
+from app.models.ad_spend import AdSpend
 
 
 class AdSpendTest(unittest.TestCase):

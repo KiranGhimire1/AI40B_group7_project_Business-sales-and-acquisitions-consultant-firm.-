@@ -2,8 +2,8 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from models.business import Business
-from models.category import Category
+from app.models.business import Business
+from app.models.category import Category
 
 
 class BusinessTest(unittest.TestCase):

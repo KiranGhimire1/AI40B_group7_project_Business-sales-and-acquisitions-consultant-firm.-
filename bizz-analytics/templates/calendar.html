@@ -9,12 +9,105 @@
       <h1>Calendar</h1>
       <p class="cal-sub">View and manage your consultations and meetings.</p>
     </div>
+    <button class="btn btn--primary" type="button" id="cal-new">Schedule meeting</button>
   </header>
-  <p class="cal-sub">The calendar is being built. Check back soon.</p>
+  <div class="cal-reminders" id="cal-reminders" role="region" aria-label="Meeting reminders" hidden></div>
+  <div class="cal-toolbar">
+    <div class="cal-nav">
+      <button class="btn btn--sm btn--ghost" type="button" id="cal-prev" aria-label="Previous">&lsaquo;</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="cal-today">Today</button>
+      <button class="btn btn--sm btn--ghost" type="button" id="cal-next" aria-label="Next">&rsaquo;</button>
+    </div>
+    <h2 class="cal-title" id="cal-title" aria-live="polite"></h2>
+    <div class="cal-switch" role="group" aria-label="Calendar view">
+      <button class="btn btn--sm btn--ghost" type="button" data-view="day">Day</button>
+      <button class="btn btn--sm btn--ghost" type="button" data-view="week">Week</button>
+      <button class="btn btn--sm btn--ghost" type="button" data-view="month">Month</button>
+    </div>
+  </div>
+  <p class="cal-status" id="cal-status" role="status" hidden></p>
+  <div class="cal-grid-wrap"><div id="cal-grid" class="cal-grid"></div></div>
 </section>
 
+<div class="cal-modal" id="cal-modal" hidden>
+  <div class="cal-modal__card" role="dialog" aria-labelledby="cal-modal-title">
+    <header>
+      <h2 id="cal-modal-title">Schedule a meeting</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+    </header>
+    <form id="cal-form" novalidate>
+      <p class="cal-error" id="cal-error" role="alert" hidden></p>
+      <div class="field"><label for="f-title">Title</label>
+        <input id="f-title" name="title" maxlength="120" required></div>
+      <div class="field"><label for="f-date">Date</label>
+        <input id="f-date" name="date" type="date" required></div>
+      <div class="cal-row">
+        <div class="field"><label for="f-start">Start</label>
+          <input id="f-start" name="start" type="time" required></div>
+        <div class="field"><label for="f-end">End</label>
+          <input id="f-end" name="end" type="time" required></div>
+      </div>
+      <div class="field"><label for="f-email">Attendee e-mail (optional)</label>
+        <input id="f-email" name="attendee_email" type="email" maxlength="254"></div>
+      <div class="field"><label for="f-reminder">Reminder</label>
+        <select id="f-reminder" name="reminder_minutes">
+          <option value="0">No reminder</option>
+          <option value="5">5 minutes before</option>
+          <option value="15" selected>15 minutes before</option>
+          <option value="30">30 minutes before</option>
+          <option value="60">1 hour before</option>
+          <option value="1440">1 day before</option>
+        </select></div>
+      <div class="field"><label for="f-notes">Notes (optional)</label>
+        <textarea id="f-notes" name="description" maxlength="1000"></textarea></div>
+      <div class="cal-actions">
+        <button class="btn btn--ghost" type="button" data-close>Cancel</button>
+        <button class="btn btn--primary" type="submit" id="cal-save">Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
 
+<div class="cal-modal" id="cal-details" hidden>
+  <div class="cal-modal__card" role="dialog" aria-labelledby="cal-d-title">
+    <header>
+      <h2 id="cal-d-title"></h2>
+      <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+    </header>
+    <p><span class="cal-badge" id="cal-d-status"></span></p>
+    <dl class="cal-facts">
+      <dt>When</dt><dd id="cal-d-when"></dd>
+      <dt>Attendee</dt><dd id="cal-d-attendee"></dd>
+      <dt>Reminder</dt><dd id="cal-d-reminder"></dd>
+      <dt>Notes</dt><dd id="cal-d-notes"></dd>
+    </dl>
+    <form id="cal-resched" hidden novalidate>
+      <p class="cal-error" id="cal-r-error" role="alert" hidden></p>
+      <div class="field"><label for="r-date">New date</label><input id="r-date" type="date" required></div>
+      <div class="cal-row">
+        <div class="field"><label for="r-start">Start</label><input id="r-start" type="time" required></div>
+        <div class="field"><label for="r-end">End</label><input id="r-end" type="time" required></div>
+      </div>
+      <div class="cal-actions">
+        <button class="btn btn--ghost" type="button" id="r-back">Back</button>
+        <button class="btn btn--primary" type="submit">Save new time</button>
+      </div>
+    </form>
+    <div class="cal-confirm" id="cal-confirm" hidden>
+      <p><strong>Cancel this meeting?</strong> It stays on your calendar marked as cancelled.</p>
+      <div class="cal-actions">
+        <button class="btn btn--ghost" type="button" id="c-keep">Keep it</button>
+        <button class="btn btn--danger" type="button" id="c-yes">Yes, cancel</button>
+      </div>
+    </div>
+    <div class="cal-actions" id="cal-d-actions">
+      <button class="btn btn--ghost" type="button" id="cal-d-resched">Reschedule</button>
+      <button class="btn btn--danger" type="button" id="cal-d-cancel">Cancel meeting</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block page_js %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
 {% endblock %}

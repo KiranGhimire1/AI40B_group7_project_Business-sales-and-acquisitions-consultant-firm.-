@@ -5,7 +5,7 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
-from models.store_review import StoreReview
+from app.models.store_review import StoreReview
 
 
 class StoreReviewTest(unittest.TestCase):

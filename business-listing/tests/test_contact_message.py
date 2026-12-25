@@ -4,7 +4,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from models.contact_message import ContactMessage
+from app.models.contact_message import ContactMessage
 
 
 class ContactMessageTest(unittest.TestCase):
