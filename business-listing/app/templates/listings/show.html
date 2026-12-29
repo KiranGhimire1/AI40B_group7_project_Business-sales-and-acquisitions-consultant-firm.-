@@ -70,6 +70,17 @@
         <a class="btn btn--primary btn--block" href="{{ url_for('auth.login', next=request.path) }}">Log in to contact the seller</a>
       {% endif %}
     </section>
+    {% if current_user and not listing.is_owned_by(current_user) and listing.is_public %}
+    {% if deal %}<section class="panel"><h2>Your offer</h2><p><strong>{{ deal.offer|money_full }}</strong> <span class="pill pill--blue">{{ deal.stage_label }}</span></p>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('deal.show', deal_id=deal.id) }}">Open the deal</a></section>
+    {% elif listing.status in ('active', 'under_offer') %}
+    <form class="panel" data-ajax-form action="{{ url_for('deal.offer', listing_id=listing.id) }}" novalidate>
+      <h2>Make an offer</h2>
+      <div class="field"><label for="offer">Your offer (Rs)</label><input id="offer" name="offer" type="number" min="1" value="{{ '%.0f'|format(listing.asking_price) }}"><small class="field__error"></small></div>
+      <div class="field"><label for="note">Note to the seller (optional)</label><textarea id="note" name="note" rows="3" maxlength="500"></textarea><small class="field__error"></small></div>
+      <button class="btn btn--primary btn--block" type="submit">Send offer</button>
+    </form>{% endif %}
+    {% endif %}
   </aside>
 </div>
 

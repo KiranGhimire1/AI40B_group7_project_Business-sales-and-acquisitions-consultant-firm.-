@@ -5,6 +5,7 @@ from app.models.business import Business
 from app.models.buyer_preference import BuyerPreference
 from app.models.category import Category
 from app.models.contact_message import ContactMessage
+from app.models.deal import Deal
 from app.models.email_campaign import EmailCampaign
 from app.models.financial_record import FinancialRecord
 from app.models.inquiry import Inquiry
@@ -20,6 +21,7 @@ from app.models.tip_action import TipAction
 from app.models.user import User
 from app.models.watchlist import WatchlistItem
 
-__all__ = ["ActivityLog", "AdSpend", "Benchmark", "Business", "BuyerPreference", "Category", "ContactMessage", "EmailCampaign",
+__all__ = ["ActivityLog", "AdSpend", "Benchmark", "Business", "BuyerPreference", "Category", "ContactMessage", "Deal",
+           "EmailCampaign",
            "FinancialRecord", "Inquiry", "Listing", "MessageThread", "Notification", "PasswordReset",
            "Product", "RevenueStream", "Sale", "StoreReview", "TipAction", "User", "WatchlistItem"]

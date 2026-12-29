@@ -1,7 +1,7 @@
 {% from 'partials/_icons.html' import icon %}
 {# Pages without a link of their own light up the one they belong to. #}
 {% set ep = {'listing.show': 'listing.index', 'listing.create': 'listing.mine', 'listing.edit': 'listing.mine',
-  'message.show': 'message.index', 'admin.users': 'admin.index', 'admin.listings': 'admin.index'}.get(request.endpoint, request.endpoint) %}
+  'message.show': 'message.index', 'deal.show': 'deal.index', 'admin.users': 'admin.index', 'admin.listings': 'admin.index'}.get(request.endpoint, request.endpoint) %}
 {% macro link(endpoint, label, name, badge=0) -%}
 <a class="side-link{{ ' is-active' if ep == endpoint }}"{% if ep == endpoint %} aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
 {%- endmacro %}
@@ -14,6 +14,7 @@
     {{ link('listing.mine', 'My Listings', 'list') }}
     {{ link('listing.watchlist', 'Watchlist', 'heart') }}
     {{ link('match.index', 'Matches', 'star') }}
+    {{ link('deal.index', 'My deals', 'briefcase') }}
     {{ link('message.index', 'Messages', 'mail', unread_messages) }}
     {{ link('records.index', 'Sales & Stock', 'chart') }}
     {{ link('business.index', 'My Business', 'building') }}

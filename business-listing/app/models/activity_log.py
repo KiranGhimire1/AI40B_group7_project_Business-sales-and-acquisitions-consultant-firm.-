@@ -21,6 +21,8 @@ class ActivityLog(BaseModel):
         "user_activate": "Opened an account again",
         "listing_approve": "Approved a listing",
         "listing_reject": "Rejected a listing",
+        "offer_made": "Made an offer",
+        "deal_moved": "Moved a deal",
         "business_update": "Updated business data",
         "tip_applied": "Applied a deal fix",
     }

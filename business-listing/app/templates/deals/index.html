@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty with context %}
+{% block title %}My deals{% endblock %}
+{% set colour = {'closed': 'green', 'declined': 'red', 'withdrawn': 'gray', 'offer': 'amber'} %}
+{% block content %}
+{{ page_head('My deals', 'Offers you made and offers for your businesses.') }}
+{% if deals %}
+<section class="panel"><div class="table-wrap"><table class="table table--stack">
+  <thead><tr><th>Business</th><th>You are</th><th>With</th><th>Offer</th><th>Stage</th><th>Last change</th></tr></thead>
+  <tbody>{% for d in deals %}<tr>
+    <td><a href="{{ url_for('deal.show', deal_id=d.id) }}"><strong translate="no">{{ d.title }}</strong></a></td>
+    <td class="muted">{{ 'Buyer' if d.buyer_id == current_user.id else 'Seller' }}</td>
+    <td data-label="With" translate="no">{{ d.seller_name if d.buyer_id == current_user.id else d.buyer_name }}</td>
+    <td data-label="Offer">{{ d.offer|money }}</td>
+    <td><span class="pill pill--{{ colour.get(d.stage, 'blue') }}">{{ d.stage_label }}</span></td>
+    <td class="muted">{{ d.updated_at.strftime('%d %b %Y') }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% else %}{% call empty('briefcase', 'No deals yet', 'Open a listing and make an offer. You follow it here until the business is sold.') %}<a class="btn btn--primary btn--small" href="{{ url_for('listing.index') }}">Browse listings</a>{% endcall %}{% endif %}
+{% endblock %}

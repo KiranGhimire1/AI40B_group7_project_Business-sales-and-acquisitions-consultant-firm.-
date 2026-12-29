@@ -150,6 +150,14 @@ class Validator:
         return errors
 
     @classmethod
+    def offer(cls, data):
+        errors = {}
+        cls._number(errors, data, "offer", 1)
+        if len(cls._text(data, "note")) > 500:
+            errors["note"] = "Keep it under 500 characters."
+        return errors
+
+    @classmethod
     def reply(cls, data):
         errors = {}
         cls._length(errors, data, "body", 1, 1000, "Write a message of up to 1,000 characters.")

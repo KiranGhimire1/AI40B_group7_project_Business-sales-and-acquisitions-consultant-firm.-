@@ -3,8 +3,8 @@ import math
 from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import (ActivityLog, Benchmark, Business, Category, FinancialRecord, Listing,
-                    MessageThread, Notification, WatchlistItem)
+from app.models import (ActivityLog, Benchmark, Business, Category, Deal, FinancialRecord,
+                    Listing, MessageThread, Notification, WatchlistItem)
 from app.models.services import ValuationEngine
 from app.models.utils.validators import Validator
 
@@ -75,7 +75,8 @@ class ListingController(BaseController):
         listing = self._load_visible(listing_id)
         if not listing.is_owned_by(g.user):
             listing.add_view()
-        return self._render("listings/show.html", listing=listing, similar=Listing.similar(listing),
+        deal = Deal.open_for(listing.id, g.user.id) if g.user else None
+        return self._render("listings/show.html", listing=listing, deal=deal, similar=Listing.similar(listing),
                             watched=self._watched_ids())
 
     # ---------- create / edit / delete ----------
