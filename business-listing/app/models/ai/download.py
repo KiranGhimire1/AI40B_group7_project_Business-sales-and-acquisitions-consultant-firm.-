@@ -189,7 +189,7 @@ def main(options=()):
             model.get()
     except (OSError, HTTPException) as error:
         return f"The download stopped: {error}\nStart it again to go on where it stopped."
-    print("Done. Restart the app to use the models.")
+    print("Done. If the app is open, close it and start it again.")
     return 0
 
 
