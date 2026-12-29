@@ -14,7 +14,7 @@ import mysql.connector
 from flask import Flask, g, render_template, request, session, url_for
 
 from app.models.database import Database
-from app.models import Inquiry, Notification, User
+from app.models import MessageThread, Notification, User
 from app.models.utils.formatting import Money
 
 mimetypes.add_type("image/webp", ".webp")  # some Windows computers do not know this type
@@ -136,7 +136,7 @@ class Application:
         @app.context_processor
         def inject_template_globals():
             return {
-                "unread_inquiries": unread(Inquiry),
+                "unread_messages": unread(MessageThread),
                 "unread_notifications": unread(Notification),
                 "csrf_token": session.get("csrf", ""),
                 "current_user": getattr(g, "user", None),

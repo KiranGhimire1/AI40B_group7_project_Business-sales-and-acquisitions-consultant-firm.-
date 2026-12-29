@@ -98,7 +98,7 @@
   <a class="mini-stat" href="{{ url_for('listing.mine') }}"><span class="tile">{{ icon('list') }}</span><div><strong>{{ side.my_listings }}</strong><span>My listings</span></div></a>
   <a class="mini-stat" href="{{ url_for('listing.mine') }}"><span class="tile">{{ icon('eye') }}</span><div><strong>{{ side.listing_views }}</strong><span>Listing views</span></div></a>
   <a class="mini-stat" href="{{ url_for('listing.watchlist') }}"><span class="tile">{{ icon('heart') }}</span><div><strong>{{ side.watchlist }}</strong><span>Watchlist</span></div></a>
-  <a class="mini-stat" href="{{ url_for('listing.inquiries') }}"><span class="tile">{{ icon('mail') }}</span><div><strong>{{ side.unread }}</strong><span>Unread inquiries</span></div></a>
+  <a class="mini-stat" href="{{ url_for('message.index') }}"><span class="tile">{{ icon('mail') }}</span><div><strong>{{ side.unread }}</strong><span>Unread messages</span></div></a>
 </section>
 
 <script type="application/json" id="dashboard-data">{{ data|tojson }}</script>

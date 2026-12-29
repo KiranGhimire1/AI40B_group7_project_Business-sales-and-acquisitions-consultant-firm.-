@@ -3,14 +3,14 @@ import math
 from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import (ActivityLog, Benchmark, Business, Category, FinancialRecord, Inquiry,
-                    Listing, WatchlistItem)
+from app.models import (ActivityLog, Benchmark, Business, Category, FinancialRecord, Listing,
+                    MessageThread, Notification, WatchlistItem)
 from app.models.services import ValuationEngine
 from app.models.utils.validators import Validator
 
 
 class ListingController(BaseController):
-    """Marketplace: browse/search listings, create & manage your own, watchlist, inquiries."""
+    """Marketplace: browse/search listings, create & manage your own, watchlist."""
 
     # ---------- helpers ----------
     @staticmethod
@@ -161,7 +161,9 @@ class ListingController(BaseController):
         errors = Validator.inquiry(data)
         if errors:
             return self._fail(errors)
-        Inquiry.create(listing.id, g.user.id, data["message"])
+        thread_id = MessageThread.start(listing.id, g.user.id, data["message"])
+        Notification.send(listing.seller_id, "message", "You have a new message",
+                          url_for("message.show", thread_id=thread_id), f"{g.user.full_name}: {listing.title}")
         ActivityLog.record(g.user.id, "inquiry_sent", self._client_ip(), listing.title)
         return self._ok(message=f"Message sent to {listing.seller_name}.")
 
@@ -172,10 +174,3 @@ class ListingController(BaseController):
     def watchlist(self):
         listings = WatchlistItem.listings_for(g.user.id)
         return self._render("watchlist.html", listings=listings, watched={l.id for l in listings})
-
-    def inquiries(self):
-        received = Inquiry.received_by(g.user.id)
-        sent = Inquiry.sent_by(g.user.id)
-        page = self._render("inquiries.html", received=received, sent=sent)
-        Inquiry.mark_all_read(g.user.id)  # after rendering, so "new" badges show once
-        return page

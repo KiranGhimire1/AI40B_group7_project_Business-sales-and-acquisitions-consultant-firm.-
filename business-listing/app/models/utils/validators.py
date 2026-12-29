@@ -137,6 +137,12 @@ class Validator:
         return errors
 
     @classmethod
+    def reply(cls, data):
+        errors = {}
+        cls._length(errors, data, "body", 1, 1000, "Write a message of up to 1,000 characters.")
+        return errors
+
+    @classmethod
     def contact(cls, data):
         errors = {}
         cls._length(errors, data, "name", 2, 80, "Enter your name.")

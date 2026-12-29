@@ -3,7 +3,7 @@ from app.routes.base_routes import GET_AND_POST, POST, BaseRoutes
 
 
 class ListingRoutes(BaseRoutes):
-    """Listings, watchlist and inquiries."""
+    """Listings and the watchlist."""
 
     NAME = "listing"
     CONTROLLER = ListingController
@@ -19,4 +19,3 @@ class ListingRoutes(BaseRoutes):
         self._private("/api/listings/<int:listing_id>/watch", "watch", controller.watch, POST)
         self._private("/my-listings", "mine", controller.mine)
         self._private("/watchlist", "watchlist", controller.watchlist)
-        self._private("/inquiries", "inquiries", controller.inquiries)

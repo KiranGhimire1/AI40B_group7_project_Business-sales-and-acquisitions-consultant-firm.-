@@ -1,0 +1,3 @@
+{% for m in messages %}
+<div class="bubble{{ ' bubble--mine' if m.sender_id == current_user.id }}" data-message="{{ m.id }}"><p translate="no">{{ m.body }}</p><time>{{ m.created_at.strftime('%d %b, %H:%M') }}</time></div>
+{% endfor %}
