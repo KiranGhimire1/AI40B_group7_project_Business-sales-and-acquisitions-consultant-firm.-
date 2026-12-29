@@ -1,3 +1,4 @@
+from app.controllers.admin_controller import AdminController
 from app.controllers.auth_controller import AuthController
 from app.controllers.business_controller import BusinessController
 from app.controllers.dashboard_controller import DashboardController
@@ -8,5 +9,5 @@ from app.controllers.profile_controller import ProfileController
 from app.controllers.records_controller import RecordsController
 from app.controllers.voice_controller import VoiceController
 
-__all__ = ["AuthController", "BusinessController", "DashboardController", "HomeController", "ListingController",
-           "OverviewController", "ProfileController", "RecordsController", "VoiceController"]
+__all__ = ["AdminController", "AuthController", "BusinessController", "DashboardController", "HomeController",
+           "ListingController", "OverviewController", "ProfileController", "RecordsController", "VoiceController"]

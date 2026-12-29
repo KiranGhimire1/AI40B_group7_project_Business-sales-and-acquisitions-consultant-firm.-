@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, empty with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+{{ page_head('Admin', 'People, listings and messages in one place.') }}
+{% include 'admin/_tabs.html' %}
+<div class="grid-4">
+  {% for name, value, label, address in (
+    ('clock', checks.pending, 'Listings to check', url_for('admin.listings')),
+    ('shield', checks.approved, 'Verified listings', url_for('admin.listings', state='approved')),
+    ('users', people, 'People', url_for('admin.users')),
+    ('mail', messages|length, 'Latest contact messages', '#messages')) %}
+  <a class="stat stat--link" href="{{ address }}"><span class="tile">{{ icon(name) }}</span><div class="stat__value">{{ value }}</div><div class="stat__label">{{ label }}</div></a>
+  {% endfor %}
+</div>
+<section class="panel">
+  {{ panel_title('shield', 'Waiting for a check', 'The oldest come first.') }}
+  {% for l in waiting %}
+  <div class="row-line"><div><strong translate="no">{{ l.title }}</strong><span class="muted" translate="no">{{ l.seller_name }}</span></div>
+    <a class="btn btn--ghost btn--small" href="{{ url_for('admin.listings') }}#listing-{{ l.id }}">Check</a></div>
+  {% else %}<p class="muted">Every listing has been checked.</p>{% endfor %}
+</section>
+<section class="panel" id="messages">
+  {{ panel_title('mail', 'Contact messages', 'From the form on the About page.') }}
+  {% for m in messages %}
+  <article class="inquiry"><div class="inquiry__head"><strong translate="no">{{ m.name }}</strong><a href="mailto:{{ m.email }}" translate="no">{{ m.email }}</a><span class="inquiry__date">{{ m.created_at.strftime('%d %b %Y, %H:%M') }}</span></div>
+    <p translate="no">{{ m.message }}</p></article>
+  {% else %}<p class="muted">No messages yet.</p>{% endfor %}
+</section>
+{% endblock %}

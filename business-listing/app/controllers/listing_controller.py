@@ -46,9 +46,9 @@ class ListingController(BaseController):
         return listing
 
     def _load_visible(self, listing_id):
-        """Drafts are private: to everyone but the owner they do not exist."""
+        """Drafts and unchecked listings are private: only the owner and administrators can open them."""
         listing = self._load(listing_id)
-        if listing.status == "draft" and not listing.is_owned_by(g.user):
+        if not listing.is_public and not listing.is_owned_by(g.user) and not (g.user and g.user.is_admin):
             abort(404)
         return listing
 
@@ -116,7 +116,8 @@ class ListingController(BaseController):
             return self._form_page(form, errors, status=400)
         listing = Listing.create(g.user.id, form)
         ActivityLog.record(g.user.id, "listing_create", self._client_ip(), listing.title)
-        flash("Listing published." if listing.status == "active" else "Listing saved.", "success")
+        flash("Listing saved." if listing.status == "draft"
+              else "Listing sent. Buyers see it as soon as we have checked it.", "success")
         return redirect(url_for("listing.show", listing_id=listing.id))
 
     def edit(self, listing_id):

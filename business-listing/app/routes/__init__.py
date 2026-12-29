@@ -1,3 +1,4 @@
+from app.routes.admin_routes import AdminRoutes
 from app.routes.auth_routes import AuthRoutes
 from app.routes.business_routes import BusinessRoutes
 from app.routes.dashboard_routes import DashboardRoutes
@@ -9,7 +10,7 @@ from app.routes.records_routes import RecordsRoutes
 from app.routes.voice_routes import VoiceRoutes
 
 ALL_ROUTES = (HomeRoutes, AuthRoutes, OverviewRoutes, VoiceRoutes, DashboardRoutes, ListingRoutes, BusinessRoutes,
-              RecordsRoutes, ProfileRoutes)
+              RecordsRoutes, ProfileRoutes, AdminRoutes)
 
 
 def register_routes(app):

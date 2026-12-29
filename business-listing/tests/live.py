@@ -95,14 +95,14 @@ class Browser:
         assert reply.status_code == status, f"GET {address}: {reply.status_code}, expected {status}"
         return reply.get_data(as_text=True)
 
-    def post(self, address, status=302, token=True, **form):
+    def post(self, address, expect=302, token=True, **form):
         """Sends a form. Returns the page, or the address when it leads to another page."""
         if token:
             form["csrf_token"] = self.token()
         reply = self.client.post(address, data=form, content_type="multipart/form-data")
-        assert reply.status_code == status, (f"POST {address}: {reply.status_code}, expected {status}\n"
+        assert reply.status_code == expect, (f"POST {address}: {reply.status_code}, expected {expect}\n"
                                              + re.sub(r"<[^>]+>|\s+", " ", reply.get_data(as_text=True))[-600:])
-        return reply.headers["Location"] if status == 302 else reply.get_data(as_text=True)
+        return reply.headers["Location"] if expect == 302 else reply.get_data(as_text=True)
 
     def token(self):
         with self.client.session_transaction() as session:

@@ -1,0 +1,5 @@
+<nav class="tabs" aria-label="Admin pages">
+  {% for endpoint, label in (('admin.index', 'Overview'), ('admin.listings', 'Listings'), ('admin.users', 'People')) %}
+  <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

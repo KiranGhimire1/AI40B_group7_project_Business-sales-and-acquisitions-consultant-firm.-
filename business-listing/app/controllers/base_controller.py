@@ -61,6 +61,14 @@ class BaseController:
     def _client_ip():
         return request.remote_addr
 
+    def admin_required(self, view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if not g.user.is_admin:
+                abort(403)
+            return view(*args, **kwargs)
+        return self.login_required(wrapper)
+
     def login_required(self, view):
         @wraps(view)
         def wrapper(*args, **kwargs):

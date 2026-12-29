@@ -17,6 +17,10 @@ class ActivityLog(BaseModel):
         "listing_update": "Edited a listing",
         "listing_delete": "Deleted a listing",
         "inquiry_sent": "Sent an inquiry",
+        "user_suspend": "Suspended an account",
+        "user_activate": "Opened an account again",
+        "listing_approve": "Approved a listing",
+        "listing_reject": "Rejected a listing",
         "business_update": "Updated business data",
         "tip_applied": "Applied a deal fix",
     }

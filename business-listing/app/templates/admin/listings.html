@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, csrf, empty with context %}
+{% block title %}Listings to check{% endblock %}
+{% block content %}
+{{ page_head('Listing checks', 'Buyers see a listing only after you approve it.') }}
+{% include 'admin/_tabs.html' %}
+<nav class="tabs tabs--small" aria-label="State">
+  {% for key, label in checks.items() %}<a href="{{ url_for('admin.listings', state=key) }}"{% if key == state %} aria-current="page"{% endif %}>{{ label }} <em>{{ counts[key] }}</em></a>{% endfor %}
+</nav>
+{% for l in listings %}
+<article class="panel" id="listing-{{ l.id }}">
+  <div class="row-line row-line--top"><div><h2><a href="{{ url_for('listing.show', listing_id=l.id) }}" translate="no">{{ l.title }}</a></h2>
+    <span class="muted"><span translate="no">{{ l.seller_name }}, {{ l.location }}</span> · {{ l.category_name }}</span></div>
+    <span class="pill pill--{{ {'pending': 'amber', 'approved': 'green'}.get(l.verification, 'red') }}">{{ l.check_label }}</span></div>
+  <div class="metrics-grid">
+    <div><span>Asking price</span><strong>{{ l.asking_price|money }}</strong></div><div><span>Revenue</span><strong>{{ l.annual_revenue|money }}</strong></div>
+    <div><span>EBITDA</span><strong>{{ l.ebitda|money }}</strong></div><div><span>Multiple</span><strong>{{ l.multiple ~ 'x' if l.multiple else '-' }}</strong></div>
+    <div><span>Employees</span><strong>{{ l.employees }}</strong></div><div><span>Established</span><strong>{{ l.year_established }}</strong></div>
+  </div>
+  <p translate="no">{{ l.summary }}</p>
+  {% if l.reject_reason %}<p class="alert alert--error"><strong>Reason:</strong> <span translate="no">{{ l.reject_reason }}</span></p>{% endif %}
+  <form class="decide" method="post" action="{{ url_for('admin.decide', listing_id=l.id) }}">
+    {{ csrf() }}
+    {% if state != 'approved' %}<button class="btn btn--primary btn--small" name="decision" value="approve">Approve</button>{% endif %}
+    {% if state != 'rejected' %}<input class="input" name="reason" maxlength="300" placeholder="Reason, if you reject it" aria-label="Reason, if you reject it">
+    <button class="btn btn--danger btn--small" name="decision" value="reject">Reject</button>{% endif %}
+  </form>
+</article>
+{% else %}{{ empty('shield', 'Nothing here', 'There are no listings in this group.') }}{% endfor %}
+{% endblock %}

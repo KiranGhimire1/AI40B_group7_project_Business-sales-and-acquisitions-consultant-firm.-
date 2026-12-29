@@ -4,6 +4,7 @@
   <div class="listing-card__top">
     <span class="pill pill--blue">{{ listing.category_name }}</span>
     {% if listing.status != 'active' %}<span class="pill pill--{{ 'amber' if listing.status == 'under_offer' else 'gray' }}">{{ listing.status_label }}</span>{% endif %}
+    {% if listing.verification == 'approved' %}<span class="verified" title="Checked by Bizznalatics">{{ icon('shield') }} Verified</span>{% endif %}
     <button type="button" class="watch-btn {{ 'is-on' if listing.id in watched }}" data-watch="{{ listing.id }}"
             aria-pressed="{{ 'true' if listing.id in watched else 'false' }}" title="Save to watchlist">{{ icon('heart') }}</button>
   </div>

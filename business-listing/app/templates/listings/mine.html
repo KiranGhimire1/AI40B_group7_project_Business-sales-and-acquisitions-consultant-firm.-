@@ -16,7 +16,7 @@
       <tr>
         <td><a href="{{ url_for('listing.show', listing_id=l.id) }}"><strong>{{ l.title }}</strong></a></td>
         <td class="muted">{{ l.category_name }}</td>
-        <td><span class="pill pill--{{ {'active':'green','under_offer':'amber','sold':'blue'}.get(l.status, 'gray') }}">{{ l.status_label }}</span></td>
+        <td><span class="pill pill--{{ {'active':'green','under_offer':'amber','sold':'blue'}.get(l.status, 'gray') }}">{{ l.status_label }}</span>{% if l.status != 'draft' %} <span class="pill pill--{{ {'approved': 'green', 'pending': 'amber'}.get(l.verification, 'red') }}">{{ l.check_label }}</span>{% endif %}</td>
         <td data-label="Price">{{ l.asking_price|money }}</td>
         <td data-label="Views">{{ l.views }}</td>
         <td data-label="Watchers">{{ l.watchers }}</td>

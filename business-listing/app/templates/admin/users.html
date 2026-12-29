@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, post_button with context %}
+{% from 'partials/_ui.html' import pages as pager with context %}
+{% block title %}People{% endblock %}
+{% block content %}
+{{ page_head('People', 'Everybody who has an account.') }}
+{% include 'admin/_tabs.html' %}
+<form class="panel filter-row" method="get">
+  <input class="input" name="q" type="search" value="{{ query }}" placeholder="Name, email or company" aria-label="Search">
+  <select class="select" name="role" aria-label="Role"><option value="">All roles</option>
+    {% for key, label in roles.items() %}<option value="{{ key }}"{{ ' selected' if key == role }}>{{ label }}</option>{% endfor %}</select>
+  <button class="btn btn--primary" type="submit">Search</button>
+</form>
+<section class="panel">
+  {% if users %}
+  <div class="table-wrap"><table class="table table--stack">
+    <thead><tr><th>Name</th><th>Role</th><th>Joined</th><th>Account</th><th><span class="sr-only">Change</span></th></tr></thead>
+    <tbody>{% for u in users %}
+      <tr><td><strong translate="no">{{ u.full_name }}</strong><br><span class="muted" translate="no">{{ u.email }}</span></td>
+        <td>{{ roles[u.role] }}</td>
+        <td data-label="Joined">{{ u.created_at.strftime('%d %b %Y') }}</td>
+        <td><span class="pill pill--{{ 'green' if u.is_active else 'red' }}">{{ 'Open' if u.is_active else 'Suspended' }}</span></td>
+        <td class="table__actions">{% if not u.is_admin %}
+          {% if u.is_active %}{{ post_button(url_for('admin.set_active', user_id=u.id), 'Suspend', 'danger', 'Suspend this account? The person is signed out and their listings are hidden.', {'active': 0}) }}
+          {% else %}{{ post_button(url_for('admin.set_active', user_id=u.id), 'Open again', 'ghost', '', {'active': 1}) }}{% endif %}{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {{ pager(page, pages, 'admin.users') }}
+  {% else %}<p class="muted">Nobody matches that search.</p>{% endif %}
+</section>
+{% endblock %}

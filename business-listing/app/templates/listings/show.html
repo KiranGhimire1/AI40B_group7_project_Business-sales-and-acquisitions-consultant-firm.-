@@ -9,6 +9,7 @@
     <div class="detail-head__pills">
       <span class="pill pill--blue">{{ listing.category_name }}</span>
       <span class="pill pill--{{ 'green' if listing.status == 'active' else ('amber' if listing.status == 'under_offer' else 'gray') }}">{{ listing.status_label }}</span>
+      <span class="pill pill--{{ {'approved': 'green', 'pending': 'amber'}.get(listing.verification, 'red') }}">{% if listing.verification == 'approved' %}{{ icon('shield') }} {% endif %}{{ listing.check_label }}</span>
     </div>
     <h1>{{ listing.title }}</h1>
     <p class="listing-card__loc">{{ icon('pin') }} {{ listing.location }}</p>
@@ -17,6 +18,11 @@
           aria-pressed="{{ 'true' if listing.id in watched else 'false' }}">{{ icon('heart') }} <span>Watch</span></button>
 </div>
 
+{% if listing.is_owned_by(current_user) and listing.status != 'draft' and listing.verification != 'approved' %}
+<p class="alert alert--{{ 'error' if listing.verification == 'rejected' else 'info' }}">
+  {% if listing.verification == 'rejected' %}<strong>Not approved.</strong> <span translate="no">{{ listing.reject_reason }}</span> <span>Edit the listing to send it again.</span>
+  {% else %}Only you can see this listing until we have checked it.{% endif %}</p>
+{% endif %}
 <div class="detail-layout">
   <div class="detail-main">
     <section class="panel">

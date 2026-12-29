@@ -113,7 +113,7 @@ class WatchlistItemTest(unittest.TestCase):
 
         self.database.fetch_all.assert_called_once_with(
             "SELECT w.listing_id FROM watchlist w JOIN listings l ON l.id = w.listing_id "
-            "WHERE w.user_id = %s AND (l.status <> 'draft' OR l.seller_id = w.user_id)",
+            "WHERE w.user_id = %s AND (l.status <> 'draft' AND l.verification = 'approved' OR l.seller_id = w.user_id)",
             (12,),
         )
 
@@ -151,7 +151,7 @@ class WatchlistItemTest(unittest.TestCase):
 
         self.database.fetch_all.assert_called_once_with(
             "SELECT v.* FROM watchlist w JOIN v_listing_cards v ON v.id = w.listing_id "
-            "WHERE w.user_id = %s AND (v.status <> 'draft' OR v.seller_id = w.user_id) "
+            "WHERE w.user_id = %s AND (v.status <> 'draft' AND v.verification = 'approved' OR v.seller_id = w.user_id) "
             "ORDER BY w.created_at DESC",
             (12,),
         )

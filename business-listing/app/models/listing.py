@@ -9,6 +9,8 @@ class Listing(BaseModel):
 
     TABLE = "listings"
     VIEW = "v_listing_cards"
+    PUBLIC = "verification = 'approved' AND seller_active = 1"  # what buyers may see
+    CHECKS = {"pending": "Waiting for approval", "approved": "Verified", "rejected": "Not approved"}
     STATUSES = {"draft": "Draft", "active": "Active", "under_offer": "Under offer", "sold": "Sold"}
     SORTS = {
         "newest": "created_at DESC, id DESC",
@@ -25,7 +27,7 @@ class Listing(BaseModel):
                  summary="", description="", asking_price=0.0, annual_revenue=0.0, ebitda=0.0,
                  employees=0, year_established=None, status="active", views=0, ebitda_margin=None,
                  created_at=None, updated_at=None, category_name="", seller_name="", seller_email="",
-                 watchers=0):
+                 watchers=0, verification="approved", reject_reason=None):
         super().__init__(record_id)
         self._seller_id = seller_id
         self._category_id = category_id
@@ -47,6 +49,8 @@ class Listing(BaseModel):
         self._seller_name = seller_name
         self._seller_email = seller_email
         self._watchers = watchers
+        self._verification = verification
+        self._reject_reason = reject_reason
 
     # ---------- properties ----------
     seller_id = property(lambda self: self._seller_id)
@@ -67,6 +71,14 @@ class Listing(BaseModel):
     seller_name = property(lambda self: self._seller_name)
     seller_email = property(lambda self: self._seller_email)
     watchers = property(lambda self: self._watchers)
+    verification = property(lambda self: self._verification)
+    reject_reason = property(lambda self: self._reject_reason or "")
+    check_label = property(lambda self: self.CHECKS[self._verification])
+
+    @property
+    def is_public(self):
+        """Everybody may open it: it is not a draft and an administrator has approved it."""
+        return self._status != "draft" and self._verification == "approved"
 
     @property
     def status_label(self):
@@ -98,6 +110,28 @@ class Listing(BaseModel):
             "WHERE id=%s AND seller_id=%s",
             (*values, self._id, self._seller_id),
         )
+        if self._verification != "pending" and self.__facts_changed(values):
+            self.__set_check("pending")
+
+    def __facts_changed(self, values):
+        """Buyers rely on what was checked, so new facts need a new check. A new status does not."""
+        before = (self._title, self._category_id, self._location, self._summary, self._description or None,
+                  self._asking_price, self._annual_revenue, self._ebitda, self._employees, self._year_established)
+        return before != values[:-1]
+
+    def __set_check(self, decision, reason=None):
+        self._db().execute(
+            "UPDATE listings SET verification=%s, reject_reason=%s, "
+            "verified_at=IF(%s = 'approved', NOW(), NULL) WHERE id=%s", (decision, reason, decision, self._id))
+        self._verification, self._reject_reason = decision, reason
+
+    def decide(self, admin_id, approve, reason=None):
+        """An administrator approves or rejects the listing. The decision is kept in the log."""
+        decision = "approved" if approve else "rejected"
+        self.__set_check(decision, None if approve else reason)
+        self._db().execute(
+            "INSERT INTO verification_log (listing_id, admin_id, decision, reason) VALUES (%s, %s, %s, %s)",
+            (self._id, admin_id, decision, None if approve else reason))
 
     def add_view(self):
         self._db().execute("UPDATE listings SET views = views + 1 WHERE id = %s", (self._id,))
@@ -127,6 +161,7 @@ class Listing(BaseModel):
             created_at=row["created_at"], updated_at=row["updated_at"],
             category_name=row.get("category_name", ""), seller_name=row.get("seller_name", ""),
             seller_email=row.get("seller_email", ""), watchers=int(row.get("watchers") or 0),
+            verification=row.get("verification", "approved"), reject_reason=row.get("reject_reason"),
         )
 
     @staticmethod
@@ -170,7 +205,7 @@ class Listing(BaseModel):
     def search(cls, query="", category_id=None, sort="newest", page=1, per_page=9,
                min_price=None, max_price=None):
         """Public marketplace search. Returns (listings, total_matches)."""
-        where, params = ["status IN ('active', 'under_offer')"], []
+        where, params = ["status IN ('active', 'under_offer')", cls.PUBLIC], []
         if query:
             where.append("(title LIKE %s OR summary LIKE %s OR location LIKE %s OR category_name LIKE %s)")
             like = f"%{query}%"
@@ -204,6 +239,7 @@ class Listing(BaseModel):
     def similar(cls, listing, limit=3):
         rows = cls._db().fetch_all(
             f"SELECT * FROM {cls.VIEW} WHERE category_id = %s AND id <> %s AND status = 'active' "
+            f"AND {cls.PUBLIC} "
             "ORDER BY ABS(asking_price - %s) LIMIT %s",
             (listing.category_id, listing.id, listing.asking_price, limit),
         )
@@ -214,5 +250,20 @@ class Listing(BaseModel):
         return cls._db().fetch_one(
             "SELECT COUNT(*) AS active_listings, COALESCE(SUM(asking_price), 0) AS total_value, "
             "COUNT(DISTINCT category_id) AS industries "
-            "FROM listings WHERE status = 'active'"
+            f"FROM {cls.VIEW} WHERE status = 'active' AND {cls.PUBLIC}"
         )
+
+    # ---------- checking by an administrator ----------
+    @classmethod
+    def for_checking(cls, verification="pending"):
+        """Drafts are not finished, so nobody has to look at them."""
+        rows = cls._db().fetch_all(
+            f"SELECT * FROM {cls.VIEW} WHERE verification = %s AND status <> 'draft' ORDER BY updated_at",
+            (verification,))
+        return [cls.from_row(r) for r in rows]
+
+    @classmethod
+    def check_counts(cls):
+        rows = cls._db().fetch_all(
+            "SELECT verification, COUNT(*) AS total FROM listings WHERE status <> 'draft' GROUP BY verification")
+        return {**dict.fromkeys(cls.CHECKS, 0), **{row["verification"]: row["total"] for row in rows}}

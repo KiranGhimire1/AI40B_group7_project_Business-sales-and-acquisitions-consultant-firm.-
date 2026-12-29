@@ -43,7 +43,7 @@ class Category(BaseModel):
         """Every industry with how many active listings it has (LEFT JOIN + GROUP BY)."""
         rows = cls._db().fetch_all(
             "SELECT c.*, COUNT(l.id) AS listing_count "
-            "FROM categories c LEFT JOIN listings l ON l.category_id = c.id AND l.status = 'active' "
+            "FROM categories c LEFT JOIN listings l ON l.category_id = c.id AND l.status = 'active' AND l.verification = 'approved' "
             "GROUP BY c.id ORDER BY c.name"
         )
         return [cls.from_row(r) for r in rows]

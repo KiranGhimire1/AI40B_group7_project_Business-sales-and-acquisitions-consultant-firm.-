@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/listings.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/features.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{{ 'is-public' if (public_layout or not current_user) else 'is-app' }}">

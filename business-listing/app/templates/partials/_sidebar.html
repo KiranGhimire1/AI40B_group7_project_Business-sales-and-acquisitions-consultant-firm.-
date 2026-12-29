@@ -17,6 +17,7 @@
     {{ link('business.index', 'My Business', 'building') }}
     {{ link('profile.view', 'Profile', 'user') }}
     {{ link('profile.activity', 'Activity', 'activity') }}
+    {% if current_user.is_admin %}{{ link('admin.index', 'Admin', 'shield') }}{% endif %}
   </nav>
 
   <div class="sidebar__user">
