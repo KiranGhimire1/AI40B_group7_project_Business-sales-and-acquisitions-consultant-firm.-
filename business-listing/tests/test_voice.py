@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import numpy
 
+from app.models.ai import download
 from app.models.ai.download import Model
 from app import create_app
 from app.models import User
@@ -138,6 +139,36 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(OSError):
             self.fetch(b"changed", fingerprint="0" * 64)
         self.assertEqual(self.left, [], "nothing is left behind")
+
+    def test_goes_on_where_the_connection_stopped(self):
+        data, asked = bytes(range(200)), []
+
+        def site(request, timeout):
+            asked.append(request.get_header("Range"))
+            start = 120 if asked[-1] else 0
+            reply = unittest.mock.MagicMock()
+            reply.__enter__.return_value.status = 206 if start else 200
+            reply.__enter__.return_value.read.side_effect = io.BytesIO(data[start:] if start else data[:120]).read
+            return reply
+
+        with tempfile.TemporaryDirectory() as folder, patch("urllib.request.urlopen", side_effect=site), patch.object(Model, "PAUSE", 0):
+            Model(Path(folder), "someone/model", "1", None).fetch(("model.bin", 200, hashlib.sha256(data).hexdigest()))
+            self.assertEqual((Path(folder) / "model.bin").read_bytes(), data)
+            self.assertEqual([file.name for file in Path(folder).iterdir()], ["model.bin"])
+        self.assertEqual(asked, [None, "bytes=120-"])
+
+    def test_the_app_starts_when_the_models_are_not_wanted(self):
+        with patch.object(Model, "is_complete", False), patch("builtins.print"), patch.object(Model, "get") as get:
+            for answer in ("n", EOFError):
+                with patch("builtins.input", side_effect=[answer]):
+                    self.assertEqual(download.main(["--if-missing"]), 0)
+            get.assert_not_called()
+            with patch("builtins.input", side_effect=[""]):
+                download.main(["--if-missing"])
+            self.assertEqual(get.call_count, 8)
+        with patch.object(Model, "is_complete", True), patch("builtins.input") as question:
+            self.assertEqual(download.main(["--if-missing"]), 0)
+            question.assert_not_called()
 
     def test_stays_inside_its_folder(self):
         with self.assertRaises(OSError):

@@ -91,6 +91,7 @@ You need [Python 3.10+](https://www.python.org/downloads/) and MySQL 8.0 running
 .\run.bat
 ```
 The first run installs the packages, asks for your MySQL root password and creates the database with demo data.
+Then it offers to download the AI models (about 3.7 GB, once). Press Enter to get the full assistant with chat, voice and Nepali. If you answer `n`, the app starts without them and asks again next time. If the internet stops, run it again and it goes on where it stopped.
 It never deletes an existing database. Then open http://127.0.0.1:5000 and log in:
 
 **Full demo account:** `jonathan@bizznalatics.com` / `Demo@1234`
@@ -170,7 +171,7 @@ with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, one process
 - **Profit** is sales minus the cost of the goods sold and the adverts. Rent and wages are not recorded.
 - **Ad success** is the share of ad weeks (one platform, one week) whose sales left more profit than the adverts cost.
 - **Stock advice** (`app/models/services/stock_advisor.py`): `ChronosForecaster` predicts sales with the Hugging Face model below, `DemandForecaster` with simple maths. A product that would run out before a delivery plus 7 spare days gets an order that lasts 30 days after it arrives. Stock for more than 90 days is too much. `StockAdvisor` calls `per_day()` on either one the same way.
-- **Ready-made models**: we did not train these, and all of them run on this computer without sending data anywhere. Get them once with `venv\Scripts\python.exe -m app.models.ai.download` (about 3.7 GB, too big for Git), then restart the app. Without them the app still works: stock advice uses simple maths, English questions go by their words, there is no microphone and no everyday chat.
+- **Ready-made models**: we did not train these, and all of them run on this computer without sending data anywhere. `run.bat` offers them on the first start. To get them yourself, run `venv\Scripts\python.exe -m app.models.ai.download` (about 3.7 GB, too big for Git) and restart the app. Without them the app still works: stock advice uses simple maths, English questions go by their words, there is no microphone and no everyday chat.
 
   | Model on Hugging Face | Made by | Used for | Runs with |
   |---|---|---|---|
