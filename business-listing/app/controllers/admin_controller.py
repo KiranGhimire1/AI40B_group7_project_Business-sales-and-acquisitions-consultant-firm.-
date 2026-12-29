@@ -3,7 +3,7 @@ import math
 from flask import abort, flash, g, redirect, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import ActivityLog, ContactMessage, Listing, User
+from app.models import ActivityLog, ContactMessage, Listing, Notification, User
 
 
 class AdminController(BaseController):
@@ -58,5 +58,8 @@ class AdminController(BaseController):
         listing.decide(g.user.id, approve, reason)
         ActivityLog.record(g.user.id, "listing_approve" if approve else "listing_reject", self._client_ip(),
                            listing.title)
+        Notification.send(listing.seller_id, "listing", "Your listing is approved" if approve
+                          else "Your listing was not approved", url_for("listing.show", listing_id=listing.id),
+                          listing.title)
         flash("Listing approved." if approve else "Listing rejected.", "success")
         return redirect(url_for("admin.listings"))

@@ -14,7 +14,7 @@ import mysql.connector
 from flask import Flask, g, render_template, request, session, url_for
 
 from app.models.database import Database
-from app.models import Inquiry, User
+from app.models import Inquiry, Notification, User
 from app.models.utils.formatting import Money
 
 mimetypes.add_type("image/webp", ".webp")  # some Windows computers do not know this type
@@ -123,19 +123,21 @@ class Application:
                     return url_for("static", filename=f"images/{name}{ext}")
             return url_for("static", filename=f"images/{name}.svg")
 
-        def unread_inquiries():
+        def unread(model):
+            """Counted when a page is drawn. A page about a database problem still has to open."""
             user = getattr(g, "user", None)
             if user is None:
                 return 0
             try:
-                return Inquiry.unread_count(user.id)
+                return model.unread_count(user.id)
             except mysql.connector.Error:
                 return 0
 
         @app.context_processor
         def inject_template_globals():
             return {
-                "unread_inquiries": unread_inquiries(),
+                "unread_inquiries": unread(Inquiry),
+                "unread_notifications": unread(Notification),
                 "csrf_token": session.get("csrf", ""),
                 "current_user": getattr(g, "user", None),
                 "image_url": image_url,

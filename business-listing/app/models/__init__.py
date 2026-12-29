@@ -8,6 +8,7 @@ from app.models.email_campaign import EmailCampaign
 from app.models.financial_record import FinancialRecord
 from app.models.inquiry import Inquiry
 from app.models.listing import Listing
+from app.models.notification import Notification
 from app.models.password_reset import PasswordReset
 from app.models.product import Product
 from app.models.revenue_stream import RevenueStream
@@ -18,5 +19,5 @@ from app.models.user import User
 from app.models.watchlist import WatchlistItem
 
 __all__ = ["ActivityLog", "AdSpend", "Benchmark", "Business", "Category", "ContactMessage", "EmailCampaign",
-           "FinancialRecord", "Inquiry", "Listing", "PasswordReset", "Product", "RevenueStream",
-           "Sale", "StoreReview", "TipAction", "User", "WatchlistItem"]
+           "FinancialRecord", "Inquiry", "Listing", "Notification", "PasswordReset", "Product",
+           "RevenueStream", "Sale", "StoreReview", "TipAction", "User", "WatchlistItem"]

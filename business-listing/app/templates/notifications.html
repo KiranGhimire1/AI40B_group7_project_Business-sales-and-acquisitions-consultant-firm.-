@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, post_button, empty with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{% call page_head('Notifications', 'News about your listings, messages, deals and meetings.') %}
+  {% if unread_notifications %}{{ post_button(url_for('notification.read_all'), 'Mark all as read') }}{% endif %}
+{% endcall %}
+{% if items %}
+<section class="panel">
+  {% for n in items %}
+  <a class="note{{ ' is-new' if not n.is_read }}" href="{{ url_for('notification.open', notification_id=n.id) }}">
+    <span class="tile">{{ icon(n.icon) }}</span>
+    <span class="note__text"><strong>{{ n.message }}</strong>{% if n.detail %}<span translate="no">{{ n.detail }}</span>{% endif %}</span>
+    {% if not n.is_read %}<span class="pill pill--blue">New</span>{% endif %}
+    <time class="muted">{{ n.created_at.strftime('%d %b, %H:%M') }}</time>
+  </a>
+  {% endfor %}
+</section>
+{% else %}{{ empty('bell', 'Nothing new', 'Messages, offers and meeting invitations show up here.') }}{% endif %}
+{% endblock %}
