@@ -156,6 +156,36 @@ class Validator:
         return errors
 
     @classmethod
+    def ticket(cls, data, categories):
+        errors = {}
+        cls._length(errors, data, "subject", 3, 120, "Write a subject (3-120 characters).")
+        cls._length(errors, data, "body", 5, 2000, "Write your question (5-2,000 characters).")
+        if data.get("category") not in categories:
+            errors["category"] = "Choose what it is about."
+        return errors
+
+    @classmethod
+    def consultant(cls, data, skills):
+        errors = {}
+        cls._length(errors, data, "headline", 5, 120, "Say what you do in 5 to 120 characters.")
+        cls._length(errors, data, "about", 30, 1500, "Write 30 to 1,500 characters about yourself.")
+        cls._length(errors, data, "location", 2, 80, "Write your city.")
+        cls._length(errors, data, "languages", 0, 80, "Keep it under 80 characters.")
+        cls._number(errors, data, "years", 0, 70, whole=True)
+        cls._number(errors, data, "rate", 100, 1_000_000)
+        if not skills:
+            errors["skills"] = "Choose at least one skill."
+        return errors
+
+    @classmethod
+    def review(cls, data):
+        errors = {}
+        if data.get("stars") not in ("1", "2", "3", "4", "5"):
+            errors["stars"] = "Choose 1 to 5 stars."
+        cls._length(errors, data, "body", 10, 1000, "Write 10 to 1,000 characters.")
+        return errors
+
+    @classmethod
     def meeting_time(cls, data, lengths, now):
         """(start, errors). start is None when it is wrong."""
         errors, start = {}, None

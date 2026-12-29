@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty with context %}
+{% from 'partials/_icons.html' import icon %}
+{% from 'consultants/_stars.html' import stars %}
+{% block title %}Consultants{% endblock %}
+{% block content %}
+{% call page_head('Consultants', 'People who help you buy, sell and value a business.') %}{% if current_user and current_user.role == 'consultant' %}<a class="btn btn--primary" href="{{ url_for('consultant.edit') }}">Edit my page</a>{% endif %}{% endcall %}
+<nav class="tabs" aria-label="Skills"><a href="{{ url_for('consultant.index') }}"{% if skill not in skills %} aria-current="page"{% endif %}>All</a>{% for key, label in skills.items() %}<a href="{{ url_for('consultant.index', skill=key) }}"{% if key == skill %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if consultants %}<div class="people">
+  {% for c in consultants %}
+  <a class="panel person" href="{{ url_for('consultant.show', consultant_id=c.id) }}">
+    <span class="avatar avatar--big">{{ c.initials }}</span>
+    <strong translate="no">{{ c.full_name }}</strong><span translate="no">{{ c.headline }}</span>
+    <span class="muted" translate="no">{{ icon('pin') }} {{ c.location }}</span>
+    <span>{% if c.reviews %}{{ stars(c.stars) }} {{ '%.1f'|format(c.stars) }} ({{ c.reviews }}){% else %}<span class="muted">No reviews yet</span>{% endif %}</span>
+    <span class="person__rate"><b>{{ c.rate|money_full }}</b> <span>for an hour</span></span>
+  </a>
+  {% endfor %}
+</div>{% else %}{{ empty('users', 'No consultant here yet', 'Try another skill.') }}{% endif %}
+{% endblock %}

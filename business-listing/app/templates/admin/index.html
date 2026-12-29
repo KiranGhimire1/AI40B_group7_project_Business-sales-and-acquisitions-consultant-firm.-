@@ -10,7 +10,7 @@
     ('clock', checks.pending, 'Listings to check', url_for('admin.listings')),
     ('shield', checks.approved, 'Verified listings', url_for('admin.listings', state='approved')),
     ('users', people, 'People', url_for('admin.users')),
-    ('mail', messages|length, 'Latest contact messages', '#messages')) %}
+    ('help', tickets, 'Support questions', url_for('admin.support'))) %}
   <a class="stat stat--link" href="{{ address }}"><span class="tile">{{ icon(name) }}</span><div class="stat__value">{{ value }}</div><div class="stat__label">{{ label }}</div></a>
   {% endfor %}
 </div>

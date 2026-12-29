@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from flask import abort, flash, g, redirect, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import Meeting, Notification, User
+from app.models import Consultant, Meeting, Notification, User
 from app.models.utils.clock import nepal_now
 from app.models.utils.validators import Validator
 
@@ -46,8 +46,21 @@ class CalendarController(BaseController):
         return [first + timedelta(days=n) for n in range(length)], day - timedelta(days=length), day + timedelta(days=length)
 
     # ---------- planning ----------
+    @staticmethod
+    def _contacts():
+        """Who can be picked from the list, and the consultant whose page the person came from."""
+        contacts, number = Meeting.contacts(g.user.id), request.values.get("consultant", "")
+        consultant = Consultant.find_public(int(number)) if number.isdecimal() and len(number) < 10 else None
+        if consultant and consultant.id != g.user.id:
+            contacts[consultant.id] = consultant.full_name
+            return contacts, consultant.id
+        return contacts, None
+
     def _form(self, form, errors, status=200):
-        return self._render("calendar/new.html", form=form, errors=errors, contacts=Meeting.contacts(g.user.id),
+        contacts, consultant = self._contacts()
+        if consultant and request.method == "GET":
+            form["people"].add(consultant)
+        return self._render("calendar/new.html", form=form, errors=errors, contacts=contacts, consultant=consultant,
                             lengths=Meeting.LENGTHS, reminders=Meeting.REMINDERS), status
 
     def new(self):
@@ -58,7 +71,7 @@ class CalendarController(BaseController):
         self._verify_csrf()
         form = request.form.to_dict()
         start, errors = Validator.meeting(form, Meeting.LENGTHS, Meeting.REMINDERS, nepal_now())
-        contacts = Meeting.contacts(g.user.id)
+        contacts, _ = self._contacts()
         people = {int(value) for value in request.form.getlist("people") if value.isdecimal()} & contacts.keys()
         form["people"] = set(people)
         for email in {part.strip() for part in form.get("emails", "").split(",") if part.strip()}:

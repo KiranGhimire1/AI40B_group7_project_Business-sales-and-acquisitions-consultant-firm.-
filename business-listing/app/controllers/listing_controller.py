@@ -4,7 +4,7 @@ from flask import abort, current_app, flash, g, redirect, render_template, reque
 
 from app.controllers.base_controller import BaseController
 from app.models import (ActivityLog, Benchmark, Business, Category, Deal, FinancialRecord,
-                    Listing, MessageThread, NdaSignature, Notification, WatchlistItem)
+                    Listing, MessageThread, NdaSignature, Notification, User, WatchlistItem)
 from app.models.services import ValuationEngine
 from app.models.utils.validators import Validator
 
@@ -105,6 +105,14 @@ class ListingController(BaseController):
         return self._render("listings/form.html", form=form, errors=errors, listing=listing,
                             categories=Category.all(), statuses=Listing.STATUSES), status
 
+    @staticmethod
+    def _ask_for_check(listing):
+        """Tells the administrators when a listing waits for them."""
+        if listing.verification == "pending" and listing.status != "draft":
+            for admin_id in User.admin_ids():
+                Notification.send(admin_id, "listing", "A listing waits for your check", url_for("admin.listings"),
+                                  listing.title)
+
     def create(self):
         if request.method == "GET":
             form = self._prefill_from_business(g.user) if request.args.get("from") == "business" else {}
@@ -117,6 +125,7 @@ class ListingController(BaseController):
         if errors:
             return self._form_page(form, errors, status=400)
         listing = Listing.create(g.user.id, form)
+        self._ask_for_check(listing)
         ActivityLog.record(g.user.id, "listing_create", self._client_ip(), listing.title)
         flash("Listing saved." if listing.status == "draft"
               else "Listing sent. Buyers see it as soon as we have checked it.", "success")
@@ -134,7 +143,10 @@ class ListingController(BaseController):
         errors = Validator.listing(form, Category.ids())
         if errors:
             return self._form_page(form, errors, listing, 400)
+        was_waiting = listing.verification == "pending" and listing.status != "draft"
         listing.update(form)
+        if not was_waiting:
+            self._ask_for_check(self._load(listing.id))
         ActivityLog.record(g.user.id, "listing_update", self._client_ip(), form.get("title"))
         flash("Listing updated.", "success")
         return redirect(url_for("listing.show", listing_id=listing.id))

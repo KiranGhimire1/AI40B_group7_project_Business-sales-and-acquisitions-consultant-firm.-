@@ -3,7 +3,9 @@
 {% set ep = {'listing.show': 'listing.index', 'listing.create': 'listing.mine', 'listing.edit': 'listing.mine',
   'message.show': 'message.index', 'nda.show': 'nda.index', 'deal.show': 'deal.index', 'checklist.show': 'deal.index',
   'calendar.new': 'calendar.index', 'calendar.create': 'calendar.index', 'calendar.show': 'calendar.index', 'calendar.move': 'calendar.index',
-  'admin.users': 'admin.index', 'admin.listings': 'admin.index'}.get(request.endpoint, request.endpoint) %}
+  'admin.users': 'admin.index', 'admin.listings': 'admin.index',
+  'admin.support': 'admin.index', 'admin.reviews': 'admin.index', 'support.show': 'support.index', 'support.ask': 'support.index',
+  'consultant.show': 'consultant.index', 'consultant.edit': 'consultant.index', 'consultant.save': 'consultant.index', 'consultant.review': 'consultant.index'}.get(request.endpoint, request.endpoint) %}
 {% macro link(endpoint, label, name, badge=0) -%}
 <a class="side-link{{ ' is-active' if ep == endpoint }}"{% if ep == endpoint %} aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
 {%- endmacro %}
@@ -16,6 +18,7 @@
     {{ link('listing.index', 'Listings', 'store') }}
     {{ link('match.index', 'Matches', 'star') }}
     {{ link('listing.watchlist', 'Watchlist', 'heart') }}
+    {{ link('consultant.index', 'Consultants', 'users') }}
     <p class="side-group">Deals</p>
     {{ link('deal.index', 'My deals', 'briefcase') }}
     {{ link('message.index', 'Messages', 'mail', unread_messages) }}
@@ -29,6 +32,7 @@
     <p class="side-group">Account</p>
     {{ link('profile.view', 'Profile', 'user') }}
     {{ link('profile.activity', 'Activity', 'activity') }}
+    {{ link('support.index', 'Support', 'help') }}
     {% if current_user.is_admin %}{{ link('admin.index', 'Admin', 'shield') }}{% endif %}
   </nav>
 

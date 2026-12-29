@@ -170,3 +170,22 @@ input[type="file"] { padding: 9px 12px; } input[type="file"]::file-selector-butt
   .cal-move { width: 100%; } .cal-move strong { flex: 1; min-width: 0; }
 }
 .grid-2 > .panel, .grid-2 > .panel + .panel { margin: 0; } .grid-2 + .panel { margin-top: 20px; }
+
+/* ---------- support ---------- */
+.chat__log--page { min-height: 220px; max-height: 60vh; } .bubble small { color: var(--accent); font-size: 12.5px; }
+
+/* ---------- consultants and reviews ---------- */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+.person.panel { margin: 0; display: grid; gap: 6px; align-content: start; color: var(--text); transition: border-color .2s; } .person:hover { border-color: var(--accent); text-decoration: none; } .person > strong { color: var(--ink); font-size: 17px; }
+.avatar--big { width: 58px; height: 58px; font-size: 20px; flex: none; }
+.person .icon, .detail-side p .icon { width: 15px; height: 15px; display: inline-block; vertical-align: -2px; }
+.person__rate b { color: var(--accent); font-size: 18px; } .person-head { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; } .person-head h1 { margin: 0; font-size: 28px; color: var(--ink); } .person-head p { margin: 2px 0; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.stars { display: inline-flex; gap: 1px; vertical-align: -2px; } .stars i { color: var(--edge); } .stars .icon { width: 16px; height: 16px; display: block; } .stars .is-on { color: var(--accent); } .stars .is-on .icon { fill: currentColor; }
+.review { padding: 14px 0; border-top: 1px solid var(--line); } .review.panel { padding: 22px; } .panel__title + .review { border-top: 0; padding-top: 0; } .review p { margin: 6px 0; white-space: pre-line; } .review strong { color: var(--ink); }
+.review summary { cursor: pointer; color: var(--muted); font-size: 13.5px; display: inline-flex; gap: 6px; align-items: center; } .review summary .icon { width: 13px; height: 13px; } .review details form { margin-top: 8px; }
+.rate { border: 0; padding: 0; margin: 0 0 14px; display: flex; flex-direction: row-reverse; justify-content: flex-end; } .rate legend { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; } .rate input { position: absolute; opacity: 0; }
+.rate label { cursor: pointer; color: var(--edge); padding-right: 4px; } .rate label .icon { width: 30px; height: 30px; display: block; } .rate input:checked ~ label, .rate label:hover, .rate label:hover ~ label { color: var(--accent); } .rate input:checked ~ label .icon { fill: currentColor; } .rate input:focus-visible + label { outline: 2px solid var(--accent); border-radius: 6px; }
+.field__error--shown { display: block; color: var(--danger); font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.page-head .btn--ghost { background: var(--well); color: var(--ink); } .detail-main > .panel + .panel, .detail-main > .panel { margin-top: 0; margin-bottom: 0; } .detail-side > .panel { margin-top: 0; }

@@ -4,7 +4,7 @@
 {% block content %}
 <nav class="breadcrumb"><a href="{{ url_for('calendar.index') }}">Calendar</a> / <span>Plan a meeting</span></nav>
 {{ page_head('Plan a meeting', 'Everybody you invite gets a message and can say yes or no.') }}
-<form class="panel" method="post" novalidate>{{ csrf() }}
+<form class="panel" method="post" novalidate>{{ csrf() }}{% if consultant %}<input type="hidden" name="consultant" value="{{ consultant }}">{% endif %}
   <div class="form-grid">
     {{ field('title', 'What is it about?', form.title, error=errors.get('title', ''), extra='maxlength=120') }}
     {{ field('place', 'Place or link (optional)', form.place, error=errors.get('place', ''), extra='maxlength=200') }}

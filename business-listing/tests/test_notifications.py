@@ -34,6 +34,18 @@ class NotificationTest(LiveCase):
         self.browser("buyer").post("/notifications/read")
         self.assertEqual(Notification.unread_count(self.buyer.id), 0)
 
+    def test_administrators_hear_about_a_listing_that_waits(self):
+        form = {"title": "Tea House", "category_id": "1", "location": "Ilam", "summary": "A tea house with a loyal crowd of regulars.",
+                "description": "", "asking_price": "9000000", "annual_revenue": "6000000", "ebitda": "1500000",
+                "employees": "4", "year_established": "2012", "status": "active"}
+        admin = self.person("admin")
+        page = self.browser("seller").post("/listings/new", **form)
+        self.assertEqual([note.message for note in Notification.for_user(admin.id)], ["A listing waits for your check"])
+        number = page.rsplit("/", 1)[1]
+        self.browser("seller").post(f"/listings/{number}/edit", **{**form, "asking_price": "9500000"})
+        self.assertEqual(Notification.unread_count(admin.id), 1, "told once while it waits")
+        self.browser("seller").post(f"/listings/{number}/delete")
+
     def test_the_seller_hears_about_a_decision(self):
         self.browser("admin").post("/admin/listings/1/decide", decision="approve")
         page = self.browser("sarah").get("/notifications")
