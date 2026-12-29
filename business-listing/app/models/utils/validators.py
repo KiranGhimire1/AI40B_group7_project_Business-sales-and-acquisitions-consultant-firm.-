@@ -71,6 +71,13 @@ class Validator:
         return errors
 
     @classmethod
+    def new_password(cls, data):
+        errors = cls._password_errors(data.get("password", ""))
+        if data.get("password", "") != data.get("confirm_password", ""):
+            errors["confirm_password"] = "Passwords do not match."
+        return errors
+
+    @classmethod
     def profile(cls, data):
         errors = {}
         cls._length(errors, data, "full_name", 2, 80, "Enter your full name (2-80 characters).")

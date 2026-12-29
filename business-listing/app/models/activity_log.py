@@ -12,6 +12,7 @@ class ActivityLog(BaseModel):
         "register": "Created account",
         "profile_update": "Updated profile",
         "password_change": "Changed password",
+        "password_reset": "Reset password with a link",
         "listing_create": "Created a listing",
         "listing_update": "Edited a listing",
         "listing_delete": "Deleted a listing",

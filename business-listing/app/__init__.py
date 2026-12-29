@@ -58,8 +58,8 @@ class Application:
             user_id = session.get("user_id")
             if user_id:
                 g.user = User.find_by_id(user_id)
-                # Sign out if the account was deleted or its password was changed elsewhere.
-                if g.user is None or not hmac.compare_digest(
+                # Sign out if the account was deleted or suspended, or its password was changed elsewhere.
+                if g.user is None or not g.user.is_active or not hmac.compare_digest(
                         session.get("login_stamp", ""), g.user.login_stamp):
                     g.user = None
                     session.pop("user_id", None)
@@ -182,5 +182,5 @@ class Application:
                         "DB_PASSWORD in .env is correct."), 500
 
 
-def create_app():
-    return Application().flask_app
+def create_app(config_class=None):
+    return Application(config_class).flask_app

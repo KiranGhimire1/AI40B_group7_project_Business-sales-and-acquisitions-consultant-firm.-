@@ -1,7 +1,7 @@
 from flask import current_app, flash, g, redirect, request, session, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import ActivityLog, User
+from app.models import ActivityLog, PasswordReset, User
 from app.models.user import EmailAlreadyUsed
 from app.models.services import RateLimiter
 from app.models.utils.security import PasswordHasher
@@ -16,6 +16,7 @@ class AuthController(BaseController):
     def __init__(self):
         self.__account_limiter = RateLimiter(5, self.FIFTEEN_MINUTES)   # one account, one address
         self.__address_limiter = RateLimiter(30, self.FIFTEEN_MINUTES)  # many accounts, one address
+        self.__reset_limiter = RateLimiter(5, self.FIFTEEN_MINUTES)
 
     @staticmethod
     def _safe_next():
@@ -46,6 +47,9 @@ class AuthController(BaseController):
             if user:
                 ActivityLog.record(user.id, "login_failed", address)
             return self._login_failed(email, "Incorrect email or password.", 401)
+
+        if not user.is_active:
+            return self._login_failed(email, "This account is suspended. Contact us for help.", 403)
 
         self.__account_limiter.clear(account)
         session.clear()  # new session id on sign-in
@@ -81,6 +85,53 @@ class AuthController(BaseController):
 
         ActivityLog.record(user.id, "register", self._client_ip())
         flash("Account created. Sign in to continue.", "success")
+        return redirect(url_for("auth.login"))
+
+    # ---------- forgotten password ----------
+    def forgot(self):
+        """Answers the same for every email, so nobody can find out who has an account."""
+        if request.method == "GET":
+            return self._render("forgot.html", form={}, error=None, sent=False)
+        self._verify_csrf()
+        email = request.form.get("email", "").strip()
+        if not Validator.EMAIL_PATTERN.match(email):
+            return self._render("forgot.html", form={"email": email}, sent=False,
+                                error="Enter a valid email address."), 400
+        address = self._client_ip()
+        if self.__reset_limiter.is_blocked(address):
+            return self._render("forgot.html", form={"email": email}, sent=False,
+                                error="Too many attempts. Wait 15 minutes and try again."), 429
+        self.__reset_limiter.record(address)
+        user = User.find_by_email(email)
+        if user and user.is_active:
+            self._deliver_reset_link(url_for("auth.reset", token=PasswordReset.create_for(user.id), _external=True))
+        return self._render("forgot.html", form={}, error=None, sent=True)
+
+    @staticmethod
+    def _deliver_reset_link(link):
+        """There is no email server yet, so the link is written where only the person running the app sees it."""
+        if current_app.config["SESSION_COOKIE_SECURE"]:  # a public site: never put a working link in a log
+            current_app.logger.error("A password reset was asked for, but no email server is set up.")
+            return
+        print(f"\nPassword reset link (works once, for {PasswordReset.MINUTES} minutes):\n{link}\n", flush=True)
+
+    def reset(self, token):
+        link = PasswordReset.find_valid(token)
+        user = User.find_by_id(link.user_id) if link else None
+        if user is None or not user.is_active:
+            return self._render("reset.html", valid=False, errors={}), 404
+        if request.method == "GET":
+            return self._render("reset.html", valid=True, errors={})
+        self._verify_csrf()
+        errors = Validator.new_password(request.form)
+        if errors:
+            return self._render("reset.html", valid=True, errors=errors), 400
+        if not link.use():
+            return self._render("reset.html", valid=False, errors={}), 404
+        user.change_password(request.form["password"])  # also signs out every other device
+        ActivityLog.record(user.id, "password_reset", self._client_ip())
+        session.pop("user_id", None)
+        flash("Password changed. Sign in with the new one.", "success")
         return redirect(url_for("auth.login"))
 
     def logout(self):

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import csrf, field with context %}
+{% block title %}Choose a new password{% endblock %}
+{% block content %}
+<div class="auth-solo">
+  {% if valid %}
+  <form class="auth-card" method="post" novalidate>
+    {{ csrf() }}
+    <h1>Choose a new password</h1>
+    <p class="auth-card__sub">Use 8+ characters with letters and numbers.</p>
+    {{ field('password', 'New password', '', 'password', errors.get('password', ''), extra='autocomplete="new-password" required autofocus') }}
+    {{ field('confirm_password', 'Confirm new password', '', 'password', errors.get('confirm_password', ''), extra='autocomplete="new-password" required') }}
+    <button class="btn btn--primary btn--block" type="submit">Change password</button>
+  </form>
+  {% else %}
+  <div class="auth-card">
+    <h1>This link no longer works</h1>
+    <p class="auth-card__sub">It was used already, or it is older than 30 minutes.</p>
+    <a class="btn btn--primary btn--block" href="{{ url_for('auth.forgot') }}">Get a new link</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
