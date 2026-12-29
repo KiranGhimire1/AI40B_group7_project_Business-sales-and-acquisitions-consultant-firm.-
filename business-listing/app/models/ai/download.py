@@ -16,6 +16,7 @@ microphone, and the assistant only talks about the business.
 """
 import hashlib
 import json
+import os.path
 import sys
 import time
 import urllib.request
@@ -93,8 +94,9 @@ class Model:
         """Saves one file unless it is already here. A file that is not the published one is never kept.
         It is saved in parts, because the biggest one would not fit in the memory of a small computer."""
         name, size, fingerprint = file
-        path = (self.folder / name).resolve()
-        if not path.is_relative_to(self.folder.resolve()):
+        folder = self.folder.absolute()
+        path = Path(os.path.normpath(folder / name))  # resolve() answers differently before and after a folder exists
+        if not path.is_relative_to(folder):
             raise OSError(f"{name} points outside its folder")
         if path.exists() and self.__is_genuine(path, size, fingerprint):
             return
