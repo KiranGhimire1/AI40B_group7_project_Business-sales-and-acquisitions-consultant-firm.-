@@ -39,6 +39,7 @@
     }
   }
 
+  window.toNepali = translate;
   visit(document.body);
   new MutationObserver((changes) => changes.forEach((change) => {
     if (change.type === "characterData") visit(change.target);

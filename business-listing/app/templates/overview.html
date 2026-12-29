@@ -27,7 +27,7 @@
       <button class="ask__send" type="submit" aria-label="Ask">{{ icon('arrow-right') }}</button>
     </form>
     <div class="ask__chips" id="ask-chips">
-      {% for text in starters %}<button type="button" class="chip" data-ask="{{ text }}">{{ text }}</button>{% endfor %}
+      {% for text in starters %}<button type="button" class="chip" data-ask>{{ text }}</button>{% endfor %}
     </div>
   </div>
 </section>

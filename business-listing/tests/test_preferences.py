@@ -85,6 +85,15 @@ class PreferenceTest(LiveCase):
         page = browser.get("/support")
         self.assertRegex(page, r'translate="no"[^>]*>\s*(<[^>]*>\s*)*Dashboard')
 
+    def test_the_suggested_questions_are_asked_in_the_language_of_the_page(self):
+        from app.models.services import Assistant
+        browser = self.browser("seller")
+        browser.post("/preferences", lang="ne", next="/")
+        chips = re.findall('data-ask>(.*?)</button>', browser.get("/home"))
+        self.assertEqual(len(chips), len(Assistant.STARTERS))
+        for chip in chips:
+            self.assertRegex(chip, "[\u0900-\u097f]")
+
     def test_json_stays_english_for_the_scripts(self):
         browser = self.browser("seller")
         browser.post("/preferences", lang="ne", next="/")
