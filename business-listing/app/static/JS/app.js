@@ -30,7 +30,7 @@
       dismiss.type = "button";
       dismiss.className = "toast__dismiss";
       dismiss.setAttribute("aria-label", "Dismiss notification");
-      dismiss.textContent = "?";
+      dismiss.textContent = "×";
       dismiss.addEventListener("click", () => Toast.remove(el));
 
       el.append(text, dismiss);

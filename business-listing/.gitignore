@@ -7,6 +7,7 @@ __pycache__/
 *.sqlite3
 .vscode/
 .secret_key
+.document_key
 app/models/ai/chronos-bolt-tiny/
 app/models/ai/all-MiniLM-L6-v2/
 app/models/ai/hear-*/

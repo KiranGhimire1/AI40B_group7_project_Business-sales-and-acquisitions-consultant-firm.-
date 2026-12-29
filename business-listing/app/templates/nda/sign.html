@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, field, csrf with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}NDA{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('listing.show', listing_id=listing.id) }}" translate="no">{{ listing.title }}</a> / <span>NDA</span></nav>
+{{ page_head('Confidentiality agreement', 'Between you and the seller of this business.') }}
+<section class="panel paper">
+  <p><span>Business</span> <strong translate="no">{{ listing.title }}</strong><br><span>Seller</span> <strong translate="no">{{ listing.seller_name }}</strong></p>
+  <ol>{% for title, text in terms %}<li><h2>{{ title }}</h2><p>{{ text }}</p></li>{% endfor %}</ol>
+</section>
+{% if signature %}
+<section class="panel signed">
+  {{ panel_title('check', 'You signed this agreement') }}
+  <p class="signed__name" translate="no">{{ signature.signature }}</p>
+  <p class="muted">{{ signature.signed_at.strftime('%d %b %Y, %H:%M') }}</p>
+  <a class="btn btn--primary" href="{{ url_for('document.index') }}">Open the documents</a>
+</section>
+{% elif listing.is_owned_by(current_user) %}
+<p class="alert alert--info">This is what buyers sign before they can open documents of your listing.</p>
+{% else %}
+<form class="panel" method="post" novalidate>
+  {{ csrf() }}
+  {{ panel_title('pen', 'Sign', 'Your name, the time and your internet address are kept as proof.') }}
+  {{ field('signature', 'Type your full name, as in your profile', request.form.get('signature', ''), error=errors.get('signature', ''), extra='maxlength=80 autocomplete=name class=signature-input') }}
+  <div class="field{{ ' has-error' if errors.agree }}"><label class="check"><input type="checkbox" name="agree" value="1"{{ ' checked' if request.form.get('agree') }}> <span>I have read this agreement and I accept it.</span></label><small class="field__error">{{ errors.agree }}</small></div>
+  <button class="btn btn--primary" type="submit">Sign the NDA</button>
+</form>
+{% endif %}
+{% endblock %}

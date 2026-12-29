@@ -18,11 +18,11 @@ def _load_env_file(path):
 _load_env_file(Path(__file__).with_name(".env"))
 
 
-def load_secret_key(path):
+def load_secret_key(path, name="SECRET_KEY"):
     """The key that signs login cookies. Anyone who knows it can sign in as any user, so it is
     never written in the code: it comes from .env, or is made once and kept in a private file."""
-    if os.environ.get("SECRET_KEY"):
-        return os.environ["SECRET_KEY"]
+    if os.environ.get(name):
+        return os.environ[name]
     if not path.exists():
         path.write_text(secrets.token_hex(32), encoding="utf-8")
     return path.read_text(encoding="utf-8").strip()
@@ -34,6 +34,8 @@ def _is_on(name):
 
 class Config:
     SECRET_KEY = load_secret_key(Path(__file__).with_name(".secret_key"))
+    # Locks the uploaded documents. Without this key they cannot be opened again, so keep a copy of the file.
+    DOCUMENT_KEY = load_secret_key(Path(__file__).with_name(".document_key"), "DOCUMENT_KEY")
     DEBUG = _is_on("DEBUG")  # shows code and errors in the browser, so only for your own computer
 
     # ---- MySQL 8.0 connection (the same details you use in MySQL Workbench 8.0 CE) ----

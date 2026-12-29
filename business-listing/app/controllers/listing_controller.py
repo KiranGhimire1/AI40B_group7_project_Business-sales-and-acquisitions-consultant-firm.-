@@ -4,7 +4,7 @@ from flask import abort, current_app, flash, g, redirect, render_template, reque
 
 from app.controllers.base_controller import BaseController
 from app.models import (ActivityLog, Benchmark, Business, Category, Deal, FinancialRecord,
-                    Listing, MessageThread, Notification, WatchlistItem)
+                    Listing, MessageThread, NdaSignature, Notification, WatchlistItem)
 from app.models.services import ValuationEngine
 from app.models.utils.validators import Validator
 
@@ -76,7 +76,8 @@ class ListingController(BaseController):
         if not listing.is_owned_by(g.user):
             listing.add_view()
         deal = Deal.open_for(listing.id, g.user.id) if g.user else None
-        return self._render("listings/show.html", listing=listing, deal=deal, similar=Listing.similar(listing),
+        signed = bool(g.user and NdaSignature.for_listing_and_user(listing.id, g.user.id))
+        return self._render("listings/show.html", listing=listing, deal=deal, signed=signed, similar=Listing.similar(listing),
                             watched=self._watched_ids())
 
     # ---------- create / edit / delete ----------

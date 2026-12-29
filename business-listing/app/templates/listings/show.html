@@ -70,7 +70,13 @@
         <a class="btn btn--primary btn--block" href="{{ url_for('auth.login', next=request.path) }}">Log in to contact the seller</a>
       {% endif %}
     </section>
-    {% if current_user and not listing.is_owned_by(current_user) and listing.is_public %}
+    {% if listing.is_owned_by(current_user) %}
+    <section class="panel"><h2>Confidential documents</h2><p class="muted">Buyers sign an NDA before they can open them.</p>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('document.index') }}">Manage documents</a></section>
+    {% elif current_user and listing.is_public %}
+    <section class="panel"><h2>Confidential documents</h2>
+      {% if signed %}<p class="muted">You signed the NDA for this business.</p><a class="btn btn--ghost btn--block" href="{{ url_for('document.index') }}">Open the documents</a>
+      {% else %}<p class="muted">Sign the seller’s NDA to see accounts, contracts and other private files.</p><a class="btn btn--ghost btn--block" href="{{ url_for('nda.show', listing_id=listing.id) }}">{{ icon('pen') }} Read and sign the NDA</a>{% endif %}</section>
     {% if deal %}<section class="panel"><h2>Your offer</h2><p><strong>{{ deal.offer|money_full }}</strong> <span class="pill pill--blue">{{ deal.stage_label }}</span></p>
       <a class="btn btn--ghost btn--block" href="{{ url_for('deal.show', deal_id=deal.id) }}">Open the deal</a></section>
     {% elif listing.status in ('active', 'under_offer') %}

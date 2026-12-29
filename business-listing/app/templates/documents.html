@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, empty, csrf, choose, post_button with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Documents{% endblock %}
+{% macro file_line(d) %}
+<span class="tile">{{ icon('file') }}</span>
+<div class="doc__text"><strong translate="no">{{ d.name }}</strong><span class="muted"><span translate="no">{{ d.title }}</span> · <span>{{ d.category_label }}</span> · {{ d.size_label }} · {{ d.created_at.strftime('%d %b %Y') }}</span></div>
+<div class="doc__buttons">
+  {% if d.can_preview %}<a class="btn btn--ghost btn--small" href="{{ url_for('document.open', document_id=d.id) }}" target="_blank" rel="noopener">View</a>{% endif %}
+  <a class="btn btn--ghost btn--small" href="{{ url_for('document.open', document_id=d.id, download=1) }}">Download</a>
+  {{ caller() if caller }}
+</div>
+{% endmacro %}
+{% block content %}
+{{ page_head('Documents', 'Private files, encrypted. Buyers can open them only after they sign the NDA.') }}
+
+{% if shared %}
+<section class="panel">{{ panel_title('lock', 'Shared with you') }}
+  {% for d in shared %}<div class="doc">{{ file_line(d) }}</div>{% endfor %}
+</section>
+{% endif %}
+
+{% if listings %}
+<form class="panel" method="post" enctype="multipart/form-data" data-max-bytes="{{ max_bytes }}">
+  {{ csrf() }}
+  {{ panel_title('upload', 'Add a document', 'PDF, DOCX, XLSX, PNG, JPG or TXT, up to 5 MB.') }}
+  <div class="form-grid">
+    <div class="field"><label for="listing_id">Listing</label><select id="listing_id" name="listing_id">{% for l in listings %}<option value="{{ l.id }}" translate="no">{{ l.title }}</option>{% endfor %}</select></div>
+    {{ choose('category', 'What kind of document is it?', kinds.items()) }}
+    {{ choose('audience', 'Who can open it?', [('nda', audiences.nda), ('private', audiences.private)]) }}
+    <div class="field"><label for="file">File</label><input id="file" name="file" type="file" accept="{{ accept }}" required><small class="field__error"></small></div>
+  </div>
+  <button class="btn btn--primary" type="submit">Encrypt and save</button>
+</form>
+<section class="panel">{{ panel_title('file', 'Your documents') }}
+  {% for d in mine %}
+  <div class="doc">
+    {% call file_line(d) %}{{ post_button(url_for('document.delete', document_id=d.id), 'Delete', 'danger', 'Delete this document? This cannot be undone.') }}{% endcall %}
+    <details class="doc__access"><summary>{{ icon('lock') }} <span>{{ d.audience_label }}</span></summary>
+      <form method="post" action="{{ url_for('document.access', document_id=d.id) }}">{{ csrf() }}
+        {% for key, text in audiences.items() %}<label class="check"><input type="radio" name="audience" value="{{ key }}"{{ ' checked' if key == d.audience }}> <span>{{ text }}</span></label>{% endfor %}
+        <div class="doc__people">{% for s in signers.get(d.listing_id, []) %}<label class="check"><input type="checkbox" name="people" value="{{ s.user_id }}"{{ ' checked' if s.user_id in chosen.get(d.id, ()) }}> <span translate="no">{{ s.full_name }}</span></label>{% else %}<p class="muted">Nobody has signed the NDA of this listing yet.</p>{% endfor %}</div>
+        <button class="btn btn--ghost btn--small" type="submit">Save access</button>
+      </form>
+    </details>
+  </div>
+  {% else %}<p class="muted">No documents yet.</p>{% endfor %}
+</section>
+{% if log %}
+<section class="panel">{{ panel_title('activity', 'Who opened what') }}
+  <div class="table-wrap"><table class="table"><thead><tr><th>Person</th><th>What happened</th><th>Document</th><th>Time</th></tr></thead>
+  <tbody>{% for e in log %}<tr><td translate="no">{{ e.actor_name or '-' }}</td><td><span class="{{ 'is-bad' if e.action == 'denied' }}">{{ e.label }}</span></td><td translate="no">{{ e.name }}</td><td class="muted">{{ e.created_at.strftime('%d %b, %H:%M') }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% elif not shared %}
+{% call empty('lock', 'No documents for you yet', 'Sign the NDA of a listing. The files its seller shares show up here.') %}<a class="btn btn--primary btn--small" href="{{ url_for('listing.index') }}">Browse listings</a>{% endcall %}
+{% endif %}
+{% endblock %}

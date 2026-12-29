@@ -49,6 +49,16 @@
     }
   }
 
+  /** Says that a file is too large before it is sent. The server checks again. */
+  document.querySelectorAll("form[data-max-bytes]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const file = form.elements.file.files[0];
+      if (!file || file.size <= Number(form.dataset.maxBytes)) return;
+      event.preventDefault();
+      Toast.show("The file is too large. The limit is 5 MB.", "error");
+    });
+  });
+
   const log = document.getElementById("chat-log");
   if (log) new Chat(log, document.getElementById("chat-form"));
 })();

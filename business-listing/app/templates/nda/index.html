@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, empty with context %}
+{% block title %}NDAs{% endblock %}
+{% block content %}
+{{ page_head('NDAs', 'Confidentiality agreements you signed, and those buyers signed for your listings.') }}
+{% if not signed and not received %}
+{{ empty('pen', 'No agreements yet', 'Open a listing and sign its NDA to see confidential documents.') }}
+{% endif %}
+{% if signed %}
+<section class="panel">{{ panel_title('pen', 'Signed by you') }}
+  {% for n in signed %}<div class="row-line"><div><strong><a href="{{ url_for('nda.show', listing_id=n.listing_id) }}" translate="no">{{ n.title }}</a></strong><span class="muted" translate="no">{{ n.seller_name }}</span></div><time class="muted">{{ n.signed_at.strftime('%d %b %Y, %H:%M') }}</time></div>{% endfor %}
+</section>
+{% endif %}
+{% if received %}
+<section class="panel">{{ panel_title('shield', 'Signed for your listings') }}
+  {% for n in received %}<div class="row-line"><div><strong translate="no">{{ n.signature }}{% if n.company %}, {{ n.company }}{% endif %}</strong><span class="muted" translate="no">{{ n.title }}</span></div><time class="muted">{{ n.signed_at.strftime('%d %b %Y, %H:%M') }}</time></div>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

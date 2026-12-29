@@ -150,6 +150,15 @@ class Validator:
         return errors
 
     @classmethod
+    def nda(cls, data, full_name):
+        errors = {}
+        if " ".join(cls._text(data, "signature").split()).casefold() != " ".join(full_name.split()).casefold():
+            errors["signature"] = "Type your name exactly as it is in your profile."
+        if data.get("agree") != "1":
+            errors["agree"] = "Tick the box to accept the agreement."
+        return errors
+
+    @classmethod
     def offer(cls, data):
         errors = {}
         cls._number(errors, data, "offer", 1)
