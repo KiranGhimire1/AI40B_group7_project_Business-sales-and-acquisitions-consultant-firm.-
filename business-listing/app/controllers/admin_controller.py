@@ -3,7 +3,8 @@ import math
 from flask import abort, flash, g, redirect, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import ActivityLog, ContactMessage, Listing, Notification, User
+from app.models import ActivityLog, BuyerPreference, ContactMessage, Listing, Notification, User
+from app.models.services import BuyerMatcher
 
 
 class AdminController(BaseController):
@@ -61,5 +62,9 @@ class AdminController(BaseController):
         Notification.send(listing.seller_id, "listing", "Your listing is approved" if approve
                           else "Your listing was not approved", url_for("listing.show", listing_id=listing.id),
                           listing.title)
+        if approve and listing.status == "active":
+            for wish, _ in BuyerMatcher.buyers_for(listing, BuyerPreference.others(listing.seller_id)):
+                Notification.send(wish.user_id, "match", "A new business suits you",
+                                  url_for("listing.show", listing_id=listing.id), listing.title)
         flash("Listing approved." if approve else "Listing rejected.", "success")
         return redirect(url_for("admin.listings"))

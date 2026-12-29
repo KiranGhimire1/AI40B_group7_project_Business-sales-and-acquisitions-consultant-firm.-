@@ -137,6 +137,19 @@ class Validator:
         return errors
 
     @classmethod
+    def buyer_preference(cls, data):
+        errors = {}
+        if len(cls._text(data, "locations")) > 200:
+            errors["locations"] = "Keep it under 200 characters."
+        low = cls._number(errors, data, "min_price", required=False)
+        high = cls._number(errors, data, "max_price", required=False)
+        if low is not None and high is not None and low > high:
+            errors["max_price"] = "The highest price must be above the lowest."
+        cls._number(errors, data, "min_revenue", required=False)
+        cls._number(errors, data, "min_ebitda", required=False)
+        return errors
+
+    @classmethod
     def reply(cls, data):
         errors = {}
         cls._length(errors, data, "body", 1, 1000, "Write a message of up to 1,000 characters.")

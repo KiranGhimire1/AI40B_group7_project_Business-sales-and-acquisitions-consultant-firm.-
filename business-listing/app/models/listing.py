@@ -236,6 +236,13 @@ class Listing(BaseModel):
         return [cls.from_row(r) for r in rows]
 
     @classmethod
+    def open_to(cls, buyer_id):
+        """Every listing this person could buy."""
+        rows = cls._db().fetch_all(
+            f"SELECT * FROM {cls.VIEW} WHERE status = 'active' AND {cls.PUBLIC} AND seller_id <> %s", (buyer_id,))
+        return [cls.from_row(r) for r in rows]
+
+    @classmethod
     def similar(cls, listing, limit=3):
         rows = cls._db().fetch_all(
             f"SELECT * FROM {cls.VIEW} WHERE category_id = %s AND id <> %s AND status = 'active' "
