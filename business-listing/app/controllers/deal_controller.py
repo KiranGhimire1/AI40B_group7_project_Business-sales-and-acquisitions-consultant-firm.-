@@ -1,7 +1,7 @@
 from flask import abort, flash, g, redirect, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import ActivityLog, Deal, DiligenceItem, Listing, MessageThread, Notification
+from app.models import ActivityLog, Deal, DiligenceItem, Listing, MessageThread, Notification, Payment
 from app.models.deal import DealError
 from app.models.utils.validators import Validator
 
@@ -26,7 +26,9 @@ class DealController(BaseController):
     def show(self, deal_id):
         deal = self._load(deal_id)
         checked = DiligenceItem.progress(deal.id) if deal.has_checklist else None
-        return self._render("deals/show.html", deal=deal, checked=checked, path=Deal.PATH,
+        bill = Payment.deal_bill(deal)
+        return self._render("deals/show.html", deal=deal, checked=checked, path=Deal.PATH, bill=bill,
+                            advance=bill and Payment.paid_for(bill),
                             thread_id=MessageThread.about(deal.listing_id, deal.buyer_id), side=deal.side_of(g.user.id),
                             steps=deal.steps_for(g.user.id), events=deal.events())
 

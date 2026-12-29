@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}{{ listing.title }}{% endblock %}
+{% block head %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ listing.title }}, {{ listing.location }}">
+  <meta property="og:description" content="{{ listing.summary }}">
+{% endblock %}
+{% block content %}
+<article class="panel teaser">
+  <p class="detail-head__pills"><span class="pill pill--blue">{{ listing.category_name }}</span> <span class="pill">{{ listing.status_label }}</span> <span class="pill pill--green">{{ icon('shield') }} {{ listing.check_label }}</span></p>
+  <h1 translate="no">{{ listing.title }}</h1>
+  <p class="listing-card__loc" translate="no">{{ icon('pin') }} {{ listing.location }}</p>
+  <p class="lead" translate="no">{{ listing.summary }}</p>
+  <div class="metrics-grid"><div><span>Asking price</span><strong class="is-price">{{ listing.asking_price|money_full }}</strong></div><div><span>Established</span><strong>{{ listing.year_established }}</strong></div><div><span>Employees</span><strong>{{ listing.employees }}</strong></div></div>
+  <p class="muted">{{ icon('lock') }} <span>{{ 'The full listing shows revenue and profit, and lets you write to the seller.' if current_user else 'Log in to see revenue and profit, and to write to the seller.' }}</span></p>
+  <a class="btn btn--primary" href="{{ url_for('listing.show', listing_id=listing.id) if current_user else url_for('auth.login', next=url_for('listing.show', listing_id=listing.id)) }}">Open the full listing</a>
+  {% if not current_user %}<a class="btn btn--ghost" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}
+</article>
+{% endblock %}

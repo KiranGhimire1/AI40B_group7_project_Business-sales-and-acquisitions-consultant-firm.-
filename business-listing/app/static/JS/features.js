@@ -76,6 +76,21 @@
     });
   });
 
+  document.querySelectorAll("[data-print]").forEach((button) => button.addEventListener("click", () => window.print()));
+
+  /** Copies a link. Browsers only allow navigator.clipboard on https and localhost, so there is a second way. */
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const field = document.getElementById(button.dataset.copy);
+      field.select();
+      try { await navigator.clipboard.writeText(field.value); }
+      catch (error) {
+        if (!document.execCommand("copy")) return Toast.show("Press Ctrl and C to copy the link.", "info");
+      }
+      Toast.show("Link copied.", "success");
+    });
+  });
+
   const log = document.getElementById("chat-log");
   if (log) new Chat(log, document.getElementById("chat-form"));
 })();

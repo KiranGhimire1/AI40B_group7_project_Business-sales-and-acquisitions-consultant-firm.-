@@ -25,6 +25,7 @@
 </section>
 
 <nav class="tools" aria-label="For this deal">
+  {% if bill and (advance or side == 'buyer') %}<a class="panel" href="{{ url_for('payment.show', payment_id=advance.id) if advance else url_for('payment.for_deal', deal_id=deal.id) }}"><span class="tile">{{ icon('cash') }}</span><span><strong>{{ 'Advance paid' if advance else 'Pay the advance' }}</strong><small>{{ bill.amount|money_full }}</small></span></a>{% endif %}
   {% if deal.has_checklist %}<a class="panel" href="{{ url_for('checklist.show', deal_id=deal.id) }}"><span class="tile">{{ icon('check') }}</span><span><strong>Checklist</strong><small>{% if checked[1] %}{{ checked[0] }} / {{ checked[1] }}{% else %}Not started yet{% endif %}</small></span></a>{% endif %}
   <a class="panel" href="{{ url_for('document.index') }}"><span class="tile">{{ icon('lock') }}</span><span><strong>Documents</strong><small>Encrypted files</small></span></a>
   <a class="panel" href="{{ url_for('calendar.new') }}"><span class="tile">{{ icon('calendar') }}</span><span><strong>Plan a meeting</strong><small>In the calendar</small></span></a>

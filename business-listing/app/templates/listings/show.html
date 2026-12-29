@@ -70,6 +70,10 @@
         <a class="btn btn--primary btn--block" href="{{ url_for('auth.login', next=request.path) }}">Log in to contact the seller</a>
       {% endif %}
     </section>
+    {% if listing.is_public %}{% set link = url_for('share.show', listing_id=listing.id, _external=True) %}
+    <section class="panel"><h2>Share</h2><p class="muted">The page behind this link leaves out revenue and profit.</p>
+      <div class="share"><input class="input" id="share-link" value="{{ link }}" readonly aria-label="Link to this business"><button class="btn btn--ghost btn--small" type="button" data-copy="share-link">Copy</button></div>
+      <a class="btn btn--ghost btn--block" href="https://wa.me/?text={{ (listing.title ~ ': ' ~ link)|urlencode }}" target="_blank" rel="noopener noreferrer">{{ icon('share') }} Send with WhatsApp</a></section>{% endif %}
     {% if listing.is_owned_by(current_user) %}
     <section class="panel"><h2>Confidential documents</h2><p class="muted">Buyers sign an NDA before they can open them.</p>
       <a class="btn btn--ghost btn--block" href="{{ url_for('document.index') }}">Manage documents</a></section>

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from flask import abort, flash, g, redirect, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import Consultant, Meeting, Notification, User
+from app.models import Consultant, Meeting, Notification, Payment, User
 from app.models.utils.clock import nepal_now
 from app.models.utils.validators import Validator
 
@@ -107,8 +107,10 @@ class CalendarController(BaseController):
                               f"{meeting.title}, {meeting.start_at:%d %b %Y %H:%M}")
 
     def _show(self, meeting, form, errors, status=200):
+        is_owner = meeting.owner_id == g.user.id
+        bills = [(bill, Payment.paid_for(bill)) for bill in Payment.meeting_bills(meeting)] if is_owner else []
         return self._render("calendar/show.html", meeting=meeting, people=meeting.people(), form=form, errors=errors,
-                            lengths=Meeting.LENGTHS, is_owner=meeting.owner_id == g.user.id), status
+                            lengths=Meeting.LENGTHS, is_owner=is_owner, bills=bills), status
 
     def show(self, meeting_id):
         meeting = self._load(meeting_id)

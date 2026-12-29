@@ -14,12 +14,16 @@ from app.controllers.message_controller import MessageController
 from app.controllers.nda_controller import NdaController
 from app.controllers.notification_controller import NotificationController
 from app.controllers.overview_controller import OverviewController
+from app.controllers.payment_controller import PaymentController
 from app.controllers.profile_controller import ProfileController
 from app.controllers.records_controller import RecordsController
+from app.controllers.report_controller import ReportController
+from app.controllers.share_controller import ShareController
 from app.controllers.support_controller import SupportController
 from app.controllers.voice_controller import VoiceController
 
 __all__ = ["AdminController", "AuthController", "BusinessController", "CalendarController", "ChecklistController",
            "ConsultantController", "DashboardController", "DealController", "DocumentController", "HomeController",
            "ListingController", "MatchController", "MessageController", "NdaController", "NotificationController",
-           "OverviewController", "ProfileController", "RecordsController", "SupportController", "VoiceController"]
+           "OverviewController", "PaymentController", "ProfileController", "RecordsController", "ReportController",
+           "ShareController", "SupportController", "VoiceController"]

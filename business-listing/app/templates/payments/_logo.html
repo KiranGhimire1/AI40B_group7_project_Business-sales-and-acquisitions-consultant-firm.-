@@ -1,0 +1,1 @@
+{% macro wallet(method, label) %}<span class="wallet"><img src="{{ url_for('static', filename='images/payments/' ~ {'esewa': 'esewa.svg', 'khalti': 'khalti.png'}[method]) }}" alt="{{ label }}" height="26"></span>{% endmacro %}

@@ -20,6 +20,7 @@ from app.models.message_thread import MessageThread
 from app.models.nda_signature import NdaSignature
 from app.models.notification import Notification
 from app.models.password_reset import PasswordReset
+from app.models.payment import Payment
 from app.models.product import Product
 from app.models.revenue_stream import RevenueStream
 from app.models.sale import Sale
@@ -32,5 +33,5 @@ from app.models.watchlist import WatchlistItem
 __all__ = ["ActivityLog", "AdSpend", "Benchmark", "Business", "BuyerPreference", "Category", "Consultant",
            "ConsultantReview", "ContactMessage", "Deal", "DiligenceItem", "Document", "DocumentLog",
            "EmailCampaign", "FinancialRecord", "Inquiry", "Listing", "Meeting", "MessageThread", "NdaSignature",
-           "Notification", "PasswordReset", "Product", "RevenueStream", "Sale", "StoreReview", "SupportTicket",
-           "TipAction", "User", "WatchlistItem"]
+           "Notification", "PasswordReset", "Payment", "Product", "RevenueStream", "Sale", "StoreReview",
+           "SupportTicket", "TipAction", "User", "WatchlistItem"]

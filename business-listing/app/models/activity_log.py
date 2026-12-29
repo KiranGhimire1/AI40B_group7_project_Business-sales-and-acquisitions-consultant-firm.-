@@ -23,6 +23,7 @@ class ActivityLog(BaseModel):
         "listing_reject": "Rejected a listing",
         "offer_made": "Made an offer",
         "deal_moved": "Moved a deal",
+        "payment_made": "Made a test payment",
         "nda_signed": "Signed an NDA",
         "document_upload": "Uploaded a document",
         "document_delete": "Deleted a document",

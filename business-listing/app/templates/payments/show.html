@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+{% set paid = payment.status == 'paid' %}
+<section class="panel bill bill--result">
+  <span class="tile tile--{{ 'ok' if paid else 'bad' }}">{{ icon('check' if paid else 'x') }}</span>
+  <h1>{{ {'paid': 'Payment complete', 'failed': 'The payment did not go through'}.get(payment.status, 'This payment is not finished') }}</h1>
+  <p class="bill__amount">{{ payment.amount|money_full }}</p>
+  <dl class="facts"><dt>For</dt><dd translate="no">{{ payment.title }}</dd><dt>From</dt><dd translate="no">{{ payment.payer_name }}</dd><dt>To</dt><dd translate="no">{{ payment.payee_name }}</dd>
+    <dt>Wallet</dt><dd>{{ payment.method_label }}</dd><dt>Reference</dt><dd translate="no">{{ payment.reference }}</dd>{% if paid %}<dt>Paid on</dt><dd>{{ payment.paid_at.strftime('%d %b %Y, %H:%M') }}</dd>{% endif %}</dl>
+  <p class="muted">Test payment. No real money moved.</p>
+  <div class="form-actions no-print">{% if paid %}<button class="btn btn--ghost" type="button" data-print>Print</button>{% elif again and payment.payer_id == current_user.id %}<a class="btn btn--primary" href="{{ again }}">Try again</a>{% endif %}<a class="btn btn--ghost" href="{{ url_for('payment.index') }}">All payments</a></div>
+</section>
+{% endblock %}

@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from tests.live import LiveCase
 
-SKIP = {"static", "dashboard.data"}  # answers 404 without a business
+SKIP = {"static", "dashboard.data", "report.download"}  # answers 404 without a business
 
 
 class PagesTest(LiveCase):
