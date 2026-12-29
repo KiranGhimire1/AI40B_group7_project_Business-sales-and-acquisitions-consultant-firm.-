@@ -9,15 +9,18 @@
   Qwen3.5-4B                                    holds an everyday conversation (Alibaba)
   Qwen3.5-2B                                    does that instead on a computer with less than 8 GB of memory
 
-The files are too big for Git, so each computer fetches its own copy. The app works without them, only
+The files are too big for Git, so each computer fetches its own copy. run.bat offers to do that on the first
+start (--if-missing). A download that was cut off goes on where it stopped. The app works without them, only
 simpler: stock advice uses simple maths, English questions go by their words, there is no
 microphone, and the assistant only talks about the business.
 """
 import hashlib
 import json
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import quote
 
@@ -42,12 +45,28 @@ class Model:
     """A model on Hugging Face at one fixed version, and the files we need from it."""
 
     PART = 4 * 1024 * 1024  # bytes read at a time
+    BIG = 50 * 1024 * 1024  # bytes from which a file shows how far it is
+    ATTEMPTS, PAUSE = 5, 3  # seconds between two attempts
 
     def __init__(self, folder, name, version, wanted):
         self.folder = folder
         self.__name = name
         self.__version = version
         self.__wanted = wanted
+
+    @property
+    def __mark(self):
+        return self.folder / f"{self.__version}.complete"
+
+    @property
+    def is_complete(self):
+        """Known without the internet: the mark is only made after every file was checked."""
+        return self.__mark.exists()
+
+    def get(self):
+        with ThreadPoolExecutor(8) as workers:
+            list(workers.map(self.fetch, self.files()))
+        self.__mark.touch()
 
     def files(self):
         """[(name, size, fingerprint)] as published for this version."""
@@ -81,16 +100,42 @@ class Model:
             return
         path.parent.mkdir(parents=True, exist_ok=True)
         unchecked = path.with_name(path.name + ".part")
-        try:
-            with urllib.request.urlopen(f"{SITE}/{self.__name}/resolve/{self.__version}/{quote(name)}", timeout=100) as reply:
-                with unchecked.open("wb") as out:
-                    while part := reply.read(self.PART):
-                        out.write(part)
-            if not self.__is_genuine(unchecked, size, fingerprint):
-                raise OSError(f"{name} is not the file that was published, so it was not saved")
-            unchecked.replace(path)
-        finally:
-            unchecked.unlink(missing_ok=True)
+        for attempt in range(1, self.ATTEMPTS + 1):
+            try:
+                self.__receive(name, size, unchecked)
+                break
+            except (OSError, HTTPException) as error:
+                if attempt == self.ATTEMPTS:
+                    raise OSError(f"{name}: {error}") from error
+                time.sleep(self.PAUSE)
+        if not self.__is_genuine(unchecked, size, fingerprint):
+            unchecked.unlink()
+            raise OSError(f"{name} is not the file that was published, so it was not saved")
+        unchecked.replace(path)
+
+    def __receive(self, name, size, unchecked):
+        """Adds what is still missing to the unchecked file. It stays there when the connection stops."""
+        done = unchecked.stat().st_size if unchecked.exists() else 0
+        if done > size:
+            unchecked.unlink()
+            done = 0
+        if done == size and done:
+            return
+        request = urllib.request.Request(f"{SITE}/{self.__name}/resolve/{self.__version}/{quote(name)}",
+                                         headers={"Range": f"bytes={done}-"} if done else {})
+        with urllib.request.urlopen(request, timeout=100) as reply:
+            if reply.status != 206:  # the site sends the file from the start
+                done = 0
+            shown = done * 20 // size if size else 0
+            with unchecked.open("ab" if done else "wb") as out:
+                while part := reply.read(self.PART):
+                    out.write(part)
+                    done += len(part)
+                    if size >= self.BIG and done * 20 // size > shown:
+                        shown = done * 20 // size
+                        print(f"  {name}: {shown * 5}%", flush=True)
+        if done < size:
+            raise OSError("the connection stopped")
 
 
 def speaking_files(name):
@@ -123,17 +168,28 @@ BIG_CHAT = Model(BIG_CHAT_FILE.parent, "unsloth/Qwen3.5-4B-GGUF", "e87f176479d08
                  lambda name: name == BIG_CHAT_FILE.name)
 
 
-def main():
+def wants_them():
+    print("\nThe AI models are not complete on this computer. They give the assistant its chat, voice and Nepali.\n"
+          "Downloading them takes about 3.7 GB, once. Without them the app starts, but the assistant is simpler.")
     try:
-        for model in (*MODELS, BIG_CHAT if GraphicsCard.computer_memory() >= BIG_CHAT_MEMORY else SMALL_CHAT):
+        return input("Download them now? [Y/n] ").strip().lower() in ("", "y", "yes")
+    except EOFError:  # nobody is there to answer
+        return False
+
+
+def main(options=()):
+    models = (*MODELS, BIG_CHAT if GraphicsCard.computer_memory() >= BIG_CHAT_MEMORY else SMALL_CHAT)
+    if "--if-missing" in options and (all(model.is_complete for model in models) or not wants_them()):
+        return 0
+    try:
+        for model in models:
             print(f"{model.folder.name}...", flush=True)
-            with ThreadPoolExecutor(8) as workers:
-                list(workers.map(model.fetch, model.files()))
-    except OSError as error:
-        return f"The download failed: {error}"
+            model.get()
+    except (OSError, HTTPException) as error:
+        return f"The download stopped: {error}\nStart it again to go on where it stopped."
     print("Done. Restart the app to use the models.")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
