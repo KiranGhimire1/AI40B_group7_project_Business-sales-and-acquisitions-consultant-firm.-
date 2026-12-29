@@ -17,7 +17,7 @@
 {% else %}
 <section class="val-hero">
   <div class="val-hero__main">
-    <p class="val-hero__label">Enterprise Valuation &bull; {{ data.business.name }}</p>
+    <p class="val-hero__label"><span>Enterprise Valuation</span> &bull; <span translate="no">{{ data.business.name }}</span></p>
     <div class="val-hero__value-row">
       <span class="val-hero__value" data-bind="valuation">{{ data.valuation|money }}</span>
       {% if data.valuation_change_pct is not none %}
@@ -77,7 +77,7 @@
         <ul class="adjustments" id="adjustments"></ul>
       </div>
       <div class="chart-card">
-        <div class="chart-card__head"><h3>Benchmark Comparison</h3><span class="muted">vs {{ data.business.category }}</span></div>
+        <div class="chart-card__head"><h3>Benchmark Comparison</h3><span class="muted"><span>compared with</span> <span>{{ data.business.category }}</span></span></div>
         <table class="bench-table">
           <thead><tr><th>Metric</th><th>Yours</th><th>Industry</th><th></th></tr></thead>
           <tbody id="benchmark-rows"></tbody>

@@ -1,0 +1,9 @@
+{# Dark or light, English or Nepali. Each is a small form, so it also works without JavaScript. #}
+{% from 'partials/_icons.html' import icon %}
+{% set here = request.full_path if request.method == 'GET' else url_for('home.index') %}
+<div class="prefs">
+  <form method="post" action="{{ url_for('preference.save') }}" data-theme-form><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="theme" value="{{ 'dark' if theme == 'light' else 'light' }}">
+    <button type="submit" aria-label="Dark or light" title="Dark or light"><span class="to-light">{{ icon('sun') }}</span><span class="to-dark">{{ icon('moon') }}</span></button></form>
+  {% if with_language %}<form method="post" action="{{ url_for('preference.save') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="next" value="{{ here }}"><input type="hidden" name="lang" value="{{ 'en' if lang == 'ne' else 'ne' }}">
+    <button type="submit" translate="no" aria-label="{{ 'English' if lang == 'ne' else 'नेपाली' }}" title="{{ 'English' if lang == 'ne' else 'नेपाली' }}">{{ 'EN' if lang == 'ne' else 'ने' }}</button></form>{% endif %}
+</div>

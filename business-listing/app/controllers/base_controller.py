@@ -8,6 +8,14 @@ from flask import abort, g, jsonify, redirect, render_template, request, session
 class BaseController:
     """Parent of every controller: shares the sign-in, CSRF and JSON helpers. The addresses are in app/routes."""
 
+    CHOICES = {"theme": ("dark", "light"), "lang": ("en", "ne")}  # the first one is the default
+
+    @classmethod
+    def preferences(cls):
+        """{"theme": ..., "lang": ...} of this visitor. They are cookies, so they also work before the sign-in."""
+        return {name: request.cookies.get(name) if request.cookies.get(name) in choices else choices[0]
+                for name, choices in cls.CHOICES.items()}
+
     # ---------- rendering / responses ----------
     @staticmethod
     def _render(template, **context):
@@ -50,6 +58,13 @@ class BaseController:
         return value if math.isfinite(value) else None  # "nan" and "inf" are not prices
 
     # ---------- security ----------
+    @staticmethod
+    def _safe_path(target):
+        """The address when it is one of ours, else None. Nobody can send people to another site with it."""
+        is_local = (target.startswith("/") and not target.startswith("//") and "\\" not in target
+                    and target.isprintable())
+        return target if is_local else None
+
     @staticmethod
     def _verify_csrf():
         sent = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")

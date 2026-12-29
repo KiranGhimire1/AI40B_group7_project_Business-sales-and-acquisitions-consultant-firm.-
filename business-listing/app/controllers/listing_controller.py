@@ -179,7 +179,7 @@ class ListingController(BaseController):
         Notification.send(listing.seller_id, "message", "You have a new message",
                           url_for("message.show", thread_id=thread_id), f"{g.user.full_name}: {listing.title}")
         ActivityLog.record(g.user.id, "inquiry_sent", self._client_ip(), listing.title)
-        return self._ok(message=f"Message sent to {listing.seller_name}.")
+        return self._ok(message="Message sent to the seller.")
 
     # ---------- personal lists ----------
     def mine(self):

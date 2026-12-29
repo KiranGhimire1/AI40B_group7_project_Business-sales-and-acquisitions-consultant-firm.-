@@ -5,7 +5,7 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const TOP = 14, BOTTOM = 30, LEFT = 66, RIGHT = 12;
-  const COLORS = { revenue: "#ffb454", profit: "#7fe3d4" };
+  const COLORS = { revenue: "var(--main)", profit: "var(--second)" };
 
   // Charts draw themselves once they are on the screen (.is-seen in dashboard.css).
   function drawWhenSeen(el) {
@@ -80,13 +80,13 @@
       this.root.setAttribute("aria-label", this.label);
       for (let i = 0; i <= 4; i++) {
         const value = (this.max * i) / 4;
-        this.svg("line", { x1: LEFT, x2: this.width - RIGHT, y1: this.y(value), y2: this.y(value), stroke: "rgba(255,255,255,.12)" });
-        this.svg("text", { x: LEFT - 10, y: this.y(value) + 4, "text-anchor": "end", "font-size": 12, fill: "#cdd8d7" }, LineChart.money(value));
+        this.svg("line", { x1: LEFT, x2: this.width - RIGHT, y1: this.y(value), y2: this.y(value), stroke: "rgb(var(--on) / .12)" });
+        this.svg("text", { x: LEFT - 10, y: this.y(value) + 4, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, LineChart.money(value));
       }
       const last = this.points.length - 1, every = Math.ceil(this.points.length / Math.max(this.width / 95, 2));
       this.points.forEach((p, i) => {
         if ((last - i) % every) return;
-        this.svg("text", { x: this.x(i), y: this.height - 8, "text-anchor": i === last ? "end" : "middle", "font-size": 12, fill: "#cdd8d7" }, LineChart.day(p.to));
+        this.svg("text", { x: this.x(i), y: this.height - 8, "text-anchor": i === last ? "end" : "middle", "font-size": 12, fill: "var(--muted)" }, LineChart.day(p.to));
       });
       this.lines.forEach(([key, , color]) => {
         const at = (i, value) => `${this.x(i).toFixed(1)},${this.y(value).toFixed(1)}`;
@@ -95,8 +95,8 @@
         if (key === "revenue") this.svg("path", { d: `${d}L${this.x(this.known - 1)},${this.y(0)}L${this.x(0)},${this.y(0)}Z`, fill: color, opacity: 0.1, class: "appear" });
         this.svg("path", { d, class: "trace", pathLength: 1, "stroke-dasharray": 1, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" });
       });
-      this.guide = this.svg("line", { y1: TOP, y2: this.height - BOTTOM, stroke: "rgba(255,255,255,.45)", visibility: "hidden" });
-      this.dots = this.lines.map(([, , color]) => this.svg("circle", { r: 5, fill: color, stroke: "#12262b", "stroke-width": 2, visibility: "hidden" }));
+      this.guide = this.svg("line", { y1: TOP, y2: this.height - BOTTOM, stroke: "rgb(var(--on) / .45)", visibility: "hidden" });
+      this.dots = this.lines.map(([, , color]) => this.svg("circle", { r: 5, fill: color, stroke: "var(--deep)", "stroke-width": 2, visibility: "hidden" }));
       this.tip = document.createElement("div");
       this.tip.className = "sales-chart__tip";
       this.tip.hidden = true;

@@ -79,7 +79,6 @@ const NEPALI = {
 };
 
 class Translator {
-  static STORAGE_KEY = 'bizz-lang';
   static NEPALI_DIGITS = '०१२३४५६७८९';
 
   #lang = 'en';
@@ -131,17 +130,16 @@ class Translator {
     dispatchEvent(new Event('langchange'));
   }
 
-  /** English first, unless this visitor chose Nepali before or the link says ?lang=ne */
+  /** English first, unless this visitor chose Nepali before (the lang cookie, see base_controller.py) or the link says ?lang=ne */
   start() {
-    this.set(new URLSearchParams(location.search).get('lang') || this.#saved() || 'en', false);
+    this.set(new URLSearchParams(location.search).get('lang') || document.documentElement.lang, false);
   }
 
   /** Keys that still need a Nepali translation (used when testing). */
   missing() { return Object.keys(this.#english).filter((key) => !NEPALI[key]); }
 
-  #save() { try { localStorage.setItem(Translator.STORAGE_KEY, this.#lang); } catch { /* private window */ } }
-
-  #saved() { try { return localStorage.getItem(Translator.STORAGE_KEY); } catch { return null; } }
+  /** The other pages read this cookie on the server. */
+  #save() { document.cookie = `lang=${this.#lang}; path=/; max-age=31536000; samesite=lax`; }
 }
 
 window.I18N = new Translator();

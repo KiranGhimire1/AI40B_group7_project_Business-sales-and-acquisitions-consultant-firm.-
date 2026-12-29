@@ -5,7 +5,7 @@
 
 {% block content %}
 <section class="ask" id="assistant">
-  <h1 class="ask__title">What do you want to know, {{ current_user.full_name.split()[0] }}?</h1>
+  <h1 class="ask__title"><span>What do you want to know,</span> <span translate="no">{{ current_user.full_name.split()[0] }}?</span></h1>
   <div class="panel ask__panel">
     <div class="ask__thread" id="ask-thread" role="log" aria-live="polite" aria-label="Your questions and answers" tabindex="0" hidden></div>
     <template id="ask-thinking">

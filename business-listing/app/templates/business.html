@@ -173,7 +173,7 @@
     <li>
       <span>{{ s.label }}</span>
       <strong>{{ s.amount|money }}</strong>
-      <form data-ajax-form data-confirm="Remove {{ s.label }}?" action="{{ url_for('business.delete_stream', stream_id=s.id) }}">
+      <form data-ajax-form data-confirm="Remove this stream?" action="{{ url_for('business.delete_stream', stream_id=s.id) }}">
         <button class="icon-btn" type="submit" title="Remove">{{ icon('trash') }}</button>
       </form>
     </li>

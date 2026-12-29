@@ -22,9 +22,9 @@
         <td data-label="Watchers">{{ l.watchers }}</td>
         <td class="table__actions">
           <a class="btn btn--ghost btn--small" href="{{ url_for('listing.edit', listing_id=l.id) }}">{{ icon('edit') }} Edit</a>
-          <form method="post" action="{{ url_for('listing.delete', listing_id=l.id) }}" data-confirm="Delete {{ l.title }}?">
+          <form method="post" action="{{ url_for('listing.delete', listing_id=l.id) }}" data-confirm="Delete this listing? This cannot be undone.">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button class="btn btn--danger btn--small" type="submit" aria-label="Delete {{ l.title }}">{{ icon('trash') }}</button>
+            <button class="btn btn--danger btn--small" type="submit" aria-label="Delete this listing">{{ icon('trash') }}</button>
           </form>
         </td>
       </tr>

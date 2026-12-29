@@ -13,6 +13,7 @@ import secrets
 import mysql.connector
 from flask import Flask, g, render_template, request, session, url_for
 
+from app.controllers.base_controller import BaseController
 from app.models.database import Database
 from app.models import Meeting, MessageThread, Notification, User
 from app.models.utils.formatting import Money
@@ -27,11 +28,13 @@ class Application:
 
     def __init__(self, config_class=None):
         # Loaded here, not above: the database setup also comes past this file, before .env exists.
+        from app.models.services import PageTranslator
         from app.routes import register_routes
         from config import Config
         self._app = Flask(__name__)
         self._app.config.from_object(config_class or Config)
         self._app.config["RUN_ID"] = secrets.token_hex(8)  # new at every start, see load_session_user
+        self._translator = PageTranslator()
         Database.initialize(self._app.config)
         register_routes(self._app)
         self._register_hooks()
@@ -75,6 +78,8 @@ class Application:
 
         @app.after_request
         def add_security_headers(resp):
+            if resp.mimetype == "text/html" and not resp.is_streamed and self._speaks_nepali():
+                resp.set_data(self._translator.page(resp.get_data(as_text=True)))
             if request.endpoint != "static":
                 # Back button after sign-out must not show a cached private page.
                 resp.headers["Cache-Control"] = "no-store, max-age=0"
@@ -89,6 +94,11 @@ class Application:
             resp.headers["Permissions-Policy"] = f"camera=(), microphone={microphone}, geolocation=()"
             resp.headers["Content-Security-Policy"] = self._content_policy()
             return resp
+
+    @staticmethod
+    def _speaks_nepali():
+        """The landing page has Nepali of its own (static/JS/landing/i18n.js)."""
+        return BaseController.preferences()["lang"] == "ne" and request.endpoint != "home.index"
 
     @staticmethod
     def _script_nonce():
@@ -156,6 +166,7 @@ class Application:
                 "current_user": getattr(g, "user", None),
                 "image_url": image_url,
                 "script_nonce": self._script_nonce(),
+                **BaseController.preferences(),
             }
 
         app.add_template_filter(Money.short, "money")

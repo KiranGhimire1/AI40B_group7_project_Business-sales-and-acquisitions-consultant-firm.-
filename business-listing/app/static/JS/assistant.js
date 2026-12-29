@@ -56,6 +56,7 @@
       this.input.value = "";
       this.send.disabled = true;
       const said = this.add(AssistantChat.element("div", "said", question));
+      said.translate = false;
       const reply = this.add(this.thinking.content.firstElementChild.cloneNode(true));
       this.show(said);
 
