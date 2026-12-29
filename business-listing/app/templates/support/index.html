@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, field, area, choose, csrf with context %}
+{% block title %}Support{% endblock %}
+{% set colour = {'open': 'amber', 'answered': 'green', 'closed': 'gray'} %}
+{% block content %}
+{{ page_head('Support', 'Ask us anything about your account, listings, deals or payments.') }}
+{% if tickets %}
+<section class="panel">{{ panel_title('help', 'Your questions') }}
+  {% for t in tickets %}<div class="row-line"><div><strong><a href="{{ url_for('support.show', ticket_id=t.id) }}" translate="no">{{ t.subject }}</a></strong><span class="muted"><span>{{ t.category_label }}</span>, {{ t.updated_at.strftime('%d %b %Y') }}</span></div><span class="pill pill--{{ colour[t.status] }}">{{ t.status_label }}</span></div>{% endfor %}
+</section>
+{% endif %}
+<form class="panel" method="post" novalidate>{{ csrf() }}
+  {{ panel_title('edit', 'Ask a question') }}
+  <div class="form-grid">
+    {{ field('subject', 'Subject', form.subject, error=errors.get('subject', ''), extra='maxlength=120') }}
+    {{ choose('category', 'What is it about?', categories.items(), form.category, errors.get('category', '')) }}
+  </div>
+  {{ area('body', 'Your question', form.body, 6, 2000, errors.get('body', '')) }}
+  <button class="btn btn--primary" type="submit">Send</button>
+</form>
+{% endblock %}

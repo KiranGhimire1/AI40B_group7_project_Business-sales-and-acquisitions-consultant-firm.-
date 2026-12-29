@@ -4,8 +4,8 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const COLORS = {
-    main: "#ffb454", second: "#7fe3d4", ink: "#f6f8f7", quiet: "rgba(255,255,255,.14)", grid: "rgba(255,255,255,.14)",
-    muted: "#cdd8d7", good: "#7ee2a8", bad: "#ff9a92",
+    main: "var(--main)", second: "var(--second)", ink: "var(--ink)", quiet: "rgb(var(--on) / .14)", grid: "rgb(var(--on) / .14)",
+    muted: "var(--muted)", good: "var(--ok)", bad: "var(--danger)",
   };
 
   // ---------- formatting helpers ----------

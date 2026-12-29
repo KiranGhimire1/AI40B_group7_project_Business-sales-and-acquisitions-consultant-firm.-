@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 
 
 class Validator:
@@ -71,6 +71,13 @@ class Validator:
         return errors
 
     @classmethod
+    def new_password(cls, data):
+        errors = cls._password_errors(data.get("password", ""))
+        if data.get("password", "") != data.get("confirm_password", ""):
+            errors["confirm_password"] = "Passwords do not match."
+        return errors
+
+    @classmethod
     def profile(cls, data):
         errors = {}
         cls._length(errors, data, "full_name", 2, 80, "Enter your full name (2-80 characters).")
@@ -127,6 +134,105 @@ class Validator:
     def inquiry(cls, data):
         errors = {}
         cls._length(errors, data, "message", 10, 1000, "Write a message of 10-1000 characters.")
+        return errors
+
+    @classmethod
+    def buyer_preference(cls, data):
+        errors = {}
+        if len(cls._text(data, "locations")) > 200:
+            errors["locations"] = "Keep it under 200 characters."
+        low = cls._number(errors, data, "min_price", required=False)
+        high = cls._number(errors, data, "max_price", required=False)
+        if low is not None and high is not None and low > high:
+            errors["max_price"] = "The highest price must be above the lowest."
+        cls._number(errors, data, "min_revenue", required=False)
+        cls._number(errors, data, "min_ebitda", required=False)
+        return errors
+
+    @classmethod
+    def short_text(cls, data, key, high, message):
+        errors = {}
+        cls._length(errors, data, key, 1, high, message)
+        return errors
+
+    @classmethod
+    def ticket(cls, data, categories):
+        errors = {}
+        cls._length(errors, data, "subject", 3, 120, "Write a subject (3-120 characters).")
+        cls._length(errors, data, "body", 5, 2000, "Write your question (5-2,000 characters).")
+        if data.get("category") not in categories:
+            errors["category"] = "Choose what it is about."
+        return errors
+
+    @classmethod
+    def consultant(cls, data, skills):
+        errors = {}
+        cls._length(errors, data, "headline", 5, 120, "Say what you do in 5 to 120 characters.")
+        cls._length(errors, data, "about", 30, 1500, "Write 30 to 1,500 characters about yourself.")
+        cls._length(errors, data, "location", 2, 80, "Write your city.")
+        cls._length(errors, data, "languages", 0, 80, "Keep it under 80 characters.")
+        cls._number(errors, data, "years", 0, 70, whole=True)
+        cls._number(errors, data, "rate", 100, 1_000_000)
+        if not skills:
+            errors["skills"] = "Choose at least one skill."
+        return errors
+
+    @classmethod
+    def review(cls, data):
+        errors = {}
+        if data.get("stars") not in ("1", "2", "3", "4", "5"):
+            errors["stars"] = "Choose 1 to 5 stars."
+        cls._length(errors, data, "body", 10, 1000, "Write 10 to 1,000 characters.")
+        return errors
+
+    @classmethod
+    def meeting_time(cls, data, lengths, now):
+        """(start, errors). start is None when it is wrong."""
+        errors, start = {}, None
+        try:
+            start = datetime.fromisoformat(cls._text(data, "start")).replace(tzinfo=None, second=0, microsecond=0)
+        except ValueError:
+            errors["start"] = "Choose a date and a time."
+        else:
+            if start < now:
+                errors["start"] = "Choose a time that is not in the past."
+            elif start > now + timedelta(days=730):
+                errors["start"] = "Choose a day in the next two years."
+        if cls._text(data, "minutes") not in map(str, lengths):
+            errors["minutes"] = "Choose how long it takes."
+        return start, errors
+
+    @classmethod
+    def meeting(cls, data, lengths, reminders, now):
+        start, errors = cls.meeting_time(data, lengths, now)
+        cls._length(errors, data, "title", 2, 120, "Give the meeting a name (2-120 characters).")
+        cls._length(errors, data, "place", 0, 200, "Keep it under 200 characters.")
+        cls._length(errors, data, "notes", 0, 1000, "Keep it under 1,000 characters.")
+        if cls._text(data, "remind") not in map(str, reminders):
+            errors["remind"] = "Choose a reminder."
+        return start, errors
+
+    @classmethod
+    def nda(cls, data, full_name):
+        errors = {}
+        if " ".join(cls._text(data, "signature").split()).casefold() != " ".join(full_name.split()).casefold():
+            errors["signature"] = "Type your name exactly as it is in your profile."
+        if data.get("agree") != "1":
+            errors["agree"] = "Tick the box to accept the agreement."
+        return errors
+
+    @classmethod
+    def offer(cls, data):
+        errors = {}
+        cls._number(errors, data, "offer", 1)
+        if len(cls._text(data, "note")) > 500:
+            errors["note"] = "Keep it under 500 characters."
+        return errors
+
+    @classmethod
+    def reply(cls, data):
+        errors = {}
+        cls._length(errors, data, "body", 1, 1000, "Write a message of up to 1,000 characters.")
         return errors
 
     @classmethod

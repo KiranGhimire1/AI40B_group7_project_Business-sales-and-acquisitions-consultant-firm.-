@@ -53,7 +53,8 @@ class SecretKeyTest(unittest.TestCase):
 
 class WebSecurityTest(unittest.TestCase):
     PASSWORD = "Correct-1"
-    OPEN_PAGES = {"home.index", "home.about", "auth.login", "auth.register", "listing.index", "listing.search"}
+    OPEN_PAGES = {"home.index", "home.about", "auth.login", "auth.register", "listing.index", "listing.search",
+                  "auth.forgot", "auth.reset", "consultant.index"}
 
     def setUp(self):
         self.user = User(1, "Test User", "test@example.com", PasswordHasher.hash(self.PASSWORD))

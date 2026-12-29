@@ -8,7 +8,7 @@
 <span class="brand"><img src="{{ url_for('static', filename=file) }}" alt="{{ name }}"></span>
 {%- endmacro %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}" data-theme="{{ theme }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,6 +51,7 @@
       <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
       <button type="button" data-lang="ne" aria-pressed="false" aria-label="Nepali">NE</button>
     </div>
+    <div class="pill">{% include 'partials/_prefs.html' %}</div>
     <div class="pill auth">
       {% if current_user %}
       <a class="solid" href="{{ url_for('dashboard.index') }}" data-t="nav.dash">Dashboard</a>
@@ -304,6 +305,7 @@
 </section>
 </main>
 
+<script src="{{ url_for('static', filename='JS/theme.js') }}"></script>
 <script src="{{ url_for('static', filename='JS/landing/i18n.js') }}"></script>
 <script src="{{ url_for('static', filename='JS/elephant.js') }}"></script>
 <script src="{{ url_for('static', filename='JS/backdrop.js') }}"></script>

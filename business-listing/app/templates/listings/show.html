@@ -9,6 +9,7 @@
     <div class="detail-head__pills">
       <span class="pill pill--blue">{{ listing.category_name }}</span>
       <span class="pill pill--{{ 'green' if listing.status == 'active' else ('amber' if listing.status == 'under_offer' else 'gray') }}">{{ listing.status_label }}</span>
+      <span class="pill pill--{{ {'approved': 'green', 'pending': 'amber'}.get(listing.verification, 'red') }}">{% if listing.verification == 'approved' %}{{ icon('shield') }} {% endif %}{{ listing.check_label }}</span>
     </div>
     <h1>{{ listing.title }}</h1>
     <p class="listing-card__loc">{{ icon('pin') }} {{ listing.location }}</p>
@@ -17,6 +18,11 @@
           aria-pressed="{{ 'true' if listing.id in watched else 'false' }}">{{ icon('heart') }} <span>Watch</span></button>
 </div>
 
+{% if listing.is_owned_by(current_user) and listing.status != 'draft' and listing.verification != 'approved' %}
+<p class="alert alert--{{ 'error' if listing.verification == 'rejected' else 'info' }}">
+  {% if listing.verification == 'rejected' %}<strong>Not approved.</strong> <span translate="no">{{ listing.reject_reason }}</span> <span>Edit the listing to send it again.</span>
+  {% else %}Only you can see this listing until we have checked it.{% endif %}</p>
+{% endif %}
 <div class="detail-layout">
   <div class="detail-main">
     <section class="panel">
@@ -64,6 +70,27 @@
         <a class="btn btn--primary btn--block" href="{{ url_for('auth.login', next=request.path) }}">Log in to contact the seller</a>
       {% endif %}
     </section>
+    {% if listing.is_public %}{% set link = url_for('share.show', listing_id=listing.id, _external=True) %}
+    <section class="panel"><h2>Share</h2><p class="muted">The page behind this link leaves out revenue and profit.</p>
+      <div class="share"><input class="input" id="share-link" value="{{ link }}" readonly aria-label="Link to this business"><button class="btn btn--ghost btn--small" type="button" data-copy="share-link">Copy</button></div>
+      <a class="btn btn--ghost btn--block" href="https://wa.me/?text={{ (listing.title ~ ': ' ~ link)|urlencode }}" target="_blank" rel="noopener noreferrer">{{ icon('share') }} Send with WhatsApp</a></section>{% endif %}
+    {% if listing.is_owned_by(current_user) %}
+    <section class="panel"><h2>Confidential documents</h2><p class="muted">Buyers sign an NDA before they can open them.</p>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('document.index') }}">Manage documents</a></section>
+    {% elif current_user and listing.is_public %}
+    <section class="panel"><h2>Confidential documents</h2>
+      {% if signed %}<p class="muted">You signed the NDA for this business.</p><a class="btn btn--ghost btn--block" href="{{ url_for('document.index') }}">Open the documents</a>
+      {% else %}<p class="muted">Sign the seller’s NDA to see accounts, contracts and other private files.</p><a class="btn btn--ghost btn--block" href="{{ url_for('nda.show', listing_id=listing.id) }}">{{ icon('pen') }} Read and sign the NDA</a>{% endif %}</section>
+    {% if deal %}<section class="panel"><h2>Your offer</h2><p><strong>{{ deal.offer|money_full }}</strong> <span class="pill pill--blue">{{ deal.stage_label }}</span></p>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('deal.show', deal_id=deal.id) }}">Open the deal</a></section>
+    {% elif listing.status in ('active', 'under_offer') %}
+    <form class="panel" data-ajax-form action="{{ url_for('deal.offer', listing_id=listing.id) }}" novalidate>
+      <h2>Make an offer</h2>
+      <div class="field"><label for="offer">Your offer (Rs)</label><input id="offer" name="offer" type="number" min="1" value="{{ '%.0f'|format(listing.asking_price) }}"><small class="field__error"></small></div>
+      <div class="field"><label for="note">Note to the seller (optional)</label><textarea id="note" name="note" rows="3" maxlength="500"></textarea><small class="field__error"></small></div>
+      <button class="btn btn--primary btn--block" type="submit">Send offer</button>
+    </form>{% endif %}
+    {% endif %}
   </aside>
 </div>
 

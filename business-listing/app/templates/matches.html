@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, empty, field, csrf with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Matches{% endblock %}
+{% macro reasons(result) %}
+<ul class="reasons">{% for r in result.reasons %}<li class="is-{{ r.status }}">{{ icon('check' if r.status != 'miss' else 'clock') }}<span>{{ r.text }}</span> <b translate="no">{{ r.about }}</b></li>{% endfor %}</ul>
+{% endmacro %}
+{% macro score(value) %}<div class="score" style="--score: {{ value }}" role="img" aria-label="{{ value }}%"><b>{{ value }}%</b></div>{% endmacro %}
+{% block content %}
+{{ page_head('Matches', 'Say what you want to buy, and see which businesses suit you.') }}
+<form class="panel" method="post" action="{{ url_for('match.save') }}" novalidate>
+  {{ csrf() }}
+  {{ panel_title('filter', 'What are you looking for?', 'Leave out what does not matter to you. Sellers whose business suits you see your name and company.') }}
+  <fieldset class="chips"><legend>Industries</legend>
+    {% for c in categories %}<label><input type="checkbox" name="categories" value="{{ c.id }}"{{ ' checked' if c.id in form.get('categories', ()) }}><span>{{ c.name }}</span></label>{% endfor %}
+  </fieldset>
+  <div class="form-grid">
+    {{ field('locations', 'Places, with commas between them', form.get('locations'), error=errors.get('locations', ''), extra='maxlength=200 placeholder="Kathmandu, Pokhara"') }}
+    {{ field('min_revenue', 'Lowest revenue (Rs)', form.get('min_revenue'), 'number', errors.get('min_revenue', ''), extra='min=0') }}
+    {{ field('min_price', 'Lowest price (Rs)', form.get('min_price'), 'number', errors.get('min_price', ''), extra='min=0') }}
+    {{ field('max_price', 'Highest price (Rs)', form.get('max_price'), 'number', errors.get('max_price', ''), extra='min=0') }}
+    {{ field('min_ebitda', 'Lowest EBITDA (Rs)', form.get('min_ebitda'), 'number', errors.get('min_ebitda', ''), extra='min=0') }}
+  </div>
+  <div class="form-actions"><button class="btn btn--primary" type="submit">Find matches</button></div>
+</form>
+
+{% if matches is not none %}
+<h2 class="section-title section-title--sm">Businesses for you</h2>
+{% for listing, result in matches %}
+<article class="panel match">{{ score(result.score) }}
+  <div class="match__text"><h3><a href="{{ url_for('listing.show', listing_id=listing.id) }}" translate="no">{{ listing.title }}</a></h3>{{ reasons(result) }}</div>
+</article>
+{% else %}{{ empty('search', 'No business suits you yet', 'Try a wider budget or more places.') }}{% endfor %}
+{% endif %}
+
+{% if own %}
+<h2 class="section-title section-title--sm">Buyers for your listings</h2>
+{% for listing, buyers in own %}
+<section class="panel"><h3><a href="{{ url_for('listing.show', listing_id=listing.id) }}" translate="no">{{ listing.title }}</a></h3>
+  {% for buyer, result in buyers %}<div class="match match--buyer">{{ score(result.score) }}<div class="match__text"><strong translate="no">{{ buyer.full_name }}{% if buyer.company %}, {{ buyer.company }}{% endif %}</strong>
+    <p class="muted">{{ result.reasons|selectattr('status', 'equalto', 'match')|list|length }} / {{ result.reasons|length }} <span>of their wishes fit</span></p></div></div>
+  {% else %}<p class="muted">No buyer is looking for this yet.</p>{% endfor %}
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

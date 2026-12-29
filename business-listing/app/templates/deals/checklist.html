@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, csrf with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Due diligence{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('deal.index') }}">My deals</a> / <a href="{{ url_for('deal.show', deal_id=deal.id) }}" translate="no">{{ deal.title }}</a> / <span>Checklist</span></nav>
+{{ page_head('Due diligence', 'The buyer ticks what is checked. Both sides can write notes.') }}
+<section class="panel progress">
+  <strong><span data-done>{{ done }}</span> / <span>{{ total }}</span></strong> <span>checked</span>
+  <progress max="{{ total }}" value="{{ done }}" aria-label="Checked"></progress>
+</section>
+{% for name, items in groups %}
+<section class="panel"><h2>{{ name }}</h2>
+  {% for item in items %}
+  <div class="todo{{ ' is-done' if item.is_done }}" id="item-{{ item.id }}">
+    <label class="check"><input type="checkbox" data-tick="{{ url_for('checklist.tick', deal_id=deal.id, item_id=item.id) }}"{{ ' checked' if item.is_done }}{{ ' disabled' if not can_tick }}>
+      <span><strong{% if item.is_own %} translate="no"{% endif %}>{{ item.title }}</strong>{% if item.hint %}<small>{{ item.hint }}</small>{% endif %}</span></label>
+    {% set written = notes.get(item.id, []) %}
+    {% if written or is_open %}
+    <details{{ ' open' if written }}><summary>{{ icon('edit') }} <span>Notes</span>{% if written %} {{ written|length }}{% endif %}</summary>
+      {% for n in written %}<p class="todo__note"><b translate="no">{{ n.author_name }}</b> <time class="muted">{{ n.created_at.strftime('%d %b, %H:%M') }}</time><br><span translate="no">{{ n.body }}</span></p>{% endfor %}
+      {% if is_open %}<form method="post" action="{{ url_for('checklist.note', deal_id=deal.id, item_id=item.id) }}" class="filter-row">{{ csrf() }}<input class="input" name="body" maxlength="500" placeholder="Write a note" aria-label="Write a note" required><button class="btn btn--ghost btn--small" type="submit">Add note</button></form>{% endif %}
+    </details>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+{% if can_tick %}
+<form class="panel filter-row" id="own" method="post">{{ csrf() }}
+  <input class="input" name="title" maxlength="120" placeholder="Something else you want to check" aria-label="Something else you want to check" required><button class="btn btn--primary" type="submit">Add to the list</button></form>
+{% endif %}
+{% endblock %}

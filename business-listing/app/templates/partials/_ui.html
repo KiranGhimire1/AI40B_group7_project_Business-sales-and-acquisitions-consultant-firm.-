@@ -1,0 +1,61 @@
+{# Small pieces the feature pages share. #}
+{% from 'partials/_icons.html' import icon %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro page_head(title, note) %}
+<div class="page-head page-head--row"><div><h1>{{ title }}</h1><p>{{ note }}</p></div>{{ caller() if caller }}</div>
+{% endmacro %}
+
+{% macro panel_title(name, title, note='') %}
+<div class="panel__title"><span class="tile">{{ icon(name) }}</span><div><h2>{{ title }}</h2>{% if note %}<p>{{ note }}</p>{% endif %}</div></div>
+{% endmacro %}
+
+{% macro empty(name, title, note='') %}
+<div class="empty"><span class="tile">{{ icon(name) }}</span><h3>{{ title }}</h3>{% if note %}<p>{{ note }}</p>{% endif %}{{ caller() if caller }}</div>
+{% endmacro %}
+
+{% macro field(name, label, value='', type='text', error='', hint='', extra='') %}
+<div class="field{{ ' has-error' if error }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ '' if value is none else value }}" {{ extra|safe }}>
+  {% if hint %}<small class="field__hint">{{ hint }}</small>{% endif %}<small class="field__error">{{ error }}</small>
+</div>
+{% endmacro %}
+
+{% macro area(name, label, value='', rows=4, max=1000, error='', placeholder='') %}
+<div class="field{{ ' has-error' if error }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" maxlength="{{ max }}" placeholder="{{ placeholder }}">{{ value or '' }}</textarea>
+  <small class="field__error">{{ error }}</small>
+</div>
+{% endmacro %}
+
+{% macro choose(name, label, options, value='', error='') %}
+<div class="field{{ ' has-error' if error }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}">
+    {% for key, text in options %}<option value="{{ key }}"{{ ' selected' if key|string == value|string }}>{{ text }}</option>{% endfor %}
+  </select>
+  <small class="field__error">{{ error }}</small>
+</div>
+{% endmacro %}
+
+{# A single button that posts to an address. #}
+{% macro post_button(action, label, style='ghost', confirm='', fields={}) %}
+<form method="post" action="{{ action }}" class="inline-form"{% if confirm %} data-confirm="{{ confirm }}"{% endif %}>
+  {{ csrf() }}{% for key, value in fields.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  <button class="btn btn--{{ style }} btn--small" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro pages(page, total_pages, endpoint) %}
+{% if total_pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% set args = request.args.to_dict() %}{% set _ = args.pop('page', None) %}
+  {% if page > 1 %}<a class="btn btn--ghost btn--small" href="{{ url_for(endpoint, page=page - 1, **args) }}">Previous</a>{% endif %}
+  <span class="muted">{{ page }} / {{ total_pages }}</span>
+  {% if page < total_pages %}<a class="btn btn--ghost btn--small" href="{{ url_for(endpoint, page=page + 1, **args) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

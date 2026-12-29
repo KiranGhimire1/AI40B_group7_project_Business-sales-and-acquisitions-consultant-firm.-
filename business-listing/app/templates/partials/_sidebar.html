@@ -1,6 +1,12 @@
 {% from 'partials/_icons.html' import icon %}
 {# Pages without a link of their own light up the one they belong to. #}
-{% set ep = {'listing.show': 'listing.index', 'listing.create': 'listing.mine', 'listing.edit': 'listing.mine'}.get(request.endpoint, request.endpoint) %}
+{% set ep = {'listing.show': 'listing.index', 'listing.create': 'listing.mine', 'listing.edit': 'listing.mine',
+  'message.show': 'message.index', 'nda.show': 'nda.index', 'deal.show': 'deal.index', 'checklist.show': 'deal.index',
+  'calendar.new': 'calendar.index', 'calendar.create': 'calendar.index', 'calendar.show': 'calendar.index', 'calendar.move': 'calendar.index',
+  'admin.users': 'admin.index', 'admin.listings': 'admin.index',
+  'admin.support': 'admin.index', 'admin.reviews': 'admin.index', 'support.show': 'support.index', 'support.ask': 'support.index',
+  'payment.show': 'payment.index', 'payment.checkout': 'payment.index', 'payment.for_deal': 'payment.index', 'payment.for_meeting': 'payment.index',
+  'consultant.show': 'consultant.index', 'consultant.edit': 'consultant.index', 'consultant.save': 'consultant.index', 'consultant.review': 'consultant.index'}.get(request.endpoint, request.endpoint) %}
 {% macro link(endpoint, label, name, badge=0) -%}
 <a class="side-link{{ ' is-active' if ep == endpoint }}"{% if ep == endpoint %} aria-current="page"{% endif %} href="{{ url_for(endpoint) }}">{{ icon(name) }} <span>{{ label }}</span>{% if badge %}<em class="badge">{{ badge }}</em>{% endif %}</a>
 {%- endmacro %}
@@ -9,14 +15,28 @@
   <nav aria-label="App pages">
     {{ link('overview.index', 'Home', 'home') }}
     {{ link('dashboard.index', 'Dashboard', 'dashboard') }}
+    <p class="side-group">Buy</p>
     {{ link('listing.index', 'Listings', 'store') }}
-    {{ link('listing.mine', 'My Listings', 'list') }}
+    {{ link('match.index', 'Matches', 'star') }}
     {{ link('listing.watchlist', 'Watchlist', 'heart') }}
-    {{ link('listing.inquiries', 'Inquiries', 'mail', unread_inquiries) }}
-    {{ link('records.index', 'Sales & Stock', 'chart') }}
+    {{ link('consultant.index', 'Consultants', 'users') }}
+    <p class="side-group">Deals</p>
+    {{ link('deal.index', 'My deals', 'briefcase') }}
+    {{ link('message.index', 'Messages', 'mail', unread_messages) }}
+    {{ link('calendar.index', 'Calendar', 'calendar') }}
+    {{ link('document.index', 'Documents', 'lock') }}
+    {{ link('nda.index', 'NDAs', 'pen') }}
+    {{ link('payment.index', 'Payments', 'cash') }}
+    <p class="side-group">Your business</p>
     {{ link('business.index', 'My Business', 'building') }}
+    {{ link('records.index', 'Sales & Stock', 'chart') }}
+    {{ link('report.index', 'Reports', 'file') }}
+    {{ link('listing.mine', 'My Listings', 'list') }}
+    <p class="side-group">Account</p>
     {{ link('profile.view', 'Profile', 'user') }}
     {{ link('profile.activity', 'Activity', 'activity') }}
+    {{ link('support.index', 'Support', 'help') }}
+    {% if current_user.is_admin %}{{ link('admin.index', 'Admin', 'shield') }}{% endif %}
   </nav>
 
   <div class="sidebar__user">

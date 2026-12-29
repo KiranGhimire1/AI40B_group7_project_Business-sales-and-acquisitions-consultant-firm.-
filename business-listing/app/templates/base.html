@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,9 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {% if lang == 'ne' %}<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700&display=swap" rel="stylesheet">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/dashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='CSS/listings.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='CSS/features.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body class="{{ 'is-public' if (public_layout or not current_user) else 'is-app' }}">
@@ -36,10 +38,13 @@
     {% endwith %}
   </div>
 
+  {% if lang == 'ne' %}<script src="{{ url_for('static', filename='JS/nepali.js') }}" data-words="{{ url_for('static', filename='lang/ne.json') }}"></script>{% endif %}
+  <script src="{{ url_for('static', filename='JS/theme.js') }}"></script>
   <script src="{{ url_for('static', filename='JS/elephant.js') }}"></script>
   <script src="{{ url_for('static', filename='JS/backdrop.js') }}"></script>
   <script src="{{ url_for('static', filename='JS/app.js') }}"></script>
   <script src="{{ url_for('static', filename='JS/listings.js') }}"></script>
+  <script src="{{ url_for('static', filename='JS/features.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

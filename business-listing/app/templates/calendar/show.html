@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import panel_title, post_button, csrf with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Meeting{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('calendar.index', date=meeting.start_at.date()) }}">Calendar</a> / <span translate="no">{{ meeting.title }}</span></nav>
+<div class="page-head"><div><h1 translate="no">{{ meeting.title }}</h1><p><span>Planned by</span> <span translate="no">{{ meeting.owner_name }}</span></p></div></div>
+{% if meeting.is_cancelled %}<p class="alert alert--error">This meeting was cancelled.</p>{% endif %}
+{% set is_on = not meeting.is_cancelled and not meeting.is_over %}
+<section class="grid-2 grid-2--top">
+  <div class="panel">{{ panel_title('calendar', 'When and where') }}
+    <p class="meet-time"><strong>{{ meeting.start_at.strftime('%d %b %Y') }}</strong><br>{{ meeting.start_at.strftime('%H:%M') }} - {{ meeting.end_at.strftime('%H:%M') }}</p>
+    {% if meeting.place %}<p translate="no">{{ icon('pin') }} {{ meeting.place|urlize(40, rel='noopener noreferrer', target='_blank') }}</p>{% endif %}
+    {% if meeting.notes %}<p class="detail-desc" translate="no">{{ meeting.notes }}</p>{% endif %}
+    {% if is_on %}<div class="form-actions">
+      {% if is_owner %}{{ post_button(url_for('calendar.cancel', meeting_id=meeting.id), 'Cancel the meeting', 'danger', 'Cancel this meeting? Everybody is told.') }}
+      {% else %}{{ post_button(url_for('calendar.answer', meeting_id=meeting.id), 'I cannot come', 'ghost', '', {'answer': 'no'}) }}{{ post_button(url_for('calendar.answer', meeting_id=meeting.id), 'I am coming', 'primary', '', {'answer': 'yes'}) }}{% endif %}
+    </div>{% endif %}
+  </div>
+  <div class="panel">{{ panel_title('users', 'People') }}
+    {% for p in people %}<div class="row-line"><strong translate="no">{{ p.full_name }}</strong><span class="pill pill--{{ {'yes': 'green', 'no': 'red'}.get(p.answer, 'gray') }}">{{ p.label }}</span></div>{% endfor %}
+    {% for bill, paid in bills %}<div class="row-line"><div><strong>{{ bill.amount|money_full }}</strong><span class="muted"><span>Fee for</span> <span translate="no">{{ bill.payee_name }}</span></span></div>{% if paid %}<a class="pill pill--green" href="{{ url_for('payment.show', payment_id=paid.id) }}">Paid</a>{% else %}<a class="btn btn--primary btn--small" href="{{ url_for('payment.for_meeting', meeting_id=meeting.id, consultant_id=bill.payee_id) }}">Pay the fee</a>{% endif %}</div>{% endfor %}
+  </div>
+</section>
+{% if is_owner and is_on %}
+<form class="panel" method="post" action="{{ url_for('calendar.move', meeting_id=meeting.id) }}" novalidate>{{ csrf() }}
+  {{ panel_title('clock', 'Change the time', 'Everybody is asked again.') }}
+  <div class="form-grid">{% include 'calendar/_time.html' %}</div>
+  <button class="btn btn--ghost" type="submit">Save the new time</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import post_button, csrf with context %}
+{% block title %}Support{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('admin.support') if current_user.is_admin else url_for('support.index') }}">Support</a> / <span translate="no">{{ ticket.subject }}</span></nav>
+<div class="page-head page-head--row"><div><h1 translate="no">{{ ticket.subject }}</h1><p><span>{{ ticket.category_label }}</span>, <span>{{ ticket.status_label }}</span>{% if current_user.is_admin %}, <span translate="no">{{ ticket.full_name }} ({{ ticket.email }})</span>{% endif %}</p></div>
+  {% if ticket.status != 'closed' %}{{ post_button(url_for('support.close', ticket_id=ticket.id), 'Close the question') }}{% endif %}</div>
+<section class="panel chat__room">
+  <div class="chat__log chat__log--page">{% for r in replies %}<div class="bubble{{ ' bubble--mine' if r.sender_id == current_user.id }}"><small>{% if r.from_team %}<span>Support team</span>{% else %}<span translate="no">{{ r.full_name }}</span>{% endif %}</small><p translate="no">{{ r.body }}</p><time>{{ r.created_at.strftime('%d %b, %H:%M') }}</time></div>{% endfor %}</div>
+  <form class="chat__form" method="post" action="{{ url_for('support.reply', ticket_id=ticket.id) }}">{{ csrf() }}
+    <textarea class="input" name="body" rows="2" maxlength="2000" placeholder="Write a message" aria-label="Write a message" required></textarea><button class="btn btn--primary" type="submit">Send</button></form>
+</section>
+{% endblock %}

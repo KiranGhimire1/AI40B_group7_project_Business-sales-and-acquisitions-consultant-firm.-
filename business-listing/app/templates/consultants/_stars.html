@@ -1,0 +1,2 @@
+{% from 'partials/_icons.html' import icon %}
+{% macro stars(value) %}<span class="stars" role="img" aria-label="{{ '%.1f'|format(value) }} / 5">{% for n in range(1, 6) %}<i class="{{ 'is-on' if value >= n - 0.5 }}">{{ icon('star') }}</i>{% endfor %}</span>{% endmacro %}

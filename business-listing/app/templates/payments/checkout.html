@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import csrf with context %}
+{% from 'payments/_logo.html' import wallet %}
+{% block title %}Test payment{% endblock %}
+{% block content %}
+<form class="panel bill bill--{{ payment.method }}" method="post">{{ csrf() }}
+  <div class="bill__top">{{ wallet(payment.method, payment.method_label) }}<span class="pill pill--amber">Test payment</span></div>
+  <p class="bill__amount">{{ payment.amount|money_full }}</p>
+  <dl class="facts"><dt>For</dt><dd translate="no">{{ payment.title }}</dd><dt>Goes to</dt><dd translate="no">{{ payment.payee_name }}</dd><dt>Reference</dt><dd translate="no">{{ payment.reference }}</dd></dl>
+  <p class="alert alert--info">This page stands in for the wallet. We never ask for your wallet number, PIN or card.</p>
+  <button class="btn btn--primary btn--block" name="result" value="paid" type="submit">Pay now (test)</button>
+  <button class="btn btn--ghost btn--block" name="result" value="failed" type="submit">Let the payment fail</button>
+</form>
+{% endblock %}

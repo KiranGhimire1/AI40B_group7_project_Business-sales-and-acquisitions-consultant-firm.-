@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty with context %}
+{% block title %}Support questions{% endblock %}
+{% block content %}
+{{ page_head('Support questions', 'The ones that wait longest come first.') }}
+{% include 'admin/_tabs.html' %}
+<nav class="tabs" aria-label="Status">{% for key, label in statuses.items() %}<a href="{{ url_for('admin.support', status=key) }}"{% if key == status %} aria-current="page"{% endif %}>{{ label }} <em>{{ counts[key] }}</em></a>{% endfor %}</nav>
+{% if tickets %}<section class="panel">{% for t in tickets %}<div class="row-line"><div><strong><a href="{{ url_for('support.show', ticket_id=t.id) }}" translate="no">{{ t.subject }}</a></strong><span class="muted"><span translate="no">{{ t.full_name }}</span>, <span>{{ t.category_label }}</span></span></div><time class="muted">{{ t.updated_at.strftime('%d %b, %H:%M') }}</time></div>{% endfor %}</section>
+{% else %}{{ empty('help', 'Nothing here') }}{% endif %}
+{% endblock %}

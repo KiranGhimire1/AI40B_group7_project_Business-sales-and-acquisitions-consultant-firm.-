@@ -1,7 +1,7 @@
 from flask import abort, g
 
 from app.controllers.base_controller import BaseController
-from app.models import (ActivityLog, Benchmark, Business, FinancialRecord, Inquiry, Listing,
+from app.models import (ActivityLog, Benchmark, Business, FinancialRecord, Listing, MessageThread,
                     RevenueStream, TipAction, WatchlistItem)
 from app.models.services import SalesReport, StockAdvisor, TipEngine, ValuationEngine
 
@@ -46,7 +46,7 @@ class DashboardController(BaseController):
             "my_listings": len(my_listings),
             "listing_views": sum(l.views for l in my_listings),
             "watchlist": len(WatchlistItem.listing_ids_for(user.id)),
-            "unread": Inquiry.unread_count(user.id),
+            "unread": MessageThread.unread_count(user.id),
         }
 
     # ---------- actions ----------

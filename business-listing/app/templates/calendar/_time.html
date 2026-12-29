@@ -1,0 +1,3 @@
+{% from 'partials/_ui.html' import field, choose with context %}
+{{ field('start', 'Starts at', form.start, 'datetime-local', errors.get('start', '')) }}
+{{ choose('minutes', 'How long', lengths.items(), form.minutes, errors.get('minutes', '')) }}

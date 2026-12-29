@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty, post_button with context %}
+{% from 'consultants/_stars.html' import stars %}
+{% block title %}Reported reviews{% endblock %}
+{% block content %}
+{{ page_head('Reported reviews', 'Hide a review that breaks the rules, or keep it.') }}
+{% include 'admin/_tabs.html' %}
+{% for r in reviews %}
+<article class="panel review"><div>{{ stars(r.stars) }} <strong translate="no">{{ r.author_name }}</strong> <span class="muted">about</span> <strong translate="no">{{ r.consultant_name }}</strong></div>
+  <p translate="no">{{ r.body }}</p><p class="alert alert--info" translate="no">{{ r.reasons }}</p>
+  <div class="form-actions">{{ post_button(url_for('admin.settle_review', review_id=r.id), 'Keep it', 'ghost') }}{{ post_button(url_for('admin.settle_review', review_id=r.id), 'Hide it', 'danger', '', {'hide': '1'}) }}</div></article>
+{% else %}{{ empty('star', 'No reports', 'Reviews that people report show up here.') }}{% endfor %}
+{% endblock %}

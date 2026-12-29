@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty with context %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+{{ page_head('Payments', 'Test payments you made and received. No real money moves.') }}
+{% if payments %}<section class="panel table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>For</th><th>From or to</th><th>Wallet</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+  {% for p in payments %}{% set mine = p.payer_id == current_user.id %}<tr><td>{{ p.created_at.strftime('%d %b %Y') }}</td><td><a href="{{ url_for('payment.checkout' if p.status == 'pending' else 'payment.show', payment_id=p.id) }}" translate="no">{{ p.title }}</a></td>
+    <td><span>{{ 'To' if mine else 'From' }}</span> <span translate="no">{{ p.payee_name if mine else p.payer_name }}</span></td><td>{{ p.method_label }}</td><td class="num">{{ p.amount|money_full }}</td>
+    <td><span class="pill pill--{{ {'paid': 'green', 'failed': 'red'}.get(p.status, 'amber') }}">{{ p.status_label }}</span></td></tr>{% endfor %}
+</tbody></table></section>
+{% else %}{{ empty('cash', 'No payments yet', 'You pay consultants from the meeting page and a deal’s advance from the deal page.') }}{% endif %}
+{% endblock %}

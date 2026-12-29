@@ -16,6 +16,11 @@ class ContactMessage(BaseModel):
         self._message = message
         self._created_at = created_at
 
+    name = property(lambda self: self._name)
+    email = property(lambda self: self._email)
+    message = property(lambda self: self._message)
+    created_at = property(lambda self: self._created_at)
+
     def to_dict(self):
         return {
             "id": self._id,
@@ -33,6 +38,11 @@ class ContactMessage(BaseModel):
             row["message"],
             row["created_at"],
         )
+
+    @classmethod
+    def latest(cls, limit):
+        rows = cls._db().fetch_all("SELECT * FROM contact_messages ORDER BY id DESC LIMIT %s", (limit,))
+        return [cls.from_row(row) for row in rows]
 
     @classmethod
     def create(cls, name, email, message):

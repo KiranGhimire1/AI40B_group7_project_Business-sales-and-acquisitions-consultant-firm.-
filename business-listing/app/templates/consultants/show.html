@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import panel_title, area, csrf, post_button with context %}
+{% from 'partials/_icons.html' import icon %}
+{% from 'consultants/_stars.html' import stars %}
+{% block title %}{{ consultant.full_name }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('consultant.index') }}">Consultants</a> / <span translate="no">{{ consultant.full_name }}</span></nav>
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel">
+      <div class="person-head"><span class="avatar avatar--big">{{ consultant.initials }}</span><div><h1 translate="no">{{ consultant.full_name }}</h1><p translate="no">{{ consultant.headline }}</p>
+        <p>{% if consultant.reviews %}{{ stars(consultant.stars) }} {{ '%.1f'|format(consultant.stars) }} ({{ consultant.reviews }}){% else %}<span class="muted">No reviews yet</span>{% endif %}</p></div></div>
+      <p class="detail-desc" translate="no">{{ consultant.about }}</p>
+      <p class="skill-list">{% for label in consultant.skill_labels %}<span class="pill">{{ label }}</span>{% endfor %}</p>
+    </section>
+    <section class="panel" id="reviews">{{ panel_title('star', 'Reviews') }}
+      {% for r in reviews %}
+      <article class="review"><div>{{ stars(r.stars) }} <strong translate="no">{{ r.author_name }}</strong> <time class="muted">{{ r.created_at.strftime('%d %b %Y') }}</time></div><p translate="no">{{ r.body }}</p>
+        {% if current_user and r.author_id != current_user.id %}<details><summary>{{ icon('flag') }} <span>Report</span></summary><form class="filter-row" method="post" action="{{ url_for('consultant.report', review_id=r.id) }}">{{ csrf() }}<input class="input" name="reason" maxlength="300" placeholder="What is wrong with it?" aria-label="What is wrong with it?" required><button class="btn btn--ghost btn--small" type="submit">Send report</button></form></details>{% endif %}
+      </article>
+      {% else %}<p class="muted">Nobody has written a review yet.</p>{% endfor %}
+    </section>
+    {% if can_write %}
+    <form class="panel" method="post" action="{{ url_for('consultant.review', consultant_id=consultant.id) }}" novalidate>{{ csrf() }}
+      {{ panel_title('edit', 'Change your review' if own else 'Write a review') }}
+      <fieldset class="rate{{ ' has-error' if errors.stars }}"><legend>Stars</legend>{% for n in range(5, 0, -1) %}<input type="radio" id="star-{{ n }}" name="stars" value="{{ n }}"{{ ' checked' if form.stars|string == n|string }}><label for="star-{{ n }}" title="{{ n }} / 5">{{ icon('star') }}<span class="sr-only">{{ n }} / 5</span></label>{% endfor %}</fieldset>
+      <small class="field__error">{{ errors.stars }}</small>
+      {{ area('body', 'How was it?', form.body, 4, 1000, errors.get('body', '')) }}
+      <button class="btn btn--primary" type="submit">Save review</button>
+    </form>
+    {% if own and not own.is_hidden %}<p>{{ post_button(url_for('consultant.delete_review', consultant_id=consultant.id), 'Delete my review', 'danger', 'Delete your review?') }}</p>{% endif %}
+    {% elif current_user and current_user.id != consultant.id %}<p class="alert alert--info">You can write a review after a meeting with this consultant.</p>{% endif %}
+  </div>
+  <aside class="detail-side"><section class="panel">
+    <p class="person__rate"><b>{{ consultant.rate|money_full }}</b> <span>for an hour</span></p>
+    <p translate="no">{{ icon('pin') }} {{ consultant.location }}{% if consultant.company %}<br>{{ icon('briefcase') }} {{ consultant.company }}{% endif %}{% if consultant.languages %}<br>{{ icon('mail') }} {{ consultant.languages }}{% endif %}</p>
+    <p><b>{{ consultant.years }}</b> <span>years of experience</span></p>
+    {% if current_user and current_user.id == consultant.id %}<a class="btn btn--ghost btn--block" href="{{ url_for('consultant.edit') }}">Edit my page</a>
+    {% else %}<a class="btn btn--primary btn--block" href="{{ url_for('calendar.new', consultant=consultant.id) }}">Ask for a meeting</a>{% endif %}
+  </section></aside>
+</div>
+{% endblock %}

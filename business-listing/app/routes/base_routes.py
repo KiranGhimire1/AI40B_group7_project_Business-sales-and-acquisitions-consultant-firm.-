@@ -32,3 +32,7 @@ class BaseRoutes(ABC):
     def _private(self, rule, endpoint, view, methods=("GET",)):
         """An address for signed-in people only. Anybody else is sent to the sign-in page."""
         self._public(rule, endpoint, self.__controller.login_required(view), methods)
+
+    def _admin(self, rule, endpoint, view, methods=("GET",)):
+        """An address for administrators only."""
+        self._public(rule, endpoint, self.__controller.admin_required(view), methods)

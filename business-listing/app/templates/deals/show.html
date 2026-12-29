@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, panel_title, post_button, field with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Deal{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('deal.index') }}">My deals</a> / <span translate="no">{{ deal.title }}</span></nav>
+<div class="page-head"><div><h1 translate="no">{{ deal.title }}</h1><p><span>{{ 'You are the buyer. The seller is' if side == 'buyer' else 'You are the seller. The buyer is' }}</span> <strong translate="no">{{ deal.seller_name if side == 'buyer' else deal.buyer_name }}</strong></p></div></div>
+
+{% set stages = path|list %}
+<section class="panel">
+  {% if deal.stage in path %}
+  {% set now = stages.index(deal.stage) %}
+  <ol class="steps">{% for key, label in path.items() %}<li class="{{ 'is-done' if loop.index0 < now or deal.stage == 'closed' }}{{ ' is-now' if loop.index0 == now }}"{% if loop.index0 == now %} aria-current="step"{% endif %}><i>{{ loop.index }}</i><span>{{ label }}</span></li>{% endfor %}</ol>
+  {% else %}<p class="alert alert--error">{{ 'This offer was declined.' if deal.stage == 'declined' else 'The buyer withdrew this offer.' }}</p>{% endif %}
+  <div class="metrics-grid">
+    <div><span>Offer</span><strong class="is-price">{{ deal.offer|money_full }}</strong></div>
+    <div><span>Asking price</span><strong>{{ deal.asking_price|money_full }}</strong></div>
+    <div><span>Offer compared with the price</span><strong>{{ '%.0f'|format(deal.offer / deal.asking_price * 100) }}%</strong></div>
+  </div>
+  {% if deal.note %}<p class="lead" translate="no">{{ deal.note }}</p>{% endif %}
+  {% if steps %}<div class="form-actions">
+    {% for stage, words in steps|reverse %}{{ post_button(url_for('deal.move', deal_id=deal.id), words, 'danger' if stage in ('declined', 'withdrawn') else 'primary',
+      'End this deal? This cannot be undone.' if stage in ('declined', 'withdrawn') else ('Close the deal? The business is marked as sold and other offers are declined.' if stage == 'closed' else ''), {'stage': stage}) }}{% endfor %}
+  </div>{% endif %}
+</section>
+
+<nav class="tools" aria-label="For this deal">
+  {% if bill and (advance or side == 'buyer') %}<a class="panel" href="{{ url_for('payment.show', payment_id=advance.id) if advance else url_for('payment.for_deal', deal_id=deal.id) }}"><span class="tile">{{ icon('cash') }}</span><span><strong>{{ 'Advance paid' if advance else 'Pay the advance' }}</strong><small>{{ bill.amount|money_full }}</small></span></a>{% endif %}
+  {% if deal.has_checklist %}<a class="panel" href="{{ url_for('checklist.show', deal_id=deal.id) }}"><span class="tile">{{ icon('check') }}</span><span><strong>Checklist</strong><small>{% if checked[1] %}{{ checked[0] }} / {{ checked[1] }}{% else %}Not started yet{% endif %}</small></span></a>{% endif %}
+  <a class="panel" href="{{ url_for('document.index') }}"><span class="tile">{{ icon('lock') }}</span><span><strong>Documents</strong><small>Encrypted files</small></span></a>
+  <a class="panel" href="{{ url_for('calendar.new') }}"><span class="tile">{{ icon('calendar') }}</span><span><strong>Plan a meeting</strong><small>In the calendar</small></span></a>
+  {% if thread_id %}<a class="panel" href="{{ url_for('message.show', thread_id=thread_id) }}"><span class="tile">{{ icon('mail') }}</span><span><strong>Messages</strong><small>Your conversation</small></span></a>{% endif %}
+</nav>
+
+<section class="grid-2 grid-2--top deal-more">
+  <div class="panel">{{ panel_title('activity', 'History') }}
+    <ol class="timeline">{% for e in events|reverse %}<li><strong>{{ e.label }}</strong> <span>{{ e.offer|money }}</span><small class="muted"><span translate="no">{{ e.actor_name or '-' }}</span>, {{ e.created_at.strftime('%d %b %Y, %H:%M') }}</small></li>{% endfor %}</ol></div>
+  {% if side == 'buyer' and deal.stage in ('offer', 'negotiation') %}
+  <form class="panel" data-ajax-form action="{{ url_for('deal.change_offer', deal_id=deal.id) }}" novalidate>
+    {{ panel_title('cash', 'Change your offer', 'Possible until due diligence starts.') }}
+    {{ field('offer', 'New offer (Rs)', '%.0f'|format(deal.offer), 'number', extra='min=1') }}
+    <button class="btn btn--primary" type="submit">Send new offer</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

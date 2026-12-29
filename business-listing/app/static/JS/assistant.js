@@ -30,7 +30,7 @@
       });
       this.chips.addEventListener("click", (e) => {
         const chip = e.target.closest("[data-ask]");
-        if (chip) this.ask(chip.dataset.ask);
+        if (chip) this.ask(chip.textContent)  // the words on the button, so Nepali gets a Nepali answer;
       });
       if (window.Voice && window.Voice.Recorder.canRecord()) this.voice = new VoiceButton(this);
     }
@@ -56,6 +56,7 @@
       this.input.value = "";
       this.send.disabled = true;
       const said = this.add(AssistantChat.element("div", "said", question));
+      said.translate = false;
       const reply = this.add(this.thinking.content.firstElementChild.cloneNode(true));
       this.show(said);
 
@@ -73,7 +74,7 @@
         reply.classList.remove("is-thinking");
         const body = reply.querySelector(".reply__body");
         body.replaceChildren(
-          AssistantChat.sentence("Something went wrong. Please try again.")
+          AssistantChat.sentence(AssistantChat.own("Something went wrong. Please try again."))
         );
         this.show(said);
         this.input.focus({ preventScroll: true });
@@ -106,6 +107,11 @@
       }
     }
 
+    /** A message of the app itself, in the language of the page. */
+    static own(message) {
+      return window.toNepali ? window.toNepali(message) : message;
+    }
+
     // The words appear one after the other. Screen readers get the sentence in one piece.
     static sentence(text) {
       const p = AssistantChat.element("p", "words");
@@ -123,7 +129,8 @@
       this.panel.classList.remove("is-thinking");
       reply.classList.remove("is-thinking");
       const body = reply.querySelector(".reply__body");
-      body.replaceChildren(AssistantChat.sentence(answer.text));
+      body.translate = !answer.language;  // an answer is already in the language of the question
+      body.replaceChildren(AssistantChat.sentence(answer.language ? answer.text : AssistantChat.own(answer.text)));
       if (answer.language) body.lang = answer.language;
       if (answer.chart) window.Charts.draw(body, answer.chart);
       if (answer.facts && answer.facts.length) {
@@ -139,7 +146,8 @@
         this.chips.replaceChildren(...answer.follow_ups.map((text, i) => {
           const chip = AssistantChat.element("button", "chip chip--new", text);
           chip.type = "button";
-          chip.dataset.ask = text;
+          chip.dataset.ask = "";
+          chip.translate = false;
           chip.style.setProperty("--i", i);
           return chip;
         }));

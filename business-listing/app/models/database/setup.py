@@ -38,7 +38,19 @@ class DatabaseSetup:
             self.__run_file("analytics.sql")
             self.__run_file("analytics_seed.sql")
             message += " Sales, stock, ads, email and review tables added."
+        if {"users", "listings", "industry_benchmarks"} <= tables:
+            message += self.__add_features(tables)
         return message
+
+    def __add_features(self, tables):
+        """Runs each file in sql/features whose table is not there yet, oldest first."""
+        added = []
+        for file in sorted((FOLDER / "features").glob("*.sql")):
+            name = file.stem.partition("_")[2]
+            if self.last_table(file.read_text(encoding="utf-8")) not in tables:
+                self.__run_file(f"features/{file.name}")
+                added.append(name.replace("_", " "))
+        return f" Added: {', '.join(added)}." if added else ""
 
     def __set_up_core(self):
         tables = self.__tables()
@@ -77,6 +89,11 @@ class DatabaseSetup:
                 if cursor.with_rows:
                     cursor.fetchall()
         self.__connection.commit()
+
+    @staticmethod
+    def last_table(sql):
+        """The table a feature file creates last. When it exists, the whole file has been run."""
+        return re.findall(r"^CREATE TABLE (\w+)", sql, flags=re.MULTILINE)[-1]
 
     @staticmethod
     def statements(sql):

@@ -23,7 +23,7 @@
   background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
   display: flex; flex-direction: column; transition: background .25s, border-color .25s;
 }
-.listing-card:hover { border-color: var(--edge); background: rgba(255, 255, 255, .09); }
+.listing-card:hover { border-color: var(--edge); background: rgb(var(--on) / .09); }
 .listing-card__top { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
 .listing-card__title { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
 .listing-card__title a { color: var(--ink); }
@@ -55,12 +55,13 @@
   font: inherit; font-weight: 600; color: var(--text); cursor: pointer;
 }
 .pagination button:hover { border-color: var(--accent); color: var(--accent); }
-.pagination button.is-active { background: var(--accent); border-color: var(--accent); color: #2a1700; }
+.pagination button.is-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* detail page */
 .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 .detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .detail-head h1 { font-size: 38px; font-weight: 600; letter-spacing: -.02em; margin: 8px 0 4px; }
+.detail-head .listing-card__loc { color: var(--ink); }
 .detail-head__pills { display: flex; gap: 6px; }
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-bottom: 28px; }
 .detail-main { display: flex; flex-direction: column; gap: 20px; }

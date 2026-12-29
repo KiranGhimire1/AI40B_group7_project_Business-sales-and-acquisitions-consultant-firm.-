@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, csrf with context %}
+{% from 'payments/_logo.html' import wallet %}
+{% block title %}Pay{% endblock %}
+{% block content %}
+{{ page_head('Pay', 'This is a test. No real money moves.') }}
+<form class="panel bill" method="post">{{ csrf() }}
+  <p class="muted">{{ bill.kind }}</p><h2 translate="no">{{ bill.title }}</h2>
+  <p class="bill__amount">{{ bill.amount|money_full }}</p>
+  <p><span>Goes to</span> <strong translate="no">{{ bill.payee_name }}</strong></p>
+  <fieldset class="wallets"><legend>How do you want to pay?</legend>{% for key, label in methods.items() %}<label><input type="radio" name="method" value="{{ key }}"{{ ' checked' if loop.first }}>{{ wallet(key, label) }}</label>{% endfor %}</fieldset>
+  <button class="btn btn--primary btn--block" type="submit">Go to the test payment</button>
+</form>
+{% endblock %}

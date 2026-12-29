@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, empty with context %}
+{% from 'partials/_icons.html' import icon %}
+{% macro show(value, kind) %}{% if kind == 'money' %}{{ value|money_full }}{% elif kind == 'percent' %}{{ '%.1f'|format(value) }}%{% elif kind == 'multiple' %}{{ value }}x{% else %}{{ value }}{% endif %}{% endmacro %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+{% if not report %}
+{{ page_head('Reports', 'Sales, profit and value, ready to print or download.') }}
+{% call empty('chart', 'Add your business first', 'Your reports are made from its sales and yearly figures.') %}<a class="btn btn--primary" href="{{ url_for('business.index') }}">Add my business</a>{% endcall %}
+{% else %}
+{% set chosen = {'from': report.first.isoformat(), 'to': report.last.isoformat()} %}
+{% call page_head('Reports', 'Sales, profit and value, ready to print or download.') %}<div class="form-actions no-print"><button class="btn btn--ghost" type="button" data-print>{{ icon('file') }} Print</button><a class="btn btn--primary" href="{{ url_for('report.download', **chosen) }}">{{ icon('download') }} Download CSV</a></div>{% endcall %}
+<nav class="tabs no-print" aria-label="Periods">{% for name, days in periods.items() %}<a href="{{ url_for('report.index', **{'from': days[0].isoformat(), 'to': days[1].isoformat()}) }}"{% if days == (report.first, report.last) %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+<form class="panel filter-row no-print" method="get">
+  <label for="from">From</label><input class="input" id="from" name="from" type="date" value="{{ chosen['from'] }}" max="{{ today }}" required>
+  <label for="to">To</label><input class="input" id="to" name="to" type="date" value="{{ chosen['to'] }}" max="{{ today }}" required>
+  <button class="btn btn--primary" type="submit">Show</button>
+</form>
+{% if problem %}<p class="alert alert--error" role="alert">{{ problem }}</p>{% endif %}
+<h2 class="report-name"><span translate="no">{{ report.business.name }}</span>, {{ report.first.strftime('%d %b %Y') }} - {{ report.last.strftime('%d %b %Y') }}</h2>
+{% if report.has_sales %}<div class="grid-4">{% for name, value, change in report.headline %}<div class="stat"><div class="stat__label">{{ name }}</div><div class="stat__value">{{ value|money }}</div>{% if change is not none %}<div class="{{ 'is-up' if change >= 0 else 'is-down' }}">{{ '%+.1f'|format(change) }}% <span class="muted">against the period before</span></div>{% endif %}</div>{% endfor %}</div>
+{% else %}{{ empty('chart', 'No sales in these days', 'Choose other days, or add sales on the Sales & Stock page.') }}{% endif %}
+{% for title, columns, rows in report.tables() %}
+<section class="panel table-wrap report-table"><h2>{{ title }}</h2><table class="data-table"><thead><tr>{% for name, kind in columns %}<th{{ ' class=num' if kind not in ('text', 'name') }}>{{ name }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in rows %}<tr>{% for name, kind in columns %}<td{{ ' class=num' if kind not in ('text', 'name') }}{{ ' translate=no' if kind == 'name' }}>{{ show(row[loop.index0], kind) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></section>
+{% endfor %}
+{% endif %}
+{% endblock %}

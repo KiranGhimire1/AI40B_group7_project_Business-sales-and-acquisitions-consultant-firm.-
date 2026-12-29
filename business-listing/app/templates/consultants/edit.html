@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, field, area, csrf with context %}
+{% block title %}My consultant page{% endblock %}
+{% block content %}
+{% call page_head('My consultant page', 'What owners and buyers see about you.') %}<a class="btn btn--ghost" href="{{ url_for('consultant.show', consultant_id=current_user.id) }}">Open my page</a>{% endcall %}
+<form class="panel" method="post" novalidate>{{ csrf() }}
+  {{ field('headline', 'What you do, in one line', form.headline, error=errors.get('headline', ''), extra='maxlength=120') }}
+  {{ area('about', 'About you', form.about, 6, 1500, errors.get('about', '')) }}
+  <fieldset class="chips"><legend>Skills</legend>{% for key, label in skills.items() %}<label><input type="checkbox" name="skills" value="{{ key }}"{{ ' checked' if key in form.skills }}><span>{{ label }}</span></label>{% endfor %}</fieldset>
+  {% if errors.skills %}<p class="field__error field__error--shown">{{ errors.skills }}</p>{% endif %}
+  <div class="form-grid">
+    {{ field('location', 'City', form.location, error=errors.get('location', ''), extra='maxlength=80') }}
+    {{ field('languages', 'Languages', form.languages, error=errors.get('languages', ''), extra='maxlength=80') }}
+    {{ field('years', 'Years of experience', form.years, 'number', errors.get('years', ''), extra='min=0 max=70') }}
+    {{ field('rate', 'Price for an hour (Rs)', form.rate, 'number', errors.get('rate', ''), extra='min=0') }}
+  </div>
+  <div class="field"><label class="check"><input type="checkbox" name="is_visible" value="1"{{ ' checked' if form.is_visible == '1' }}> <span>Show my page to everybody</span></label></div>
+  <button class="btn btn--primary" type="submit">Save</button>
+</form>
+{% endblock %}

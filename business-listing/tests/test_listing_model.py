@@ -105,11 +105,9 @@ class ListingModelTest(unittest.TestCase):
 
         listing.update(self.valid_data)
 
-        self.database.execute.assert_called_once()
-        self.assertIn(
-            "UPDATE listings",
-            self.database.execute.call_args.args[0],
-        )
+        saved, checked = self.database.execute.call_args_list
+        self.assertIn("UPDATE listings", saved.args[0])
+        self.assertIn("verification", checked.args[0], "new facts need a new check")
 
     @patch("app.models.listing.Category.ids", return_value={1, 2, 3})
     @patch.object(Listing, "_db")

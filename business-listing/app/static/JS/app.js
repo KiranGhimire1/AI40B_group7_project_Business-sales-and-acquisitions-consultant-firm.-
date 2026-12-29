@@ -30,7 +30,7 @@
       dismiss.type = "button";
       dismiss.className = "toast__dismiss";
       dismiss.setAttribute("aria-label", "Dismiss notification");
-      dismiss.textContent = "?";
+      dismiss.textContent = "×";
       dismiss.addEventListener("click", () => Toast.remove(el));
 
       el.append(text, dismiss);
@@ -272,7 +272,9 @@
             AjaxForm.updateHeader(data.user);
           }
 
-          if (data.reload) {
+          if (data.go) {
+            setTimeout(() => window.location.assign(data.go), 600);
+          } else if (data.reload) {
             setTimeout(() => window.location.reload(), 600);
           } else if (
             this.form.hasAttribute("data-reset-on-success")

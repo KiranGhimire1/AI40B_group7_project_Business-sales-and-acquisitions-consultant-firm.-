@@ -3,14 +3,14 @@ import math
 from flask import abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from app.controllers.base_controller import BaseController
-from app.models import (ActivityLog, Benchmark, Business, Category, FinancialRecord, Inquiry,
-                    Listing, WatchlistItem)
+from app.models import (ActivityLog, Benchmark, Business, Category, Deal, FinancialRecord,
+                    Listing, MessageThread, NdaSignature, Notification, User, WatchlistItem)
 from app.models.services import ValuationEngine
 from app.models.utils.validators import Validator
 
 
 class ListingController(BaseController):
-    """Marketplace: browse/search listings, create & manage your own, watchlist, inquiries."""
+    """Marketplace: browse/search listings, create & manage your own, watchlist."""
 
     # ---------- helpers ----------
     @staticmethod
@@ -46,9 +46,9 @@ class ListingController(BaseController):
         return listing
 
     def _load_visible(self, listing_id):
-        """Drafts are private: to everyone but the owner they do not exist."""
+        """Drafts and unchecked listings are private: only the owner and administrators can open them."""
         listing = self._load(listing_id)
-        if listing.status == "draft" and not listing.is_owned_by(g.user):
+        if not listing.is_public and not listing.is_owned_by(g.user) and not (g.user and g.user.is_admin):
             abort(404)
         return listing
 
@@ -75,7 +75,9 @@ class ListingController(BaseController):
         listing = self._load_visible(listing_id)
         if not listing.is_owned_by(g.user):
             listing.add_view()
-        return self._render("listings/show.html", listing=listing, similar=Listing.similar(listing),
+        deal = Deal.open_for(listing.id, g.user.id) if g.user else None
+        signed = bool(g.user and NdaSignature.for_listing_and_user(listing.id, g.user.id))
+        return self._render("listings/show.html", listing=listing, deal=deal, signed=signed, similar=Listing.similar(listing),
                             watched=self._watched_ids())
 
     # ---------- create / edit / delete ----------
@@ -103,6 +105,14 @@ class ListingController(BaseController):
         return self._render("listings/form.html", form=form, errors=errors, listing=listing,
                             categories=Category.all(), statuses=Listing.STATUSES), status
 
+    @staticmethod
+    def _ask_for_check(listing):
+        """Tells the administrators when a listing waits for them."""
+        if listing.verification == "pending" and listing.status != "draft":
+            for admin_id in User.admin_ids():
+                Notification.send(admin_id, "listing", "A listing waits for your check", url_for("admin.listings"),
+                                  listing.title)
+
     def create(self):
         if request.method == "GET":
             form = self._prefill_from_business(g.user) if request.args.get("from") == "business" else {}
@@ -115,8 +125,10 @@ class ListingController(BaseController):
         if errors:
             return self._form_page(form, errors, status=400)
         listing = Listing.create(g.user.id, form)
+        self._ask_for_check(listing)
         ActivityLog.record(g.user.id, "listing_create", self._client_ip(), listing.title)
-        flash("Listing published." if listing.status == "active" else "Listing saved.", "success")
+        flash("Listing saved." if listing.status == "draft"
+              else "Listing sent. Buyers see it as soon as we have checked it.", "success")
         return redirect(url_for("listing.show", listing_id=listing.id))
 
     def edit(self, listing_id):
@@ -131,7 +143,10 @@ class ListingController(BaseController):
         errors = Validator.listing(form, Category.ids())
         if errors:
             return self._form_page(form, errors, listing, 400)
+        was_waiting = listing.verification == "pending" and listing.status != "draft"
         listing.update(form)
+        if not was_waiting:
+            self._ask_for_check(self._load(listing.id))
         ActivityLog.record(g.user.id, "listing_update", self._client_ip(), form.get("title"))
         flash("Listing updated.", "success")
         return redirect(url_for("listing.show", listing_id=listing.id))
@@ -160,9 +175,11 @@ class ListingController(BaseController):
         errors = Validator.inquiry(data)
         if errors:
             return self._fail(errors)
-        Inquiry.create(listing.id, g.user.id, data["message"])
+        thread_id = MessageThread.start(listing.id, g.user.id, data["message"])
+        Notification.send(listing.seller_id, "message", "You have a new message",
+                          url_for("message.show", thread_id=thread_id), f"{g.user.full_name}: {listing.title}")
         ActivityLog.record(g.user.id, "inquiry_sent", self._client_ip(), listing.title)
-        return self._ok(message=f"Message sent to {listing.seller_name}.")
+        return self._ok(message="Message sent to the seller.")
 
     # ---------- personal lists ----------
     def mine(self):
@@ -171,10 +188,3 @@ class ListingController(BaseController):
     def watchlist(self):
         listings = WatchlistItem.listings_for(g.user.id)
         return self._render("watchlist.html", listings=listings, watched={l.id for l in listings})
-
-    def inquiries(self):
-        received = Inquiry.received_by(g.user.id)
-        sent = Inquiry.sent_by(g.user.id)
-        page = self._render("inquiries.html", received=received, sent=sent)
-        Inquiry.mark_all_read(g.user.id)  # after rendering, so "new" badges show once
-        return page

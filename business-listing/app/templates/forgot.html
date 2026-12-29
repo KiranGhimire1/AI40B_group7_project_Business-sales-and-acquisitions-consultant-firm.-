@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import csrf, field with context %}
+{% block title %}Forgot password{% endblock %}
+{% block content %}
+<div class="auth-solo">
+  <form class="auth-card" method="post" action="{{ url_for('auth.forgot') }}" novalidate>
+    {{ csrf() }}
+    <h1>Reset your password</h1>
+    {% if sent %}
+    <p class="alert alert--info" role="status">If that email has an account, a reset link has been made. It works once, for 30 minutes.</p>
+    <p class="auth-card__hint">Demo: the app cannot send email yet. The link is in the window where the app is running.</p>
+    {% else %}
+    <p class="auth-card__sub">Enter the email address of your account.</p>
+    {% if error %}<p class="alert alert--error" role="alert">{{ error }}</p>{% endif %}
+    {{ field('email', 'Email address', form.get('email', ''), 'email', extra='autocomplete="email" required autofocus') }}
+    <button class="btn btn--primary btn--block" type="submit">Get a reset link</button>
+    {% endif %}
+    <p class="auth-card__switch"><a href="{{ url_for('auth.login') }}">Back to log in</a></p>
+  </form>
+</div>
+{% endblock %}
