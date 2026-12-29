@@ -1058,7 +1058,6 @@
 "Something went wrong": "केही गडबड भयो",
 "That did not work. Please go back and try again.": "त्यो भएन। पछाडि गएर फेरि प्रयास गर्नुहोस्।",
 "Database problem": "डाटाबेस समस्या",
-"Could not talk to MySQL. Check that the server is running, that you ran sql/schema.sql and seed.sql in MySQL Workbench, and that DB_PASSWORD in .env is correct.": "MySQL सँग जोडिन सकिएन। सर्भर चलिरहेको छ, MySQL Workbench मा sql/schema.sql र seed.sql चलाइएको छ, र .env को DB_PASSWORD सही छ भनी जाँच्नुहोस्।",
 "Bad request.": "अनुरोध मिलेन।",
 "Signed in": "साइन इन भयो",
 "Wrong password entered": "गलत पासवर्ड राखियो",
@@ -1256,5 +1255,6 @@
 "Customer Acquisition Cost": "ग्राहक ल्याउने खर्च",
 "Industry medi…": "उद्योग मध्यक",
 "Industry #% · below benchmark": "उद्योग #% · औसतभन्दा कम",
-"Industry #% · above benchmark": "उद्योग #% · औसतभन्दा राम्रो"
+"Industry #% · above benchmark": "उद्योग #% · औसतभन्दा राम्रो",
+"Could not talk to MySQL. Check that the server is running and that DB_PASSWORD in .env is correct. Then start the app with run.bat, which adds missing tables and keeps your data.": "MySQL सँग जोडिन सकिएन। सर्भर चलिरहेको छ र .env को DB_PASSWORD सही छ भनी जाँच्नुहोस्। त्यसपछि run.bat बाट एप सुरु गर्नुहोस्। यसले नभएका तालिका थप्छ र तपाईंको डाटा राख्छ।"
 }

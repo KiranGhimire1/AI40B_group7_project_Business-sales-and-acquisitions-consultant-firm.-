@@ -204,9 +204,8 @@ class Application:
         def database_down(_err):
             return render_template(
                 "error.html", code=500, title="Database problem",
-                message="Could not talk to MySQL. Check that the server is running, that you ran "
-                        "sql/schema.sql and seed.sql in MySQL Workbench, and that "
-                        "DB_PASSWORD in .env is correct."), 500
+                message="Could not talk to MySQL. Check that the server is running and that DB_PASSWORD in .env is "
+                        "correct. Then start the app with run.bat, which adds missing tables and keeps your data."), 500
 
 
 def create_app(config_class=None):

@@ -191,7 +191,7 @@ input[type="file"] { padding: 9px 12px; } input[type="file"]::file-selector-butt
 .page-head .btn--ghost { background: var(--well); color: var(--ink); } .detail-main > .panel + .panel, .detail-main > .panel { margin-top: 0; margin-bottom: 0; } .detail-side > .panel { margin-top: 0; }
 
 /* ---------- payments ---------- */
-.num { text-align: right !important; font-variant-numeric: tabular-nums; } .table-wrap { overflow-x: auto; } .table-wrap .data-table { margin-top: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; } .data-table .num + * { padding-left: 22px; } .table-wrap { overflow-x: auto; } .table-wrap .data-table { margin-top: 0; }
 .bill { max-width: 480px; margin-inline: auto; } .bill h2, .bill h1 { margin: 4px 0; font-size: 22px; color: var(--ink); } .bill__amount { font-size: 34px; font-weight: 700; color: var(--accent); margin: 10px 0; } .bill .btn + .btn--block { margin-top: 10px; }
 .bill__top { display: flex; justify-content: space-between; align-items: center; } .bill--esewa { border-top: 4px solid #60bb46; } .bill--khalti { border-top: 4px solid #8b5fc7; } .bill--result { text-align: center; } .bill--result .tile { margin: 0 auto 10px; } .bill--result .form-actions { justify-content: center; }
 .tile--ok { color: var(--ok); } .tile--bad { color: var(--danger); }

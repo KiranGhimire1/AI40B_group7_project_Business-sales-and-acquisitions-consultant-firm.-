@@ -14,24 +14,41 @@ Every query is hand-written SQL through one `Database` class.
 | Business Listings | `/listings` | Live search, industry filter, sort, price range, pagination, watchlist hearts |
 | Listing detail | `/listings/<id>` | Metrics, seller card, send inquiry, similar listings |
 | List / edit a business | `/listings/new`, `/listings/<id>/edit` | "Prepare Exit Plan" pre-fills it from your business data |
-| My Listings, Watchlist, Inquiries | `/my-listings`, `/watchlist`, `/inquiries` | Manage your own deals |
+| My Listings, Watchlist | `/my-listings`, `/watchlist` | Businesses you sell, and businesses you follow |
+| Share link | `/share/<id>` | A public page to send to anybody, without revenue and profit |
+| Matches | `/matches` | Buyers say what they want and see how well each business fits; sellers see fitting buyers |
+| My deals | `/deals`, `/deals/<id>` | From the first offer through negotiation, due diligence and agreement to the sale |
+| Due diligence | `/deals/<id>/checklist` | What the buyer checks, with extra points for each industry, and notes |
+| NDAs, Documents | `/listings/<id>/nda`, `/ndas`, `/documents` | Sign the NDA, then open the seller's encrypted files; the seller sees who opened what |
+| Messages, Notifications | `/messages`, `/notifications` | Conversations about a listing, and a bell with news |
+| Calendar | `/calendar`, `/meetings/new` | Month, week and day; invitations, answers and reminders in Nepal time |
+| Consultants | `/consultants`, `/consultants/me` | Profiles, skills, price, and reviews by people who had a meeting |
+| Payments | `/payments` | **Test** payments with eSewa or Khalti. No real money moves |
+| Reports | `/reports` | Sales, profit and value for any days, to print or as a CSV file |
+| Support | `/support` | Questions to the team, with answers |
+| Admin | `/admin` | Check listings, suspend accounts, answer questions, hide reported reviews |
+| Forgot password | `/forgot-password` | A link that works once, for 30 minutes. There is no email server, so the link appears in the window where the app runs |
 | Sales & Stock | `/records` | Enter products, sales, deliveries, advert spending, emails and store reviews |
 | My Business | `/business` | Company details, yearly financials, revenue streams (feeds the dashboard) |
+| Dark or light, English or Nepali | the two buttons at the top | On every page, remembered in a cookie |
 | Profile, Activity | `/profile`, `/activity` | Account details, password, history |
 
 ## Structure (MVC)
 ```
 business-listing/
 ├── app/
-│   ├── controllers/    (C)  BaseController -> Home, Auth, Overview, Voice, Dashboard, Listing, Business, Records, Profile
+│   ├── controllers/    (C)  BaseController -> one class for each group of pages: Listing, Deal, Document, Calendar, Payment, Admin …
 │   ├── models/         (M)  BaseModel (abstract) -> User, Listing, Category, Business, FinancialRecord, RevenueStream,
 │   │   │                    Benchmark, Inquiry, WatchlistItem, TipAction, ActivityLog, ContactMessage, Product, Sale,
-│   │   │                    AdSpend, EmailCampaign, StoreReview
+│   │   │                    AdSpend, EmailCampaign, StoreReview, PasswordReset; Record (base of the newer ones) -> Deal, DiligenceItem,
+│   │   │                    NdaSignature, Document, DocumentLog, Meeting, MessageThread, Notification, BuyerPreference,
+│   │   │                    Consultant, ConsultantReview, SupportTicket, Payment
 │   │   ├── services/        ValuationEngine; DealTip (abstract) -> 8 tip subclasses; TipEngine; RateLimiter; LandingContent,
 │   │   │                    Plan, PaymentMethod (abstract) -> WalletPayment, QrPayment, BankTransfer; SalesReport;
 │   │   │                    StockAdvisor, DemandForecaster -> ChronosForecaster; ChronosModel; Assistant, Question,
 │   │   │                    Topic (abstract) -> 20 topic subclasses, Chart; MeaningModel, TopicClassifier;
-│   │   │                    NepaliReader, NepaliWriter -> NepaliAnswers; Voice
+│   │   │                    NepaliReader, NepaliWriter -> NepaliAnswers; Voice;
+│   │   │                    BuyerMatcher, BusinessReport, FileVault (encryption), PageTranslator
 │   │   ├── database/        connection.py: Database class (singleton, connection pool, plain SQL)
 │   │   │                    setup.py: creates the database when it is missing
 │   │   ├── ai/              download.py: fetches the Hugging Face models once and checks they are the genuine files
@@ -43,11 +60,13 @@ business-listing/
 │   ├── static/
 │   │   ├── CSS/
 │   │   ├── JS/              ES6 classes: Toast, Api, AjaxForm, charts, search
+│   │   ├── lang/ne.json     Every English sentence of the app with its Nepali
 │   │   └── images/
 │   └── __init__.py          Application class and create_app()
 ├── tests/                   Automatic tests: python -m unittest
 ├── sql/
 │   ├── schema.sql           MySQL 8 tables, CHECK constraints, generated column, VIEW
+│   ├── features/            One file for each newer feature, 01 to 13
 │   ├── seed.sql             Demo data (4 users, 10 industries, 13 listings, financials)
 │   ├── analytics.sql        Tables for products, sales, adverts, emails and store reviews
 │   ├── analytics_seed.sql   Two years of invented sales for the demo account
@@ -76,7 +95,9 @@ It never deletes an existing database. Then open http://127.0.0.1:5000 and log i
 
 **Full demo account:** `jonathan@bizznalatics.com` / `Demo@1234`
 
-It opens every page, with a valuation dashboard, listings, a watchlist and an inquiry already filled in.
+It has a valuation dashboard, listings, a watchlist and an inquiry already filled in. For the admin pages, use the admin account below.
+
+**Updating from an older version?** Start it once with `.\run.bat`. It adds the missing tables and keeps your data.
 
 To do the same steps by hand, follow parts 1 to 3.
 
@@ -84,8 +105,8 @@ To do the same steps by hand, follow parts 1 to 3.
 1. Open MySQL Workbench and double-click **Local instance MySQL80**. Enter your root password.
 2. **File > Open SQL Script…** and pick `sql/schema.sql`.
 3. Click the **lightning bolt** (Execute) or press **Ctrl+Shift+Enter**.
-4. Do the same for `sql/seed.sql` (demo data), then `sql/analytics.sql` and `sql/analytics_seed.sql`.
-5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 17 tables and the view `v_listing_cards`.
+4. Do the same for `sql/seed.sql` (demo data), then `sql/analytics.sql` and `sql/analytics_seed.sql`, then every file in `sql/features`, 01 to 13 in order.
+5. In the Navigator, click the refresh icon under **Schemas**. You will see `business_listing` with 38 tables and the view `v_listing_cards`.
 
 Test it in a new query tab:
 ```sql
@@ -117,6 +138,7 @@ Open http://127.0.0.1:5000
 | sarah@bizznalatics.com | Seller |
 | michael@bizznalatics.com | Buyer |
 | priya@bizznalatics.com | Consultant |
+| admin@bizznalatics.com | Administrator |
 
 ## Security
 | Risk | What the app does | Where |
@@ -130,7 +152,11 @@ Open http://127.0.0.1:5000
 | Walking straight into an open account | Everybody logs in again after the browser is closed, the app is restarted or 8 hours have passed | `AuthController.login`, `load_session_user` |
 | Injected scripts | Jinja escapes text, and a content security policy blocks unknown scripts | `app/__init__.py` |
 | Forged forms (CSRF) | Every POST needs a secret token | `BaseController._verify_csrf` |
-| Reading or editing others' data | Owner checks; drafts are private | `ListingController` |
+| Reading or editing others' data | Owner checks; drafts are private; a listing is public only after an admin approved it | `ListingController`, `Listing` |
+| Reading confidential documents | Encrypted with AES-256 in the database, opened only after the NDA, every opening is recorded | `FileVault`, `Document` |
+| Stolen reset links | Only a hash is stored; a link works once, for 30 minutes | `PasswordReset` |
+
+**Keep `.document_key`.** The app makes this file on its first run, and without it nobody can open the encrypted documents. Git ignores it, so copy it yourself when you move the app to another computer.
 
 Attempt counts are kept in memory, so they reset when the app restarts. Before putting the site online, use https
 with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, one process (the login check belongs to one start of the app), and remove the demo accounts.
@@ -159,6 +185,10 @@ with `HTTPS_ONLY=1`, a proper web server instead of `python run.py`, one process
   | `csukuangfj/vits-piper-ne_NP-google-medium` | Piper | Speaking Nepali | sherpa-onnx |
 - **Is the sales forecast better than simple maths?** On 120 past forecasts of 37 days (10 demo products, 12 dates) its total error was 7.3%, against 9.5% for the simple maths. The demo sales are invented, so real shops will differ.
 - **Already have the database?** `run.bat` adds the new tables, moves the demo businesses to Nepal and keeps your own data.
+
+## Theme and language
+- **Theme:** the colours are variables at the top of `app/static/CSS/style.css`. The light theme changes those variables and nothing else.
+- **Nepali:** templates stay in English. `PageTranslator` replaces each sentence with the one in `app/static/lang/ne.json`, and `nepali.js` does the same for text that JavaScript writes. `#` in that file stands for a number or a date. A sentence that is missing there is shown in English. Text inside `translate="no"` was written by people and is never changed. The CSV report stays in English.
 
 ## Landing page
 How one request to `/` moves through the MVC layers:
