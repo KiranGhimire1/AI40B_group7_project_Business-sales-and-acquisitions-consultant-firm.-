@@ -24,7 +24,12 @@
   </div>{% endif %}
 </section>
 
-{% block deal_tools %}{% endblock %}
+<nav class="tools" aria-label="For this deal">
+  {% if deal.has_checklist %}<a class="panel" href="{{ url_for('checklist.show', deal_id=deal.id) }}"><span class="tile">{{ icon('check') }}</span><span><strong>Checklist</strong><small>{% if checked[1] %}{{ checked[0] }} / {{ checked[1] }}{% else %}Not started yet{% endif %}</small></span></a>{% endif %}
+  <a class="panel" href="{{ url_for('document.index') }}"><span class="tile">{{ icon('lock') }}</span><span><strong>Documents</strong><small>Encrypted files</small></span></a>
+  <a class="panel" href="{{ url_for('calendar.new') }}"><span class="tile">{{ icon('calendar') }}</span><span><strong>Plan a meeting</strong><small>In the calendar</small></span></a>
+  {% if thread_id %}<a class="panel" href="{{ url_for('message.show', thread_id=thread_id) }}"><span class="tile">{{ icon('mail') }}</span><span><strong>Messages</strong><small>Your conversation</small></span></a>{% endif %}
+</nav>
 
 <section class="grid-2 grid-2--top deal-more">
   <div class="panel">{{ panel_title('activity', 'History') }}

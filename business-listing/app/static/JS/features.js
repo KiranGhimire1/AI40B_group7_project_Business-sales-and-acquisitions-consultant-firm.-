@@ -59,6 +59,23 @@
     });
   });
 
+  /** Ticks of the due diligence checklist are saved at once. */
+  document.querySelectorAll("[data-tick]").forEach((box) => {
+    box.addEventListener("change", async () => {
+      box.disabled = true;
+      try {
+        const { data } = await Api.post(box.dataset.tick, { done: box.checked });
+        if (!data.ok) throw new Error(data.message);
+        box.closest(".todo").classList.toggle("is-done", box.checked);
+        document.querySelector("[data-done]").textContent = data.done;
+        document.querySelector("progress").value = data.done;
+      } catch (error) {
+        box.checked = !box.checked;
+        Toast.show("That was not saved. Please try again.", "error");
+      } finally { box.disabled = false; }
+    });
+  });
+
   const log = document.getElementById("chat-log");
   if (log) new Chat(log, document.getElementById("chat-form"));
 })();

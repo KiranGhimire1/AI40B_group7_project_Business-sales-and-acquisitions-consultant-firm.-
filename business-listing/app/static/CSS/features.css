@@ -134,3 +134,39 @@
 .is-bad { color: var(--danger); }
 input[type="file"] { padding: 9px 12px; } input[type="file"]::file-selector-button { margin-right: 12px; border: 0; border-radius: 8px; padding: 6px 12px; background: var(--edge); color: var(--ink); font: inherit; cursor: pointer; }
 @media (max-width: 640px) { .doc__access { padding-left: 0; } }
+
+.breadcrumb a { color: var(--ink); }
+.panel + .alert { margin-top: 20px; }
+
+/* ---------- tools of a deal and its checklist ---------- */
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 20px; }
+.tools .panel { margin: 0; padding: 16px; display: flex; align-items: center; gap: 12px; color: var(--text); transition: border-color .2s; }
+.tools .panel:hover { text-decoration: none; border-color: var(--accent); } .tools strong { display: block; color: var(--ink); } .tools small { color: var(--muted); }
+.progress strong { color: var(--ink); font-size: 20px; }
+.progress progress { display: block; width: 100%; height: 10px; margin-top: 10px; border: 0; border-radius: 99px; overflow: hidden; background: var(--tint); accent-color: var(--accent); }
+.progress progress::-webkit-progress-bar { background: var(--tint); } .progress progress::-webkit-progress-value { background: var(--accent); border-radius: 99px; transition: width .3s; } .progress progress::-moz-progress-bar { background: var(--accent); }
+.todo { padding: 13px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; } h2 + .todo { border-top: 0; }
+.todo .check { align-items: flex-start; } .todo .check input { margin-top: 2px; } .todo .check strong { display: block; color: var(--ink); } .todo .check small { color: var(--muted); font-size: 13.5px; }
+.todo.is-done .check strong { color: var(--ok); } .todo:target { background: var(--tint); border-radius: 10px; padding-inline: 10px; }
+.todo details { margin: 6px 0 0 28px; font-size: 14px; } .todo summary { cursor: pointer; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; } .todo summary:hover { color: var(--accent); }
+.todo summary .icon { width: 14px; height: 14px; } .todo__note { margin: 8px 0; } .todo__note b { color: var(--ink); } .todo details form { margin-top: 8px; } .todo details .input { padding: 8px 12px; font-size: 14px; }
+
+/* ---------- calendar ---------- */
+.cal-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 20px; } .cal-bar .tabs { margin: 0; }
+.cal-move { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; } .cal-move strong { color: var(--ink); min-width: 150px; text-align: center; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; padding: 12px; }
+.cal__name { text-align: center; font-size: 13px; color: var(--muted); padding: 4px 0 8px; }
+.cal__day { min-height: 104px; padding: 7px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; } .cal--week .cal__day { min-height: 260px; }
+.cal__day.is-other { opacity: .45; } .cal__number { display: inline-grid; place-items: center; min-width: 26px; height: 26px; border-radius: 50%; color: var(--text); font-size: 13.5px; font-weight: 600; }
+.cal__number:hover { background: var(--edge); text-decoration: none; } .is-today .cal__number { background: var(--accent); color: #2a1700; }
+.cal__item { display: block; margin-top: 3px; padding: 3px 7px; border-radius: 6px; font-size: 12.5px; background: rgba(255, 180, 84, .22); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal__item:hover { text-decoration: none; background: rgba(255, 180, 84, .4); } .cal__item.is-waiting { background: none; box-shadow: inset 0 0 0 1px var(--accent); }
+.is-off .note__text strong, .cal__item.is-off { text-decoration: line-through; opacity: .6; }
+.cal__date { flex: none; width: 46px; text-align: center; line-height: 1.15; } .cal__date b { display: block; font-size: 21px; color: var(--ink); } .cal__date small { color: var(--accent); }
+.meet-time { font-size: 17px; } .meet-time strong { font-size: 22px; color: var(--ink); } .panel p .icon { width: 16px; height: 16px; vertical-align: -3px; display: inline-block; }
+@media (max-width: 720px) {
+  .cal { padding: 8px; } .cal__day { min-height: 54px; padding: 3px; text-align: center; } .cal--week .cal__day { min-height: 54px; }
+  .cal__item { display: inline-block; width: 7px; height: 7px; padding: 0; margin: 1px; border-radius: 50%; background: var(--accent); } .cal__item > * { display: none; }
+  .cal-move { width: 100%; } .cal-move strong { flex: 1; min-width: 0; }
+}
+.grid-2 > .panel, .grid-2 > .panel + .panel { margin: 0; } .grid-2 + .panel { margin-top: 20px; }

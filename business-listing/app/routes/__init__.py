@@ -1,6 +1,8 @@
 from app.routes.admin_routes import AdminRoutes
 from app.routes.auth_routes import AuthRoutes
 from app.routes.business_routes import BusinessRoutes
+from app.routes.calendar_routes import CalendarRoutes
+from app.routes.checklist_routes import ChecklistRoutes
 from app.routes.dashboard_routes import DashboardRoutes
 from app.routes.deal_routes import DealRoutes
 from app.routes.document_routes import DocumentRoutes
@@ -17,7 +19,7 @@ from app.routes.voice_routes import VoiceRoutes
 
 ALL_ROUTES = (HomeRoutes, AuthRoutes, OverviewRoutes, VoiceRoutes, DashboardRoutes, ListingRoutes, BusinessRoutes,
               RecordsRoutes, ProfileRoutes, AdminRoutes, NotificationRoutes, MessageRoutes, MatchRoutes, DealRoutes,
-              NdaRoutes, DocumentRoutes)
+              NdaRoutes, DocumentRoutes, ChecklistRoutes, CalendarRoutes)
 
 
 def register_routes(app):

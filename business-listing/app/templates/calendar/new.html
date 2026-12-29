@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head, field, area, choose, csrf with context %}
+{% block title %}Plan a meeting{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('calendar.index') }}">Calendar</a> / <span>Plan a meeting</span></nav>
+{{ page_head('Plan a meeting', 'Everybody you invite gets a message and can say yes or no.') }}
+<form class="panel" method="post" novalidate>{{ csrf() }}
+  <div class="form-grid">
+    {{ field('title', 'What is it about?', form.title, error=errors.get('title', ''), extra='maxlength=120') }}
+    {{ field('place', 'Place or link (optional)', form.place, error=errors.get('place', ''), extra='maxlength=200') }}
+    {% include 'calendar/_time.html' %}
+  </div>
+  {% if contacts %}<fieldset class="chips"><legend>People you are in touch with</legend>
+    {% for id, name in contacts.items() %}<label><input type="checkbox" name="people" value="{{ id }}"{{ ' checked' if id in form.people }}><span translate="no">{{ name }}</span></label>{% endfor %}</fieldset>{% endif %}
+  <div class="form-grid">
+    {{ field('emails', 'Others, by email address (optional)', form.emails, error=errors.get('emails', ''), extra='maxlength=1000 placeholder="name@example.com, name@example.com"') }}
+    {{ choose('remind', 'Reminder', reminders.items(), form.remind, errors.get('remind', '')) }}
+  </div>
+  {{ area('notes', 'Notes (optional)', form.notes, error=errors.get('notes', '')) }}
+  <button class="btn btn--primary" type="submit">Plan the meeting</button>
+</form>
+{% endblock %}

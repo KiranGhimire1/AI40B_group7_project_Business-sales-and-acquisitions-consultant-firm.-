@@ -24,7 +24,7 @@ class ControllersTest(unittest.TestCase):
     def test_every_part_of_the_site_has_its_routes(self):
         parts = {rule.endpoint.partition(".")[0] for rule in create_app().url_map.iter_rules()}
         self.assertEqual(parts, {"static", "home", "auth", "overview", "voice", "dashboard", "listing", "business",
-                                 "records", "profile", "admin", "notification", "message", "match", "deal", "nda", "document"})
+                                 "records", "profile", "admin", "notification", "message", "match", "deal", "nda", "document", "checklist", "calendar"})
 
 
 if __name__ == "__main__":

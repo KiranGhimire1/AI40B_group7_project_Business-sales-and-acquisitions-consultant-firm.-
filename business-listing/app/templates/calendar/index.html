@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from 'partials/_ui.html' import page_head with context %}
+{% from 'partials/_icons.html' import icon %}
+{% block title %}Calendar{% endblock %}
+{% macro when(m) %}{{ m.start_at.strftime('%H:%M') }}{% endmacro %}
+{% block content %}
+{% call page_head('Calendar', 'Your meetings, in Nepal time.') %}<a class="btn btn--primary" href="{{ url_for('calendar.new') }}">Plan a meeting</a>{% endcall %}
+<div class="cal-bar">
+  <nav class="tabs" aria-label="View">{% for key, label in views.items() %}<a href="{{ url_for('calendar.index', view=key, date=day) }}"{% if key == view %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <div class="cal-move">
+    <a class="btn btn--ghost btn--small" href="{{ url_for('calendar.index', view=view, date=before) }}" aria-label="Before">‹</a>
+    <strong>{% if view == 'month' %}<span>{{ month }}</span> {{ day.year }}{% elif view == 'week' %}{{ days[0].strftime('%d %b') }} - {{ days[-1].strftime('%d %b %Y') }}{% else %}<span>{{ day.strftime('%A') }}</span> {{ day.strftime('%d %b %Y') }}{% endif %}</strong>
+    <a class="btn btn--ghost btn--small" href="{{ url_for('calendar.index', view=view, date=after) }}" aria-label="After">›</a>
+    <a class="btn btn--ghost btn--small" href="{{ url_for('calendar.index', view=view) }}">Today</a>
+  </div>
+</div>
+{% if view != 'day' %}
+<section class="panel cal cal--{{ view }}">
+  {% for name in ('Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat') %}<b class="cal__name">{{ name }}</b>{% endfor %}
+  {% for one in days %}
+  <div class="cal__day{{ ' is-other' if view == 'month' and one.month != day.month }}{{ ' is-today' if one == today }}">
+    <a class="cal__number" href="{{ url_for('calendar.index', view='day', date=one) }}" aria-label="{{ one.strftime('%d %b %Y') }}">{{ one.day }}</a>
+    {% for m in by_day[one][:3 if view == 'month' else 20] %}<a class="cal__item{{ ' is-off' if m.is_cancelled }}{{ ' is-waiting' if m.answer == 'waiting' }}" href="{{ url_for('calendar.show', meeting_id=m.id) }}"><b>{{ when(m) }}</b> <span translate="no">{{ m.title }}</span></a>{% endfor %}
+    {% if view == 'month' and by_day[one]|length > 3 %}<small>+{{ by_day[one]|length - 3 }}</small>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Meetings</h2>
+  {% for m in meetings %}
+  <a class="note{{ ' is-off' if m.is_cancelled }}" href="{{ url_for('calendar.show', meeting_id=m.id) }}">
+    <span class="cal__date"><b>{{ m.start_at.day }}</b><small>{{ m.start_at.strftime('%b') }}</small></span>
+    <span class="note__text"><strong translate="no">{{ m.title }}</strong><span>{{ when(m) }} - {{ m.end_at.strftime('%H:%M') }}{% if m.place %}, <span translate="no">{{ m.place }}</span>{% endif %}</span></span>
+    {% if m.is_cancelled %}<span class="pill pill--red">Cancelled</span>{% elif m.answer == 'waiting' and not m.is_over %}<span class="pill pill--amber">Your answer?</span>{% endif %}
+  </a>
+  {% else %}<p class="muted">Nothing planned here.</p>{% endfor %}
+</section>
+{% endblock %}

@@ -12,6 +12,7 @@ class Deal(Record):
     PATH = {"offer": "Offer", "negotiation": "Negotiation", "diligence": "Due diligence", "agreement": "Agreement",
             "closed": "Closed"}
     STAGES = {**PATH, "declined": "Declined", "withdrawn": "Withdrawn"}
+    CHECKING = ("diligence", "agreement")  # the checklist can be filled in
     OPEN = ("offer", "negotiation", "diligence", "agreement")
     # stage now: {next stage: (who may do it, words on the button)}
     STEPS = {
@@ -36,6 +37,10 @@ class Deal(Record):
     @property
     def is_open(self):
         return self.stage in self.OPEN
+
+    @property
+    def has_checklist(self):
+        return self.stage in (*self.CHECKING, "closed")
 
     def side_of(self, user_id):
         return {self.buyer_id: "buyer", self.seller_id: "seller"}.get(user_id)

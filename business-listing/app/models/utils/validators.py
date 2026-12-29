@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 
 
 class Validator:
@@ -148,6 +148,39 @@ class Validator:
         cls._number(errors, data, "min_revenue", required=False)
         cls._number(errors, data, "min_ebitda", required=False)
         return errors
+
+    @classmethod
+    def short_text(cls, data, key, high, message):
+        errors = {}
+        cls._length(errors, data, key, 1, high, message)
+        return errors
+
+    @classmethod
+    def meeting_time(cls, data, lengths, now):
+        """(start, errors). start is None when it is wrong."""
+        errors, start = {}, None
+        try:
+            start = datetime.fromisoformat(cls._text(data, "start")).replace(tzinfo=None, second=0, microsecond=0)
+        except ValueError:
+            errors["start"] = "Choose a date and a time."
+        else:
+            if start < now:
+                errors["start"] = "Choose a time that is not in the past."
+            elif start > now + timedelta(days=730):
+                errors["start"] = "Choose a day in the next two years."
+        if cls._text(data, "minutes") not in map(str, lengths):
+            errors["minutes"] = "Choose how long it takes."
+        return start, errors
+
+    @classmethod
+    def meeting(cls, data, lengths, reminders, now):
+        start, errors = cls.meeting_time(data, lengths, now)
+        cls._length(errors, data, "title", 2, 120, "Give the meeting a name (2-120 characters).")
+        cls._length(errors, data, "place", 0, 200, "Keep it under 200 characters.")
+        cls._length(errors, data, "notes", 0, 1000, "Keep it under 1,000 characters.")
+        if cls._text(data, "remind") not in map(str, reminders):
+            errors["remind"] = "Choose a reminder."
+        return start, errors
 
     @classmethod
     def nda(cls, data, full_name):

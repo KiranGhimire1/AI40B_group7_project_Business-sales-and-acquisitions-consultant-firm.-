@@ -32,11 +32,15 @@ class MessageThread(Record):
         return cls._one(cls.SEEN_BY + " AND i.id = %s", (*(user_id,) * 6, thread_id))
 
     @classmethod
+    def about(cls, listing_id, buyer_id):
+        """The id of the conversation about this listing, or None."""
+        return cls._db().fetch_value("SELECT id FROM inquiries WHERE listing_id = %s AND sender_id = %s "
+                                     "ORDER BY id DESC LIMIT 1", (listing_id, buyer_id))
+
+    @classmethod
     def start(cls, listing_id, buyer_id, message):
         """Continues the thread about this listing when there is one. Returns its id."""
-        found = cls._db().fetch_value(
-            "SELECT id FROM inquiries WHERE listing_id = %s AND sender_id = %s ORDER BY id DESC LIMIT 1",
-            (listing_id, buyer_id))
+        found = cls.about(listing_id, buyer_id)
         if found is None:
             return Inquiry.create(listing_id, buyer_id, message)
         cls.find_for(found, buyer_id).reply(buyer_id, message)

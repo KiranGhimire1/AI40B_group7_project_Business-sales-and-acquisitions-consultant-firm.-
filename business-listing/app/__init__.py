@@ -14,7 +14,7 @@ import mysql.connector
 from flask import Flask, g, render_template, request, session, url_for
 
 from app.models.database import Database
-from app.models import MessageThread, Notification, User
+from app.models import Meeting, MessageThread, Notification, User
 from app.models.utils.formatting import Money
 
 mimetypes.add_type("image/webp", ".webp")  # some Windows computers do not know this type
@@ -133,8 +133,22 @@ class Application:
             except mysql.connector.Error:
                 return 0
 
+        def send_reminders():
+            """There is no program that runs in the background, so a page that opens sends what is due."""
+            user = getattr(g, "user", None)
+            if user is None:
+                return
+            try:
+                for meeting in Meeting.due_reminders(user.id):
+                    Notification.send(user.id, "meeting", "A meeting starts soon",
+                                      url_for("calendar.show", meeting_id=meeting.id),
+                                      f"{meeting.title}, {meeting.start_at:%d %b %Y %H:%M}")
+            except mysql.connector.Error:
+                return
+
         @app.context_processor
         def inject_template_globals():
+            send_reminders()
             return {
                 "unread_messages": unread(MessageThread),
                 "unread_notifications": unread(Notification),
