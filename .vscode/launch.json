@@ -2,12 +2,11 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Business Listing app",
+      "name": "Run Bizznalatics",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/business-listing/run.py",
-      "cwd": "${workspaceFolder}/business-listing",
-      "python": "${workspaceFolder}/business-listing/venv/Scripts/python.exe",
+      "program": "${workspaceFolder}/app.py",
+      "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "serverReadyAction": {
         "pattern": "Running on (http://127\\.0\\.0\\.1:[0-9]+)",
